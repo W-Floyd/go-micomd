@@ -43,7 +43,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 20 |
-| 🟡 code | 317 |
+| 🟡 code | 352 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -263,6 +263,41 @@ Not yet backed by a capture:
 | tmu-charge-cancel | `tmu_tx` | 0x0d | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHAR_CANCEL; 0 or 1); not seen from a car |
 | tmu-fail-confirmed | `tmu_tx` | 0x0e | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_FAIL_CONFIRMED); not seen from a car |
 | tmu-aircon-cancel | `tmu_tx` | 0x0f | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR_CANCEL; sent with 0 before the climate start); not seen from a car |
+| usm-hud-set-disp-ctrl | `usm_tx` | 0x02 | 🟡 code | stock USMService (USM_HUD_SET_Disp_Ctrl_C_REQ); items in the group's enum; not seen from a car |
+| usm-hud-set-content-selection | `usm_tx` | 0x03 | 🟡 code | stock USMService (USM_HUD_SET_Content_Selection_C_REQ); items in the group's enum; not seen from a car |
+| usm-hud-set-speed-odometer | `usm_tx` | 0x04 | 🟡 code | stock USMService (USM_HUD_SET_Speed_Odometer_C_REQ); items in the group's enum; not seen from a car |
+| usm-driver-assi-set-drassi | `usm_tx` | 0x06 | 🟡 code | stock USMService (USM_Driver_Assi_SET_DrAssi_C_REQ); items in the group's enum; not seen from a car |
+| usm-driver-assi-set-warn | `usm_tx` | 0x07 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Warn_C_REQ); items in the group's enum; not seen from a car |
+| usm-driver-assi-set-safety | `usm_tx` | 0x08 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car |
+| usm-drtk-set | `usm_tx` | 0x09 | 🟡 code | stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car |
+| usm-cluster-set-content-vol | `usm_tx` | 0x0c | 🟡 code | stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car |
+| usm-light-set-lamp | `usm_tx` | 0x0d | 🟡 code | stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; not seen from a car |
+| usm-convenience-set-ventilated | `usm_tx` | 0x0e | 🟡 code | stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car |
+| usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-unit-set | `usm_tx` | 0x11 | 🟡 code | stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; not seen from a car |
+| usm-userprofile-setting | `usm_tx` | 0x15 | 🟡 code | stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car |
+| usm-pwr-folding | `usm_tx` | 0x1a | 🟡 code | stock USMService (USM_Pwr_Folding_C_REQ); items in the group's enum; not seen from a car |
+| usm-eco-vehicle | `usm_tx` | 0x1b | 🟡 code | stock USMService (USM_Eco_Vehicle_C_REQ); not seen from a car. Stock TAppEV3: connector lock mode (item 5) 2 always, 1 while charging, 3 do not lock; smart regeneration (4) toggles 1/2, which is on is unproven; tow weight (0xb) also has a second setter, usm-towmode item 0, and which one the EV6 honours is unknown |
+| usm-rearseat-h | `usm_tx` | 0x1c | 🟡 code | stock USMService (USM_RearSeat_H_C_REQ); items in the group's enum; not seen from a car |
+| usm-healthcare | `usm_tx` | 0x20 | 🟡 code | stock USMService (USM_HealthCare_C_REQ); items in the group's enum; not seen from a car |
+| usm-smartims20 | `usm_tx` | 0x21 | 🟡 code | stock USMService (USM_SmartIMS20_C_REQ); items in the group's enum; not seen from a car |
+| usm-seat-etc | `usm_tx` | 0x22 | 🟡 code | stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-hud-set-etc | `usm_tx` | 0x23 | 🟡 code | stock USMService (USM_HUD_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-clu-set-etc | `usm_tx` | 0x24 | 🟡 code | stock USMService (USM_CLU_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-drtk-set-etc | `usm_tx` | 0x25 | 🟡 code | stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-driver-assi-set-etc | `usm_tx` | 0x26 | 🟡 code | stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-swrc-set | `usm_tx` | 0x27 | 🟡 code | stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car |
+| usm-front-seat-heat-set | `usm_tx` | 0x28 | 🟡 code | stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car |
+| usm-all-seat-moving-set | `usm_tx` | 0x29 | 🟡 code | stock USMService (USM_All_Seat_Moving_SET_C_REQ); items in the group's enum; not seen from a car |
+| usm-cms-set | `usm_tx` | 0x2a | 🟡 code | stock USMService (USM_CMS_SET_C_REQ); items in the group's enum; not seen from a car |
+| usm-convenience-set-etc-add | `usm_tx` | 0x2b | 🟡 code | stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car |
+| usm-clu-right-gauge | `usm_tx` | 0x2c | 🟡 code | stock USMService (USM_Clu_Right_Gauge_C_REQ); items in the group's enum; not seen from a car |
+| usm-ergo | `usm_tx` | 0x2e | 🟡 code | stock USMService (USM_ERGO_C_REQ); items in the group's enum; not seen from a car |
+| usm-seat-2nd-reg-l | `usm_tx` | 0x2f | 🟡 code | stock USMService (USM_Seat_2nd_Reg_L_C_REQ); items in the group's enum; not seen from a car |
+| usm-seat-2nd-reg-r | `usm_tx` | 0x30 | 🟡 code | stock USMService (USM_Seat_2nd_Reg_R_C_REQ); items in the group's enum; not seen from a car |
+| usm-eco-vehicle-etc | `usm_tx` | 0x31 | 🟡 code | stock USMService (USM_Eco_Vehicle_ETC_C_REQ); not seen from a car. Items 0 and 1 (deceleration, link to route) are numbered 1 and 2 in stock's table and readbacks: send what stock sends, confirm by readback |
+| usm-towmode | `usm_tx` | 0x33 | 🟡 code | stock USMService (USM_TOWMODE_C_REQ); items in the group's enum; not seen from a car |
+| usm-digitalkey-2nd | `usm_tx` | 0x34 | 🟡 code | stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car |
 | Power state | `system_rx` | 0x08 | 🟡 code | micom firmware FUN_0006ee40; firmware emulation, ACC off to state 0 |
 | Power state (ACC on) | `system_rx` | 0x08 | 🟡 code | firmware emulation: ff 01 8a 01 81 08 00 03 01 05 fb on ACC on |
 | ACC edge | `system_rx` | 0x33 | 🟡 code | firmware emulation: 0x8133 [01] on ACC off, [02] on ACC on |
@@ -446,6 +481,41 @@ Not yet backed by a capture:
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
+| usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
+| usm_clu_right_gauge_item | 13 values, below | usm-clu-right-gauge: item |
+| usm_clu_set_etc_item | **0** cluster_3_d_status<br>**1** cluster_theme_status_new | usm-clu-set-etc: item |
+| usm_cluster_set_content_vol_item | 10 values, below | usm-cluster-set-content-vol: item |
+| usm_cms_set_item | **0** camera_monitor_system_auto_reverse<br>**1** camera_monitor_system_vision_mirror_lane_change_assistant<br>**2** camera_monitor_system_use_rheostat_level<br>**3** camera_monitor_system_day_bright_level_lh_status<br>**4** camera_monitor_system_night_bright_level_lh_status<br>**5** camera_monitor_system_day_bright_level_rh_status<br>**6** camera_monitor_system_night_bright_level_rh_status<br>**7** camera_monitor_system_brightness_reset | usm-cms-set: item |
+| usm_convenience_set_etc_add_item | **0** convenience_rear_occupant_alert_new<br>**1** convenience_rear_occupant_alert_new_sensor<br>**2** convenience_cabin_ventilation_alert<br>**3** convenience_passenger_air_bag | usm-convenience-set-etc-add: item |
+| usm_convenience_set_etc_item | 14 values, below | usm-convenience-set-etc: item |
+| usm_convenience_set_ventilated_item | **2** convenience_seat_warmer<br>**3** convenience_driversteeringwheel | usm-convenience-set-ventilated: item |
+| usm_digitalkey_2nd_item | **0** digital_key2_card_key_enable<br>**1** digital_key2_owner_phone<br>**2** digital_key2_digital_key_profile<br>**3** digital_key2_valet_digital_key_reset | usm-digitalkey-2nd: item |
+| usm_driver_assi_set_drassi_item | 13 values, below | usm-driver-assi-set-drassi: item |
+| usm_driver_assi_set_etc_item | 13 values, below | usm-driver-assi-set-etc: item |
+| usm_driver_assi_set_safety_item | 26 values, below | usm-driver-assi-set-safety: item |
+| usm_driver_assi_set_warn_item | **1** assistance_driver_attention_warning<br>**2** assistance_warning_timing<br>**3** assistance_warning_volume<br>**4** assistance_haptic_warning<br>**32** assistance_forward_attention_warn<br>**35** assistance_lka_warning_off<br>**38** assistance_lka_warning_beep | usm-driver-assi-set-warn: item |
+| usm_drtk_set_etc_item | **0** door_all_power_door_open<br>**1** door_remote_window | usm-drtk-set-etc: item |
+| usm_drtk_set_item | 14 values, below | usm-drtk-set: item |
+| usm_eco_vehicle_etc_item | **0** deceleration<br>**1** linkto_navigation_route | usm-eco-vehicle-etc: item |
+| usm_eco_vehicle_item | 12 values, below | usm-eco-vehicle: item |
+| usm_ergo_item | **0** ergo_comfortable_stretch<br>**1** ergo_comfortable_stretch_time<br>**2** ergo_alertness_assist<br>**3** ergo_alertness_assist_time<br>**4** ergo_posture_assist<br>**5** ergo_smart_support<br>**6** ergo_active_dis | usm-ergo: item |
+| usm_front_seat_heat_set_item | **0** front_seat_heat_drv_step<br>**1** front_seat_heat_ast_step | usm-front-seat-heat-set: item |
+| usm_healthcare_item | **0** health_care_set_state<br>**1** health_care_sos_state<br>**2** health_care_sos_request | usm-healthcare: item |
+| usm_hud_set_content_selection_item | **1** hud_turnby_turn<br>**2** hud_traffic_info<br>**3** hud_driving_assist_info<br>**4** hud_lane_safety_info<br>**6** hud_blind_spot_safety_info<br>**7** hud_av_info | usm-hud-set-content-selection: item |
+| usm_hud_set_disp_ctrl_item | **1** hud_control_state<br>**2** hud_height<br>**5** hud_rotation<br>**8** hud_brightness | usm-hud-set-disp-ctrl: item |
+| usm_hud_set_etc_item | **1** hud_in_sport_mode<br>**2** hud_speed<br>**3** hud_ar_left_right<br>**4** hud_ar_view<br>**5** hud_in_sport_mode2<br>**6** hud_ims_auto_save_status | usm-hud-set-etc: item |
+| usm_hud_set_speed_odometer_item | **1** hud_speed_number_size<br>**2** hud_speed_color | usm-hud-set-speed-odometer: item |
+| usm_light_set_lamp_item | 11 values, below | usm-light-set-lamp: item |
+| usm_pwr_folding_item | **1** lh_folding_sw<br>**2** lh_un_folding_sw<br>**3** rh_folding_sw<br>**4** rh_un_folding_sw<br>**9** rl_forward_sw<br>**10** rr_forward_sw<br>**11** rl_backward_sw<br>**12** rr_backward_sw | usm-pwr-folding: item |
+| usm_rearseat_h_item | **1** rear_seat_heat_left_step<br>**2** rear_seat_heat_right_step | usm-rearseat-h: item |
+| usm_seat_2nd_reg_l_item | 15 values, below | usm-seat-2nd-reg-l: item |
+| usm_seat_2nd_reg_r_item | 15 values, below | usm-seat-2nd-reg-r: item |
+| usm_seat_etc_item | **0** lateral_seat_support<br>**1** climate_control_eco_mode | usm-seat-etc: item |
+| usm_smartims20_item | **0** smart_ims_on_off<br>**1** lumbar_stabilization_system | usm-smartims20: item |
+| usm_swrc_set_item | **0** swrc_steeringwheel_warmer_set | usm-swrc-set: item |
+| usm_towmode_item | **0** drive_mode_tow_weight | usm-towmode: item |
+| usm_unit_set_item | **1** distance_speed_unit<br>**2** temperature_unit<br>**3** fuel_efficiency_unit_km<br>**4** fuel_efficiency_unit_mile<br>**5** tire_air_pressure<br>**6** torque_unit<br>**7** turbo_unit<br>**250** on_micom_ready | usm-unit-set: item |
+| usm_userprofile_setting_item | 10 values, below | usm-userprofile-setting: item |
 | utility_mode | **0** none<br>**1** off<br>**2** on | VCU_UTILMODUSMSTA: VCU_UTILMODUSMSTA; ev-utility-mode: mode |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
 | warning_flag | **1** warning | C_FOBBatteryStatusInfo: C_FOBBatteryStatusInfo; C_BrakeFluidSw: C_BrakeFluidSw |
@@ -571,6 +641,252 @@ Not yet backed by a capture:
 | 17 | dsp_init_error |
 | 18 | stuck_cpu_boot_pin |
 | 19 | stuck_cpu_boot_msg |
+
+### usm_all_seat_moving_set_item
+
+| Value | Name |
+| --- | --- |
+| 0 | all_seat_moving_drv_slide_fwd_sw |
+| 1 | all_seat_moving_drv_slide_bwd_sw |
+| 2 | all_seat_moving_drv_rcl_fwd_sw |
+| 3 | all_seat_moving_drv_rcl_bwd_sw |
+| 4 | all_seat_moving_ast_slide_fwd_sw |
+| 5 | all_seat_moving_ast_slide_bwd_sw |
+| 6 | all_seat_moving_ast_rcl_fwd_sw |
+| 7 | all_seat_moving_ast_rcl_bwd_sw |
+| 8 | all_seat_moving_rl_slide_fwd_sw |
+| 9 | all_seat_moving_rl_slide_bwd_sw |
+| 10 | all_seat_moving_rr_slide_fwd_sw |
+| 11 | all_seat_moving_rr_slide_bwd_sw |
+| 12 | all_seat_moving_seat_position_memory |
+| 13 | all_seat_moving_psm_seat_position |
+| 250 | all_seat_moving_request_current_status |
+
+### usm_clu_right_gauge_item
+
+| Value | Name |
+| --- | --- |
+| 0 | cluster_rpm_comfort |
+| 1 | cluster_rpm_normal |
+| 2 | cluster_rpm_eco |
+| 3 | cluster_rpm_sport |
+| 4 | cluster_rpm_sport_plus |
+| 5 | cluster_rpm_smart |
+| 6 | cluster_rpm_custom |
+| 7 | cluster_rpm_auto_terrain |
+| 8 | cluster_rpm_snow |
+| 9 | cluster_rpm_mud |
+| 10 | cluster_rpm_sand |
+| 11 | cluster_rpm_comfortrear |
+| 12 | cluster_rpm_my_drivemode |
+
+### usm_cluster_set_content_vol_item
+
+| Value | Name |
+| --- | --- |
+| 1 | cluster_gear_position_popup |
+| 2 | cluster_wiper_lights_display |
+| 3 | cluster_traffic_info |
+| 4 | cluster_icy_road_warning |
+| 5 | cluster_voice_guidance_volume |
+| 6 | cluster_welcome_sound |
+| 7 | cluster_speed_odometer_subscale |
+| 8 | cluster_theme_status |
+| 9 | cluster_theme_auto_set_status |
+| 11 | cluster_auto_stop_timer_reset_status |
+
+### usm_convenience_set_etc_item
+
+| Value | Name |
+| --- | --- |
+| 1 | convenience_steering_easy_access |
+| 2 | convenience_seat_easy_access |
+| 3 | convenience_rear_occupant_alert |
+| 4 | convenience_enable_on_door_unlock |
+| 5 | convenience_enable_on_driver_approach |
+| 6 | convenience_wireless_charging_system_front |
+| 7 | convenience_wireless_charging_system_rear |
+| 8 | convenience_automatic_controlbefore_tunnel |
+| 12 | convenience_auto_rear_wiper |
+| 13 | convenience_seat_easy_access_up_down |
+| 14 | convenience_secondary_battery_saver |
+| 15 | convenience_power_auto_off_time |
+| 16 | convenience_advanced_anti_theft |
+| 17 | convenience_enable_on_door_driver |
+
+### usm_driver_assi_set_drassi_item
+
+| Value | Name |
+| --- | --- |
+| 1 | assistance_leading_vehicle_departure_notice |
+| 2 | assistance_lane_following |
+| 3 | assistance_highway_driving |
+| 4 | assistance_highway_auto_speed_zone_slowdown |
+| 5 | assistance_highway_auto_curve_zone_slowdown |
+| 6 | assistance_speed_limit_display |
+| 7 | assistance_speed_limit_offset |
+| 8 | assistance_speed_limit_auto_speed_change |
+| 9 | assistance_speed_limit_status |
+| 31 | assistance_speed_limit_offset_1f |
+| 42 | assistance_speed_limit_cntry_set |
+| 43 | assistance_speed_limit_cntry_toggle_set |
+| 45 | assistance_speed_limit_status2 |
+
+### usm_driver_assi_set_etc_item
+
+| Value | Name |
+| --- | --- |
+| 0 | assistance_scc_status |
+| 1 | assistance_scc_acceleration |
+| 2 | assistance_scc_distance |
+| 3 | assistance_scc_reaction_speed |
+| 4 | assistance_scc_reset |
+| 5 | assistance_forward_cross_traffic_safety |
+| 6 | assistance_highway_lane_change_assist |
+| 7 | assistance_driving_safety_auto_of_fin_n_drive_mode |
+| 8 | assistance_parking_safety_on_off |
+| 9 | assistance_auto_n_mod_sta |
+| 10 | assistance_forward_side_safety |
+| 11 | assistance_lane_safety_assist_new_ldw |
+| 12 | assistance_blind_spot_safety_warning_sound |
+
+### usm_driver_assi_set_safety_item
+
+| Value | Name |
+| --- | --- |
+| 1 | assistance_forward_safetywarning |
+| 2 | assistance_lane_safety |
+| 3 | assistance_blind_spot_safety_view |
+| 4 | assistance_blind_spot_safety_safe_exit_assist |
+| 5 | assistance_blind_spot_safety_rear_cross_traffic |
+| 6 | assistance_blind_spot_safety_warning |
+| 7 | assistance_blind_spot_safety_on_off |
+| 8 | assistance_parking_distance_warning |
+| 9 | assistance_parking_safety |
+| 10 | assistance_svm_auto_on_off |
+| 11 | assistance_driver_attention_warning_on_off |
+| 12 | assistance_leading_vehicle_departure_alert |
+| 13 | assistance_highway_auto_speed_zone_slowdown_hcu |
+| 14 | assistance_forward_safety_on_offin_n_mode |
+| 16 | assistance_blind_spot_safety_safe_exit_assist_new |
+| 17 | assistance_blind_spot_safety_safe_exit_warning |
+| 19 | assistance_forward_cross_assistance |
+| 20 | assistance_forward_cross_traffic_safety_assist_new |
+| 21 | assistance_forward_side_safety_assist_new |
+| 22 | assistance_lane_safety_assist_new |
+| 23 | assistance_blind_spot_cross_assistance |
+| 24 | assistance_blind_spot_safety_exit_assistance_new |
+| 25 | assistance_blind_spot_safety_warning_assist_new |
+| 26 | assistance_forward_safety_warning_timing |
+| 27 | assistance_blind_spot_safety_view_new |
+| 33 | assistance_pedal_misapplication_safety_assist |
+
+### usm_drtk_set_item
+
+| Value | Name |
+| --- | --- |
+| 1 | door_auto_lock |
+| 2 | door_auto_unlock |
+| 3 | door_power_trunk |
+| 4 | door_smart_trunk |
+| 5 | door_power_trunk_speed |
+| 6 | door_two_press_unlock |
+| 7 | door_walk_away_lock |
+| 8 | door_approach_unlock |
+| 9 | door_horn_feedback |
+| 10 | door_trunk_opening_height |
+| 11 | door_trunk_opening_speed_warning |
+| 15 | door_trunk_away_close |
+| 16 | door_smart_sliding_door |
+| 17 | door_auto_lock2 |
+
+### usm_eco_vehicle_item
+
+| Value | Name |
+| --- | --- |
+| 1 | coasting_guide |
+| 2 | coasting_guide_sound |
+| 3 | start_coasting |
+| 4 | smart_regeneration |
+| 5 | charging_connector_locking_mode |
+| 6 | vess_control |
+| 7 | green_zone_drive |
+| 8 | charging_connector_locking_mode_type |
+| 9 | vess_guide_mode_level_state |
+| 10 | i_pedal |
+| 11 | tow_weight |
+| 12 | oil_change_reminder_reset |
+
+### usm_light_set_lamp_item
+
+| Value | Name |
+| --- | --- |
+| 1 | lights_one_touch_turn_signal |
+| 2 | lights_sequential_turn_lamp |
+| 3 | lights_headlight_delay |
+| 4 | lights_travel_mode |
+| 5 | lights_proximity_sensor |
+| 6 | lights_high_beam_assist |
+| 7 | lights_intelligent_front_lighting_system |
+| 8 | lights_ambient_light_bright_only |
+| 9 | lights_ambient_fade_in_out |
+| 10 | lights_ambient_ai_voice |
+| 11 | lights_ambient_illumi_sta |
+
+### usm_seat_2nd_reg_l_item
+
+| Value | Name |
+| --- | --- |
+| 0 | seat_back_recline_rlpsurl_slider_fwd_sw |
+| 1 | seat_back_recline_rlpsurl_slider_bwd_sw |
+| 2 | seat_back_recline_rlpsurl_rcl_fwd_sw |
+| 3 | seat_back_recline_rlpsurl_rcl_bwd_sw |
+| 4 | seat_back_recline_rlpsurl_tilt_up_sw |
+| 5 | seat_back_recline_rlpsurl_tilt_down_sw |
+| 6 | seat_back_recline_rlpsurl_leg_sup_fwd_sw |
+| 7 | seat_back_recline_rlpsurl_leg_sup_bwd_sw |
+| 8 | seat_back_recline_rlpsurl_leg_sup_up_sw |
+| 9 | seat_back_recline_rlpsurl_leg_sup_down_sw |
+| 10 | seat_back_recline_rlpsurl_hrest_up_sw |
+| 11 | seat_back_recline_rlpsurl_hrest_down_sw |
+| 12 | seat_back_recline_rlpsurl_hrest_fwd_sw |
+| 13 | seat_back_recline_rlpsurl_hrest_bwd_sw |
+| 14 | seat_back_recline_rlpsurl_one_tch_n_value |
+
+### usm_seat_2nd_reg_r_item
+
+| Value | Name |
+| --- | --- |
+| 0 | seat_back_recline_rrpsurr_slider_fwd_sw |
+| 1 | seat_back_recline_rrpsurr_slider_bwd_sw |
+| 2 | seat_back_recline_rrpsurr_rcl_fwd_sw |
+| 3 | seat_back_recline_rrpsurr_rcl_bwd_sw |
+| 4 | seat_back_recline_rrpsurr_tilt_up_sw |
+| 5 | seat_back_recline_rrpsurr_tilt_down_sw |
+| 6 | seat_back_recline_rrpsurr_leg_sup_fwd_sw |
+| 7 | seat_back_recline_rrpsurr_leg_sup_bwd_sw |
+| 8 | seat_back_recline_rrpsurr_leg_sup_up_sw |
+| 9 | seat_back_recline_rrpsurr_leg_sup_down_sw |
+| 10 | seat_back_recline_rrpsurr_hrest_up_sw |
+| 11 | seat_back_recline_rrpsurr_hrest_down_sw |
+| 12 | seat_back_recline_rrpsurr_hrest_fwd_sw |
+| 13 | seat_back_recline_rrpsurr_hrest_bwd_sw |
+| 14 | seat_back_recline_rrpsurr_one_tch_n_value |
+
+### usm_userprofile_setting_item
+
+| Value | Name |
+| --- | --- |
+| 0 | check_nfc_support |
+| 1 | digit_key_enable_n_value |
+| 2 | owner_phone_n_value |
+| 3 | nfc_card1_n_value |
+| 4 | nfc_card2_n_value |
+| 5 | digital_key_menu_exit |
+| 6 | phone_paring_n_value |
+| 7 | profile_id_nvalue |
+| 8 | ims_profile_n_value |
+| 9 | profile_id_rvalue |
 
 ### vehicle
 
@@ -6818,6 +7134,605 @@ cmd `0x0f`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "value"
+```
+
+### usm_tx
+
+`92 11 01 11`: stock USMService sendPacket(0x92, 0x11, func 0x11xx)
+
+#### usm-hud-set-disp-ctrl
+
+cmd `0x02`, length 2 · 🟡 code
+
+> stock USMService (USM_HUD_SET_Disp_Ctrl_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_hud_set_disp_ctrl_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-hud-set-content-selection
+
+cmd `0x03`, length 2 · 🟡 code
+
+> stock USMService (USM_HUD_SET_Content_Selection_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_hud_set_content_selection_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-hud-set-speed-odometer
+
+cmd `0x04`, length 2 · 🟡 code
+
+> stock USMService (USM_HUD_SET_Speed_Odometer_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_hud_set_speed_odometer_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-driver-assi-set-drassi
+
+cmd `0x06`, length 2 · 🟡 code
+
+> stock USMService (USM_Driver_Assi_SET_DrAssi_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_driver_assi_set_drassi_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-driver-assi-set-warn
+
+cmd `0x07`, length 2 · 🟡 code
+
+> stock USMService (USM_Driver_Assi_SET_Warn_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_driver_assi_set_warn_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-driver-assi-set-safety
+
+cmd `0x08`, length 2 · 🟡 code
+
+> stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_driver_assi_set_safety_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-drtk-set
+
+cmd `0x09`, length 2 · 🟡 code
+
+> stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_drtk_set_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-cluster-set-content-vol
+
+cmd `0x0c`, length 2 · 🟡 code
+
+> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_cluster_set_content_vol_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-light-set-lamp
+
+cmd `0x0d`, length 2 · 🟡 code
+
+> stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_light_set_lamp_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-convenience-set-ventilated
+
+cmd `0x0e`, length 2 · 🟡 code
+
+> stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_convenience_set_ventilated_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-convenience-set-etc
+
+cmd `0x0f`, length 2 · 🟡 code
+
+> stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_convenience_set_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-unit-set
+
+cmd `0x11`, length 2 · 🟡 code
+
+> stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_unit_set_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-userprofile-setting
+
+cmd `0x15`, length 2 · 🟡 code
+
+> stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_userprofile_setting_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-pwr-folding
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock USMService (USM_Pwr_Folding_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_pwr_folding_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-eco-vehicle
+
+cmd `0x1b`, length 2 · 🟡 code
+
+> stock USMService (USM_Eco_Vehicle_C_REQ); not seen from a car. Stock TAppEV3: connector lock mode (item 5) 2 always, 1 while charging, 3 do not lock; smart regeneration (4) toggles 1/2, which is on is unproven; tow weight (0xb) also has a second setter, usm-towmode item 0, and which one the EV6 honours is unknown
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_eco_vehicle_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-rearseat-h
+
+cmd `0x1c`, length 2 · 🟡 code
+
+> stock USMService (USM_RearSeat_H_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_rearseat_h_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-healthcare
+
+cmd `0x20`, length 2 · 🟡 code
+
+> stock USMService (USM_HealthCare_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_healthcare_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-smartims20
+
+cmd `0x21`, length 2 · 🟡 code
+
+> stock USMService (USM_SmartIMS20_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_smartims20_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-seat-etc
+
+cmd `0x22`, length 2 · 🟡 code
+
+> stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_seat_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-hud-set-etc
+
+cmd `0x23`, length 2 · 🟡 code
+
+> stock USMService (USM_HUD_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_hud_set_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-clu-set-etc
+
+cmd `0x24`, length 2 · 🟡 code
+
+> stock USMService (USM_CLU_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_clu_set_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-drtk-set-etc
+
+cmd `0x25`, length 2 · 🟡 code
+
+> stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_drtk_set_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-driver-assi-set-etc
+
+cmd `0x26`, length 2 · 🟡 code
+
+> stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_driver_assi_set_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-swrc-set
+
+cmd `0x27`, length 2 · 🟡 code
+
+> stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_swrc_set_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-front-seat-heat-set
+
+cmd `0x28`, length 2 · 🟡 code
+
+> stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_front_seat_heat_set_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-all-seat-moving-set
+
+cmd `0x29`, length 2 · 🟡 code
+
+> stock USMService (USM_All_Seat_Moving_SET_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_all_seat_moving_set_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-cms-set
+
+cmd `0x2a`, length 2 · 🟡 code
+
+> stock USMService (USM_CMS_SET_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_cms_set_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-convenience-set-etc-add
+
+cmd `0x2b`, length 2 · 🟡 code
+
+> stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_convenience_set_etc_add_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-clu-right-gauge
+
+cmd `0x2c`, length 2 · 🟡 code
+
+> stock USMService (USM_Clu_Right_Gauge_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_clu_right_gauge_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-ergo
+
+cmd `0x2e`, length 2 · 🟡 code
+
+> stock USMService (USM_ERGO_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_ergo_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-seat-2nd-reg-l
+
+cmd `0x2f`, length 2 · 🟡 code
+
+> stock USMService (USM_Seat_2nd_Reg_L_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_seat_2nd_reg_l_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-seat-2nd-reg-r
+
+cmd `0x30`, length 2 · 🟡 code
+
+> stock USMService (USM_Seat_2nd_Reg_R_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_seat_2nd_reg_r_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-eco-vehicle-etc
+
+cmd `0x31`, length 2 · 🟡 code
+
+> stock USMService (USM_Eco_Vehicle_ETC_C_REQ); not seen from a car. Items 0 and 1 (deceleration, link to route) are numbered 1 and 2 in stock's table and readbacks: send what stock sends, confirm by readback
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_eco_vehicle_etc_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-towmode
+
+cmd `0x33`, length 2 · 🟡 code
+
+> stock USMService (USM_TOWMODE_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_towmode_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
+```
+
+#### usm-digitalkey-2nd
+
+cmd `0x34`, length 2 · 🟡 code
+
+> stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| item | byte 0 | usm_digitalkey_2nd_item |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-15: "value"
 ```
 
 ### system_tx

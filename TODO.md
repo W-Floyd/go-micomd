@@ -21,12 +21,8 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
 
 ## Add
 
-1. Generic USM set: header `92 11 01 11`, cmd = func & 0xff, payload `[item, value]`; unlocks HKMC_VehicleSetting
-   (790 calls, groups 0x1101-0x1135). EV page: 0x1B/5 charge connector lock (2 always, 1 while charging, 3
-   do not lock), 0x1B/4 smart regen (toggles 1/2, which is on unproven), 0x1B/0x0B tow weight, 0x1B/9 VESS
-   guide level, 0x31/0 deceleration, 0x31/1 link to route. Stock sends 0x31 items 0/1 where the stock table and
-   the readbacks number them 1/2: send what stock sends, confirm by readback. Tow weight has a second setter,
-   0x1133 item 0 (VehicleSetting): which one the EV6 honours is unknown.
+1. USM settings: the `usm-*` messages and their item enums cover every stock setter; decode each item's values (EV page first) and
+   give them enums.
 2. `ev-charge-stop`: 0x0C6C `[01]`, then `[03]` after 120 ms; stock shows the button while VCMS_CHGSTOP_STA == 1
    with the car VCMS-ready and charging. Dangerous: ends a charge.
 3. `ev-v2l-mode`: 0x0C57 `[1]` start, `[2]` stop, then `[0]` after 120 ms. Start offered at VCMS_RDY == 1, charge

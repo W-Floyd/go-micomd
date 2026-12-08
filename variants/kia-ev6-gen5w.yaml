@@ -1746,6 +1746,396 @@ messages:
     status: code
     ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR_CANCEL; sent with 0 before the climate start); not seen from a car"
 
+  # Stock USMService settings: every group is sendPacket(0x92, 0x11, func,
+  # item, value), items in the usm_*_item enums, one per group. Whole header
+  # dangerous until each item is decoded: groups move seats and mirrors, lock
+  # the charge connector, and edit the digital key and user profile.
+  - name: usm-hud-set-disp-ctrl
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x02
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_hud_set_disp_ctrl_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_HUD_SET_Disp_Ctrl_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-hud-set-content-selection
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x03
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_hud_set_content_selection_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_HUD_SET_Content_Selection_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-hud-set-speed-odometer
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x04
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_hud_set_speed_odometer_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_HUD_SET_Speed_Odometer_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-driver-assi-set-drassi
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x06
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_driver_assi_set_drassi_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Driver_Assi_SET_DrAssi_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-driver-assi-set-warn
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x07
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_driver_assi_set_warn_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Driver_Assi_SET_Warn_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-driver-assi-set-safety
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x08
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_driver_assi_set_safety_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-drtk-set
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x09
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_drtk_set_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-cluster-set-content-vol
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x0c
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_cluster_set_content_vol_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-light-set-lamp
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x0d
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_light_set_lamp_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-convenience-set-ventilated
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x0e
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_convenience_set_ventilated_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-convenience-set-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x0f
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_convenience_set_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-unit-set
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x11
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_unit_set_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-userprofile-setting
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x15
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_userprofile_setting_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car"
+  - name: usm-pwr-folding
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x1a
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_pwr_folding_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Pwr_Folding_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-eco-vehicle
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x1b
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_eco_vehicle_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Eco_Vehicle_C_REQ); not seen from a car. Stock TAppEV3: connector lock mode (item 5) 2 always, 1 while charging, 3 do not lock; smart regeneration (4) toggles 1/2, which is on is unproven; tow weight (0xb) also has a second setter, usm-towmode item 0, and which one the EV6 honours is unknown"
+  - name: usm-rearseat-h
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x1c
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_rearseat_h_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_RearSeat_H_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-healthcare
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x20
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_healthcare_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_HealthCare_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-smartims20
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x21
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_smartims20_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_SmartIMS20_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-seat-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x22
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_seat_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-hud-set-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x23
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_hud_set_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_HUD_SET_ETC_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-clu-set-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x24
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_clu_set_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_CLU_SET_ETC_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-drtk-set-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x25
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_drtk_set_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-driver-assi-set-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x26
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_driver_assi_set_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-swrc-set
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x27
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_swrc_set_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-front-seat-heat-set
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x28
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_front_seat_heat_set_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-all-seat-moving-set
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x29
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_all_seat_moving_set_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_All_Seat_Moving_SET_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-cms-set
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x2a
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_cms_set_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_CMS_SET_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-convenience-set-etc-add
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x2b
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_convenience_set_etc_add_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-clu-right-gauge
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x2c
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_clu_right_gauge_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Clu_Right_Gauge_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-ergo
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x2e
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_ergo_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_ERGO_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-seat-2nd-reg-l
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x2f
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_seat_2nd_reg_l_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Seat_2nd_Reg_L_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-seat-2nd-reg-r
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x30
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_seat_2nd_reg_r_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Seat_2nd_Reg_R_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-eco-vehicle-etc
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x31
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_eco_vehicle_etc_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_Eco_Vehicle_ETC_C_REQ); not seen from a car. Items 0 and 1 (deceleration, link to route) are numbered 1 and 2 in stock's table and readbacks: send what stock sends, confirm by readback"
+  - name: usm-towmode
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x33
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_towmode_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_TOWMODE_C_REQ); items in the group's enum; not seen from a car"
+  - name: usm-digitalkey-2nd
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x34
+    length: 2
+    fields:
+      - { name: item, off: 0, enum: usm_digitalkey_2nd_item }
+      - { name: value, off: 1 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: code
+    ref: "stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car"
+
   # Power and ACC, from the micom firmware (CV_E.USA.S5W_M.V002.208) in
   # emulation and disassembly; not yet seen from a car. The ACC-off timeline
   # and a clean shutdown are in docs/messages.md ("Power").
@@ -3162,3 +3552,39 @@ enums:
   day_night: { day: 0, night: 1 }
   # Stock VideoSetupService.sendThemeType: one value per brand GUI; this car takes white and black.
   gui_theme: { default: 0, hyundai: 1, kia: 2, white: 3, black: 4, genesis: 5 }
+  # Stock USMService items per group, from the V015 USMService setters (value meanings not decoded).
+  usm_hud_set_disp_ctrl_item: { hud_control_state: 1, hud_height: 2, hud_rotation: 5, hud_brightness: 8 }
+  usm_hud_set_content_selection_item: { hud_turnby_turn: 1, hud_traffic_info: 2, hud_driving_assist_info: 3, hud_lane_safety_info: 4, hud_blind_spot_safety_info: 6, hud_av_info: 7 }
+  usm_hud_set_speed_odometer_item: { hud_speed_number_size: 1, hud_speed_color: 2 }
+  usm_driver_assi_set_drassi_item: { assistance_leading_vehicle_departure_notice: 1, assistance_lane_following: 2, assistance_highway_driving: 3, assistance_highway_auto_speed_zone_slowdown: 4, assistance_highway_auto_curve_zone_slowdown: 5, assistance_speed_limit_display: 6, assistance_speed_limit_offset: 7, assistance_speed_limit_auto_speed_change: 8, assistance_speed_limit_status: 9, assistance_speed_limit_offset_1f: 31, assistance_speed_limit_cntry_set: 42, assistance_speed_limit_cntry_toggle_set: 43, assistance_speed_limit_status2: 45 }
+  usm_driver_assi_set_warn_item: { assistance_driver_attention_warning: 1, assistance_warning_timing: 2, assistance_warning_volume: 3, assistance_haptic_warning: 4, assistance_forward_attention_warn: 32, assistance_lka_warning_off: 35, assistance_lka_warning_beep: 38 }
+  usm_driver_assi_set_safety_item: { assistance_forward_safetywarning: 1, assistance_lane_safety: 2, assistance_blind_spot_safety_view: 3, assistance_blind_spot_safety_safe_exit_assist: 4, assistance_blind_spot_safety_rear_cross_traffic: 5, assistance_blind_spot_safety_warning: 6, assistance_blind_spot_safety_on_off: 7, assistance_parking_distance_warning: 8, assistance_parking_safety: 9, assistance_svm_auto_on_off: 10, assistance_driver_attention_warning_on_off: 11, assistance_leading_vehicle_departure_alert: 12, assistance_highway_auto_speed_zone_slowdown_hcu: 13, assistance_forward_safety_on_offin_n_mode: 14, assistance_blind_spot_safety_safe_exit_assist_new: 16, assistance_blind_spot_safety_safe_exit_warning: 17, assistance_forward_cross_assistance: 19, assistance_forward_cross_traffic_safety_assist_new: 20, assistance_forward_side_safety_assist_new: 21, assistance_lane_safety_assist_new: 22, assistance_blind_spot_cross_assistance: 23, assistance_blind_spot_safety_exit_assistance_new: 24, assistance_blind_spot_safety_warning_assist_new: 25, assistance_forward_safety_warning_timing: 26, assistance_blind_spot_safety_view_new: 27, assistance_pedal_misapplication_safety_assist: 33 }
+  usm_drtk_set_item: { door_auto_lock: 1, door_auto_unlock: 2, door_power_trunk: 3, door_smart_trunk: 4, door_power_trunk_speed: 5, door_two_press_unlock: 6, door_walk_away_lock: 7, door_approach_unlock: 8, door_horn_feedback: 9, door_trunk_opening_height: 10, door_trunk_opening_speed_warning: 11, door_trunk_away_close: 15, door_smart_sliding_door: 16, door_auto_lock2: 17 }
+  usm_cluster_set_content_vol_item: { cluster_gear_position_popup: 1, cluster_wiper_lights_display: 2, cluster_traffic_info: 3, cluster_icy_road_warning: 4, cluster_voice_guidance_volume: 5, cluster_welcome_sound: 6, cluster_speed_odometer_subscale: 7, cluster_theme_status: 8, cluster_theme_auto_set_status: 9, cluster_auto_stop_timer_reset_status: 11 }
+  usm_light_set_lamp_item: { lights_one_touch_turn_signal: 1, lights_sequential_turn_lamp: 2, lights_headlight_delay: 3, lights_travel_mode: 4, lights_proximity_sensor: 5, lights_high_beam_assist: 6, lights_intelligent_front_lighting_system: 7, lights_ambient_light_bright_only: 8, lights_ambient_fade_in_out: 9, lights_ambient_ai_voice: 10, lights_ambient_illumi_sta: 11 }
+  usm_convenience_set_ventilated_item: { convenience_seat_warmer: 2, convenience_driversteeringwheel: 3 }
+  usm_convenience_set_etc_item: { convenience_steering_easy_access: 1, convenience_seat_easy_access: 2, convenience_rear_occupant_alert: 3, convenience_enable_on_door_unlock: 4, convenience_enable_on_driver_approach: 5, convenience_wireless_charging_system_front: 6, convenience_wireless_charging_system_rear: 7, convenience_automatic_controlbefore_tunnel: 8, convenience_auto_rear_wiper: 12, convenience_seat_easy_access_up_down: 13, convenience_secondary_battery_saver: 14, convenience_power_auto_off_time: 15, convenience_advanced_anti_theft: 16, convenience_enable_on_door_driver: 17 }
+  usm_unit_set_item: { distance_speed_unit: 1, temperature_unit: 2, fuel_efficiency_unit_km: 3, fuel_efficiency_unit_mile: 4, tire_air_pressure: 5, torque_unit: 6, turbo_unit: 7, on_micom_ready: 250 }
+  usm_userprofile_setting_item: { check_nfc_support: 0, digit_key_enable_n_value: 1, owner_phone_n_value: 2, nfc_card1_n_value: 3, nfc_card2_n_value: 4, digital_key_menu_exit: 5, phone_paring_n_value: 6, profile_id_nvalue: 7, ims_profile_n_value: 8, profile_id_rvalue: 9 }
+  usm_pwr_folding_item: { lh_folding_sw: 1, lh_un_folding_sw: 2, rh_folding_sw: 3, rh_un_folding_sw: 4, rl_forward_sw: 9, rr_forward_sw: 10, rl_backward_sw: 11, rr_backward_sw: 12 }
+  usm_eco_vehicle_item: { coasting_guide: 1, coasting_guide_sound: 2, start_coasting: 3, smart_regeneration: 4, charging_connector_locking_mode: 5, vess_control: 6, green_zone_drive: 7, charging_connector_locking_mode_type: 8, vess_guide_mode_level_state: 9, i_pedal: 10, tow_weight: 11, oil_change_reminder_reset: 12 }
+  usm_rearseat_h_item: { rear_seat_heat_left_step: 1, rear_seat_heat_right_step: 2 }
+  usm_healthcare_item: { health_care_set_state: 0, health_care_sos_state: 1, health_care_sos_request: 2 }
+  usm_smartims20_item: { smart_ims_on_off: 0, lumbar_stabilization_system: 1 }
+  usm_seat_etc_item: { lateral_seat_support: 0, climate_control_eco_mode: 1 }
+  usm_hud_set_etc_item: { hud_in_sport_mode: 1, hud_speed: 2, hud_ar_left_right: 3, hud_ar_view: 4, hud_in_sport_mode2: 5, hud_ims_auto_save_status: 6 }
+  usm_clu_set_etc_item: { cluster_3_d_status: 0, cluster_theme_status_new: 1 }
+  usm_drtk_set_etc_item: { door_all_power_door_open: 0, door_remote_window: 1 }
+  usm_driver_assi_set_etc_item: { assistance_scc_status: 0, assistance_scc_acceleration: 1, assistance_scc_distance: 2, assistance_scc_reaction_speed: 3, assistance_scc_reset: 4, assistance_forward_cross_traffic_safety: 5, assistance_highway_lane_change_assist: 6, assistance_driving_safety_auto_of_fin_n_drive_mode: 7, assistance_parking_safety_on_off: 8, assistance_auto_n_mod_sta: 9, assistance_forward_side_safety: 10, assistance_lane_safety_assist_new_ldw: 11, assistance_blind_spot_safety_warning_sound: 12 }
+  usm_swrc_set_item: { swrc_steeringwheel_warmer_set: 0 }
+  usm_front_seat_heat_set_item: { front_seat_heat_drv_step: 0, front_seat_heat_ast_step: 1 }
+  usm_all_seat_moving_set_item: { all_seat_moving_drv_slide_fwd_sw: 0, all_seat_moving_drv_slide_bwd_sw: 1, all_seat_moving_drv_rcl_fwd_sw: 2, all_seat_moving_drv_rcl_bwd_sw: 3, all_seat_moving_ast_slide_fwd_sw: 4, all_seat_moving_ast_slide_bwd_sw: 5, all_seat_moving_ast_rcl_fwd_sw: 6, all_seat_moving_ast_rcl_bwd_sw: 7, all_seat_moving_rl_slide_fwd_sw: 8, all_seat_moving_rl_slide_bwd_sw: 9, all_seat_moving_rr_slide_fwd_sw: 10, all_seat_moving_rr_slide_bwd_sw: 11, all_seat_moving_seat_position_memory: 12, all_seat_moving_psm_seat_position: 13, all_seat_moving_request_current_status: 250 }
+  usm_cms_set_item: { camera_monitor_system_auto_reverse: 0, camera_monitor_system_vision_mirror_lane_change_assistant: 1, camera_monitor_system_use_rheostat_level: 2, camera_monitor_system_day_bright_level_lh_status: 3, camera_monitor_system_night_bright_level_lh_status: 4, camera_monitor_system_day_bright_level_rh_status: 5, camera_monitor_system_night_bright_level_rh_status: 6, camera_monitor_system_brightness_reset: 7 }
+  usm_convenience_set_etc_add_item: { convenience_rear_occupant_alert_new: 0, convenience_rear_occupant_alert_new_sensor: 1, convenience_cabin_ventilation_alert: 2, convenience_passenger_air_bag: 3 }
+  usm_clu_right_gauge_item: { cluster_rpm_comfort: 0, cluster_rpm_normal: 1, cluster_rpm_eco: 2, cluster_rpm_sport: 3, cluster_rpm_sport_plus: 4, cluster_rpm_smart: 5, cluster_rpm_custom: 6, cluster_rpm_auto_terrain: 7, cluster_rpm_snow: 8, cluster_rpm_mud: 9, cluster_rpm_sand: 10, cluster_rpm_comfortrear: 11, cluster_rpm_my_drivemode: 12 }
+  usm_ergo_item: { ergo_comfortable_stretch: 0, ergo_comfortable_stretch_time: 1, ergo_alertness_assist: 2, ergo_alertness_assist_time: 3, ergo_posture_assist: 4, ergo_smart_support: 5, ergo_active_dis: 6 }
+  usm_seat_2nd_reg_l_item: { seat_back_recline_rlpsurl_slider_fwd_sw: 0, seat_back_recline_rlpsurl_slider_bwd_sw: 1, seat_back_recline_rlpsurl_rcl_fwd_sw: 2, seat_back_recline_rlpsurl_rcl_bwd_sw: 3, seat_back_recline_rlpsurl_tilt_up_sw: 4, seat_back_recline_rlpsurl_tilt_down_sw: 5, seat_back_recline_rlpsurl_leg_sup_fwd_sw: 6, seat_back_recline_rlpsurl_leg_sup_bwd_sw: 7, seat_back_recline_rlpsurl_leg_sup_up_sw: 8, seat_back_recline_rlpsurl_leg_sup_down_sw: 9, seat_back_recline_rlpsurl_hrest_up_sw: 10, seat_back_recline_rlpsurl_hrest_down_sw: 11, seat_back_recline_rlpsurl_hrest_fwd_sw: 12, seat_back_recline_rlpsurl_hrest_bwd_sw: 13, seat_back_recline_rlpsurl_one_tch_n_value: 14 }
+  usm_seat_2nd_reg_r_item: { seat_back_recline_rrpsurr_slider_fwd_sw: 0, seat_back_recline_rrpsurr_slider_bwd_sw: 1, seat_back_recline_rrpsurr_rcl_fwd_sw: 2, seat_back_recline_rrpsurr_rcl_bwd_sw: 3, seat_back_recline_rrpsurr_tilt_up_sw: 4, seat_back_recline_rrpsurr_tilt_down_sw: 5, seat_back_recline_rrpsurr_leg_sup_fwd_sw: 6, seat_back_recline_rrpsurr_leg_sup_bwd_sw: 7, seat_back_recline_rrpsurr_leg_sup_up_sw: 8, seat_back_recline_rrpsurr_leg_sup_down_sw: 9, seat_back_recline_rrpsurr_hrest_up_sw: 10, seat_back_recline_rrpsurr_hrest_down_sw: 11, seat_back_recline_rrpsurr_hrest_fwd_sw: 12, seat_back_recline_rrpsurr_hrest_bwd_sw: 13, seat_back_recline_rrpsurr_one_tch_n_value: 14 }
+  usm_eco_vehicle_etc_item: { deceleration: 0, linkto_navigation_route: 1 }
+  usm_towmode_item: { drive_mode_tow_weight: 0 }
+  usm_digitalkey_2nd_item: { digital_key2_card_key_enable: 0, digital_key2_owner_phone: 1, digital_key2_digital_key_profile: 2, digital_key2_valet_digital_key_reset: 3 }
