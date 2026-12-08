@@ -43,7 +43,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 20 |
-| 🟡 code | 304 |
+| 🟡 code | 305 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -250,6 +250,7 @@ Not yet backed by a capture:
 | ev-charge-limits | `poll_tx` | 0x18 | 🟡 code | stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
 | ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
 | ev-v2l-limit | `poll_tx` | 0x5a | 🟡 code | stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms |
+| ev-utility-mode | `poll_tx` | 0x5d | 🟡 code | stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car |
 | Power state | `system_rx` | 0x08 | 🟡 code | micom firmware FUN_0006ee40; firmware emulation, ACC off to state 0 |
 | Power state (ACC on) | `system_rx` | 0x08 | 🟡 code | firmware emulation: ff 01 8a 01 81 08 00 03 01 05 fb on ACC on |
 | ACC edge | `system_rx` | 0x33 | 🟡 code | firmware emulation: 0x8133 [01] on ACC off, [02] on ACC on |
@@ -432,6 +433,7 @@ Not yet backed by a capture:
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
+| utility_mode | **0** none<br>**1** off<br>**2** on | VCU_UTILMODUSMSTA: VCU_UTILMODUSMSTA; ev-utility-mode: mode |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
 | warning_flag | **1** warning | C_FOBBatteryStatusInfo: C_FOBBatteryStatusInfo; C_BrakeFluidSw: C_BrakeFluidSw |
 
@@ -4019,9 +4021,9 @@ cmd `0x02`, length 3 · 🟡 code
 
 > HEVService item 0x58 VCU_UTILMODUSMSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes
 
-| Field | At |
-| --- | --- |
-| VCU_UTILMODUSMSTA | byte 2 |
+| Field | At | Enum |
+| --- | --- | --- |
+| VCU_UTILMODUSMSTA | byte 2 | utility_mode |
 
 ```mermaid
 packet-beta
@@ -6604,6 +6606,21 @@ cmd `0x5a`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "limit"
+```
+
+#### ev-utility-mode
+
+cmd `0x5d`, length 1 · 🟡 code
+
+> stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | utility_mode |
+
+```mermaid
+packet-beta
+0-7: "mode"
 ```
 
 ### system_tx

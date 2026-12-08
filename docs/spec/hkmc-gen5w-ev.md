@@ -264,6 +264,7 @@ Not yet backed by a capture:
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
+| utility_mode | **0** none<br>**1** off<br>**2** on | VCU_UTILMODUSMSTA: VCU_UTILMODUSMSTA |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
 
 ### boot_mode
@@ -3836,9 +3837,9 @@ cmd `0x02`, length 3 · 🟡 code
 
 > HEVService item 0x58 VCU_UTILMODUSMSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes
 
-| Field | At |
-| --- | --- |
-| VCU_UTILMODUSMSTA | byte 2 |
+| Field | At | Enum |
+| --- | --- | --- |
+| VCU_UTILMODUSMSTA | byte 2 | utility_mode |
 
 ```mermaid
 packet-beta

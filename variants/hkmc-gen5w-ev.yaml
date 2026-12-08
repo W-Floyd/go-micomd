@@ -693,7 +693,7 @@ messages:
     length: 3
     when: [ { off: 0, eq: 0x58 } ]
     fields:
-      - { name: "VCU_UTILMODUSMSTA", off: 2 }
+      - { name: "VCU_UTILMODUSMSTA", off: 2, enum: utility_mode }
     status: code
     ref: "HEVService item 0x58 VCU_UTILMODUSMSTA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes"
   - name: "VCU_UTILMODWRNMSGSTA"
@@ -990,3 +990,5 @@ enums:
   # the app's order (Maximum, Reduced, Minimum: the order is the app's list,
   # the names the owner's manual's); default is the pulse's idle value.
   ac_current: { default: 0, maximum: 1, reduced: 2, minimum: 3 }
+  # Stock TAppEV3: 0 unavailable or unknown (the request's release frame), 1 available and off, 2 on (request and readback share it).
+  utility_mode: { none: 0, off: 1, on: 2 }

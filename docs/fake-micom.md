@@ -60,5 +60,5 @@ under it): departure 1 12:00 AM Mon Wed `0C06 00 a1 ff 00 27 13 80`, off-peak 10
 - Scheduled charging mode 1; the schedule temperature beyond two points (19 = 75 °F, 20 = 76 °F with unit 1);
   the departure 2-bit day values other than 0/1; the car's computed charge window (0x8C54), which the fake
   does not compute.
-- Winter mode values; the V2L limit's encoding; utility mode's on value (not modelled: it changes the car's power state).
+- Winter mode values; the V2L limit's encoding; utility mode's off request (stock only sends on = 2; not modelled: it changes the car's power state).
 - What stock does with fields of the boot record the variant leaves at 0.

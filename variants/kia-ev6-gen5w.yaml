@@ -1595,6 +1595,25 @@ messages:
     dangerous: "sets the car's V2L discharge limit"
     status: code
     ref: "stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms"
+  # setUtilModeSet (TAppEV3 ui/ev_settings, request type 19): 2 turns utility
+  # mode on, then 0 after 120 ms. The stock button only offers on (it sends only
+  # while the state, flag 61, reads 1, and is disabled while it reads 2); 1 is
+  # what the setter's off argument would be, never sent by stock. Stock waits
+  # 2 s for item 0x58 to read back the value and fails the request at once on
+  # item 0x59 = 2 (the car refuses; the app checks no gear or SOC itself).
+  - name: ev-utility-mode
+    dir: to_micom
+    hdr: poll_tx
+    cmd: 0x5d
+    length: 1
+    fields:
+      - { name: mode, off: 0, enum: utility_mode }
+    timeout: 120ms
+    end:
+      - { msg: ev-utility-mode, set: { mode: none } }
+    dangerous: "turns the car's utility mode on, which changes its power state"
+    status: code
+    ref: "stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car"
 
   # Power and ACC, from the micom firmware (CV_E.USA.S5W_M.V002.208) in
   # emulation and disassembly; not yet seen from a car. The ACC-off timeline
