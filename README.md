@@ -46,6 +46,9 @@ A library first (`package micom`, importable by other modules, such as the
 * `cmd/micom-fake`: the other end, an emulated micom for emulated head units
   (replays captures, answers reads, reflects settings writes back as the
   variant says): [docs/fake-micom.md](docs/fake-micom.md).
+* `cmd/micom-tap`: runs the stock head unit's software under QEMU on another
+  machine against the real micom, over WiFi, logging every frame and holding
+  back the SoC's writes as a web panel says: [docs/tap.md](docs/tap.md).
 
 Everything comes from captured traffic (logcat's `MicomD` lines) and a
 disassembly of the vendor binary, not from a specification: it says only what has

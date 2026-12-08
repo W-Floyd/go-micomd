@@ -43,7 +43,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 20 |
-| 🟡 code | 305 |
+| 🟡 code | 317 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -251,6 +251,18 @@ Not yet backed by a capture:
 | ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
 | ev-v2l-limit | `poll_tx` | 0x5a | 🟡 code | stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms |
 | ev-utility-mode | `poll_tx` | 0x5d | 🟡 code | stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car |
+| tmu-aircon-ctrl | `tmu_tx` | 0x03 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR; remote climate on: 1 (requestImmediatelyAirCon)); not seen from a car |
+| tmu-aircon-temp-mode | `tmu_tx` | 0x04 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPMD; payload not decoded); not seen from a car |
+| tmu-aircon-temp-set | `tmu_tx` | 0x05 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPSET; payload not decoded (stock converts the setpoint, getConvertTempToSubMicom)); not seen from a car |
+| tmu-defrost-ctrl | `tmu_tx` | 0x06 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_DEFROSTCTR; 1 with the remote climate when defrost is asked); not seen from a car |
+| tmu-charge-ctrl | `tmu_tx` | 0x08 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHARGECTR; 1 starts, 0 stops the immediate charge); not seen from a car |
+| tmu-immediate-charge-mode | `tmu_tx` | 0x09 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IMMECHAR_MODE; 1 or 0); not seen from a car |
+| tmu-immediate-charge-soc | `tmu_tx` | 0x0a | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IMMECHAR_DATA; target SOC (convertSoc_CenterToMicom)); not seen from a car |
+| tmu-ig3-relay | `tmu_tx` | 0x0b | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IG3RLY; payload is the caller's argument); not seen from a car |
+| tmu-ready | `tmu_tx` | 0x0c | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TMU_RDY); not seen from a car |
+| tmu-charge-cancel | `tmu_tx` | 0x0d | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHAR_CANCEL; 0 or 1); not seen from a car |
+| tmu-fail-confirmed | `tmu_tx` | 0x0e | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_FAIL_CONFIRMED); not seen from a car |
+| tmu-aircon-cancel | `tmu_tx` | 0x0f | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR_CANCEL; sent with 0 before the climate start); not seen from a car |
 | Power state | `system_rx` | 0x08 | 🟡 code | micom firmware FUN_0006ee40; firmware emulation, ACC off to state 0 |
 | Power state (ACC on) | `system_rx` | 0x08 | 🟡 code | firmware emulation: ff 01 8a 01 81 08 00 03 01 05 fb on ACC on |
 | ACC edge | `system_rx` | 0x33 | 🟡 code | firmware emulation: 0x8133 [01] on ACC off, [02] on ACC on |
@@ -394,6 +406,7 @@ Not yet backed by a capture:
 | system_tx | `8a 01 01 01` | to_micom | 🟢 captured | the CPU-alive reply |
 | tele_rx | `0b 8e 01 8b` | from_micom | 🟢 captured | stock BCMService 0x8bc3/0x8bc7; 0x8bc3 seen unasked |
 | tele_tx | `8e 0b 01 0b` | to_micom | 🟡 code | stock BCMService CAN validity requests (sendPacket(0x8e, 0x0b, func 0x0bxx)) |
+| tmu_tx | `c7 40 00 40` | to_micom | 🟡 code | stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest) |
 | usm_rx | `11 92 01 91` | from_micom | 🟢 captured | stock USMService; deltas seen at IGN on |
 | usm_tx | `92 11 01 11` | to_micom | 🟡 code | stock USMService sendPacket(0x92, 0x11, func 0x11xx) |
 
@@ -6621,6 +6634,190 @@ cmd `0x5d`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "mode"
+```
+
+### tmu_tx
+
+`c7 40 00 40`: stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest)
+
+#### tmu-aircon-ctrl
+
+cmd `0x03`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR; remote climate on: 1 (requestImmediatelyAirCon)); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-aircon-temp-mode
+
+cmd `0x04`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPMD; payload not decoded); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-aircon-temp-set
+
+cmd `0x05`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPSET; payload not decoded (stock converts the setpoint, getConvertTempToSubMicom)); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-defrost-ctrl
+
+cmd `0x06`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_DEFROSTCTR; 1 with the remote climate when defrost is asked); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-charge-ctrl
+
+cmd `0x08`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHARGECTR; 1 starts, 0 stops the immediate charge); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-immediate-charge-mode
+
+cmd `0x09`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IMMECHAR_MODE; 1 or 0); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-immediate-charge-soc
+
+cmd `0x0a`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IMMECHAR_DATA; target SOC (convertSoc_CenterToMicom)); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-ig3-relay
+
+cmd `0x0b`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IG3RLY; payload is the caller's argument); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-ready
+
+cmd `0x0c`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TMU_RDY); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-charge-cancel
+
+cmd `0x0d`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHAR_CANCEL; 0 or 1); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-fail-confirmed
+
+cmd `0x0e`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_FAIL_CONFIRMED); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### tmu-aircon-cancel
+
+cmd `0x0f`, length 1 · 🟡 code
+
+> stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR_CANCEL; sent with 0 before the climate start); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
 ```
 
 ### system_tx

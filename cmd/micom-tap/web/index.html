@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" class="bg-slate-950">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>micom-tap</title>
+<script src="/assets/tailwind.js"></script>
+<script defer src="/assets/alpine.min.js"></script>
+<style type="text/tailwindcss">
+  @layer components {
+    .btn { @apply cursor-pointer rounded-md border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-slate-200 hover:border-sky-400; }
+    .btn-on { @apply border-sky-400 bg-sky-400 text-slate-950; }
+    .btn-danger-on { @apply border-red-500 bg-red-500 text-white; }
+    .pill { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-700 px-2.5 py-0.5 text-xs; }
+    .badge { @apply rounded border border-slate-700 px-1.5 text-[11px]; }
+    .chk { @apply inline-flex cursor-pointer items-center gap-1.5 text-slate-400 normal-case tracking-normal; }
+    .panel { @apply min-w-0 overflow-hidden rounded-lg border border-slate-800 bg-slate-900; }
+    .panel-h { @apply flex flex-wrap items-center gap-2 border-b border-slate-800 px-3 py-2 text-xs font-medium uppercase tracking-wider text-slate-400; }
+    .inp { @apply rounded-md border border-slate-700 bg-slate-950 px-2 py-0.5 text-slate-200 normal-case tracking-normal; }
+    th { @apply sticky top-0 bg-slate-900 px-2.5 py-1 text-left text-[11px] font-medium text-slate-400; }
+    td { @apply whitespace-nowrap border-b border-slate-800/70 px-2.5 py-0.5; }
+  }
+</style>
+</head>
+<body class="m-0 bg-slate-950 text-[13px] leading-snug text-slate-200 antialiased" x-data="tap()" x-cloak>
+
+<header class="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-slate-800 bg-slate-900 px-4 py-2.5">
+  <h1 class="mr-2 text-[15px] font-semibold">micom-tap</h1>
+  <span class="pill font-mono" x-text="variant"></span>
+  <template x-for="s in sides" :key="s.id">
+    <span class="pill" :title="s.addr">
+      <i class="size-2 rounded-full" :class="s.up ? 'bg-emerald-500' : 'bg-red-500'"></i>
+      <span x-text="s.label + (s.up ? ' up ' + ago(s.since) : ' down') + ' · ' + s.addr"></span>
+    </span>
+  </template>
+  <span class="text-slate-400" x-show="status">
+    SoC→micom <b class="font-semibold text-slate-200" x-text="status?.tx_frames"></b>
+    (<b class="font-semibold text-slate-200" x-text="status?.tx_blocked"></b> held back) ·
+    micom→SoC <b class="font-semibold text-slate-200" x-text="status?.rx_frames"></b> ·
+    <b class="font-semibold text-slate-200" x-text="rate"></b>/s · bad <b class="font-semibold text-slate-200" x-text="status?.bad"></b>
+  </span>
+  <span class="flex-1"></span>
+  <span class="pill" :class="{'border-emerald-500': policy.preset === 'monitor', 'border-red-500': policy.preset === 'passthrough', 'border-amber-500': policy.preset !== 'monitor' && policy.preset !== 'passthrough'}"
+        x-text="'writes: ' + policy.preset + (nOverrides ? ' · ' + nOverrides + ' choice' + (nOverrides > 1 ? 's' : '') : '')"></span>
+</header>
+
+<main class="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2">
+
+  <!-- Writes -->
+  <section class="panel">
+    <h2 class="panel-h">
+      Writes <span class="flex-1"></span>
+      <button class="btn" :class="policy.preset === 'monitor' && 'btn-on'" @click="preset('monitor')" title="Nothing the SoC sends reaches the car, bar the link's own frames">Monitor</button>
+      <button class="btn" :class="policy.preset === 'normal' && 'btn-on'" @click="preset('normal')" title="Known writes pass, dangerous ones do not, unknown frames pass">Normal</button>
+      <button class="btn" :class="policy.preset === 'passthrough' && 'btn-danger-on'" @click="preset('passthrough')" title="Everything passes">Pass everything</button>
+    </h2>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-800 px-3 py-2">
+      <label class="chk"><input type="checkbox" :checked="policy.block_dangerous" @change="toggleDangerous($event)"> hold back dangerous</label>
+      <label class="chk"><input type="checkbox" :checked="policy.block_known" @change="post({block_known: $event.target.checked})"> hold back known writes</label>
+      <label class="chk"><input type="checkbox" :checked="policy.block_unknown" @change="post({block_unknown: $event.target.checked})"> hold back unknown frames</label>
+      <label class="chk" title="A frame with no payload asks the micom for data; held back, the stock UI never gets the answer"><input type="checkbox" :checked="policy.pass_reads" @change="post({pass_reads: $event.target.checked})"> pass probable reads (no payload)</label>
+      <label class="chk"><input type="checkbox" x-model="seenOnly"> only frames seen</label>
+      <span class="text-xs text-slate-500">The link's own frames (hello, CPU-alive) always pass. A choice on a row beats these.</span>
+    </div>
+    <div class="max-h-[46vh] overflow-auto">
+      <table class="w-full border-collapse">
+        <thead><tr><th>frame</th><th></th><th class="!text-right">seen</th><th class="!text-right">passed</th><th class="!text-right">held</th><th>now</th><th>this one</th></tr></thead>
+        <tbody>
+          <template x-for="k in kindRows" :key="k.key">
+            <tr :class="k.header && 'bg-slate-800/60'">
+              <template x-if="k.header">
+                <td colspan="7" class="!py-0.5 text-[11px] uppercase tracking-wider text-slate-400">
+                  <span x-text="k.name"></span>
+                  <span class="float-right">
+                    <button class="btn !py-0 !text-[11px]" @click="group(k, 'allow')">pass all</button>
+                    <button class="btn !py-0 !text-[11px]" @click="group(k, 'block')">hold all</button>
+                    <button class="btn !py-0 !text-[11px]" @click="group(k, 'clear')">default</button>
+                  </span>
+                </td>
+              </template>
+              <template x-if="!k.header">
+                <td class="font-mono text-xs" :title="'hdr ' + k.hdr + ' cmd ' + k.cmd + (k.status ? ' · ' + k.status : '')" x-text="k.name"></td>
+              </template>
+              <template x-if="!k.header"><td>
+                <span x-show="k.dangerous" class="badge border-red-900 text-red-400" :title="k.dangerous">dangerous</span>
+                <span x-show="k.link" class="badge text-slate-400">link</span>
+              </td></template>
+              <template x-if="!k.header"><td class="text-right tabular-nums" x-text="k.seen"></td></template>
+              <template x-if="!k.header"><td class="text-right tabular-nums" x-text="k.passed"></td></template>
+              <template x-if="!k.header"><td class="text-right tabular-nums" x-text="k.blocked"></td></template>
+              <template x-if="!k.header"><td>
+                <span class="badge inline-block min-w-11 text-center" :class="eff(k).block ? 'border-red-900 text-red-400' : 'border-emerald-900 text-emerald-400'" :title="eff(k).why" x-text="eff(k).block ? 'held' : 'pass'"></span>
+              </td></template>
+              <template x-if="!k.header"><td>
+                <span x-show="k.link" class="text-xs text-slate-500">always passes</span>
+                <span x-show="!k.link" class="inline-flex">
+                  <button class="btn !rounded-r-none !py-0 !text-xs" :class="!policy.overrides[k.key] && 'btn-on'" @click="post({overrides: {[k.key]: 'clear'}})">default</button>
+                  <button class="btn !rounded-none !py-0 !text-xs" :class="policy.overrides[k.key] === 'allow' && '!border-emerald-500 !bg-emerald-500 !text-slate-950'" @click="post({overrides: {[k.key]: 'allow'}})">pass</button>
+                  <button class="btn !rounded-l-none !py-0 !text-xs" :class="policy.overrides[k.key] === 'block' && 'btn-danger-on'" @click="post({overrides: {[k.key]: 'block'}})">hold</button>
+                </span>
+              </td></template>
+            </tr>
+          </template>
+          <tr x-show="!kindRows.length"><td colspan="7" class="p-4 text-slate-500">no frames yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Signals -->
+  <section class="panel">
+    <h2 class="panel-h">Live from the car <span class="flex-1"></span><input type="search" class="inp" size="14" placeholder="filter" x-model="sigQ"></h2>
+    <div class="grid max-h-[46vh] grid-cols-[repeat(auto-fill,minmax(250px,1fr))] content-start gap-2 overflow-auto p-2.5">
+      <template x-for="s in sigList" :key="s.key">
+        <div class="cursor-pointer rounded-md border border-slate-800 bg-slate-950 px-2.5 py-1.5" @click="openSig[s.key] = !openSig[s.key]">
+          <div class="flex justify-between gap-2 font-semibold">
+            <div x-text="s.name"></div>
+            <span class="whitespace-nowrap text-[11px] font-normal text-slate-500" x-text="s.count + '× · ' + ago(s.t)"></span>
+          </div>
+          <template x-for="f in (s.fields || [])" :key="f.name">
+            <div class="flex justify-between gap-2.5 rounded text-xs" :class="flash[s.key + '|' + f.name] && 'bg-sky-700/60'">
+              <i class="truncate not-italic text-slate-400" x-text="f.name"></i>
+              <span class="font-mono" x-text="fieldText(f)"></span>
+            </div>
+          </template>
+          <div class="mt-1 break-all font-mono text-xs text-slate-500" x-show="openSig[s.key] || !(s.fields || []).length" x-text="s.hex"></div>
+        </div>
+      </template>
+      <div class="col-span-full text-slate-500" x-show="!sigList.length">nothing from the car yet</div>
+    </div>
+  </section>
+
+  <!-- Frames -->
+  <section class="panel lg:col-span-2">
+    <h2 class="panel-h">
+      Frames <span class="flex-1"></span>
+      <input type="search" class="inp" size="18" placeholder="filter (name, hex)" x-model="logQ">
+      <label class="chk"><input type="checkbox" x-model="showTx"> SoC→micom</label>
+      <label class="chk"><input type="checkbox" x-model="showRx"> micom→SoC</label>
+      <label class="chk"><input type="checkbox" x-model="changes"> only changes</label>
+      <label class="chk"><input type="checkbox" x-model="follow"> follow</label>
+      <button class="btn normal-case tracking-normal" @click="rows = []; last = {}">Clear</button>
+      <a href="/api/log" class="btn normal-case tracking-normal no-underline">Download</a>
+    </h2>
+    <div class="max-h-[42vh] overflow-auto" x-ref="log">
+      <table class="w-full border-collapse">
+        <thead><tr><th>time</th><th></th><th>frame</th><th></th><th>hex</th></tr></thead>
+        <tbody>
+          <template x-for="e in rows" :key="e.id">
+            <tr :class="e.action === 'block' && 'bg-red-950/60'">
+              <td class="!py-0 font-mono text-xs" x-text="fmtT(e.t)"></td>
+              <td class="!py-0" :class="e.dir === 'tx' ? 'text-sky-400' : 'text-slate-500'" x-text="e.dir === 'tx' ? 'SoC →' : '← micom'"></td>
+              <td class="!py-0 max-w-[50vw] truncate" :title="e.text || e.name" x-text="e.text || e.name || (e.bad ? 'bad checksum' : 'not named')"></td>
+              <td class="!py-0"><span x-show="e.action" class="badge" :title="e.why"
+                  :class="{'border-emerald-900 text-emerald-400': e.action === 'pass', 'border-red-900 text-red-400': e.action === 'block', 'border-amber-800 text-amber-400': e.action === 'nolink'}"
+                  x-text="e.action === 'block' ? 'held' : e.action"></span></td>
+              <td class="!py-0 max-w-[40vw] truncate font-mono text-xs text-slate-500" x-text="e.hex"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+function tap() {
+  return {
+    variant: '', status: null, policy: { preset: '', overrides: {} },
+    kinds: {}, signals: {}, rows: [], rate: 0, now: Date.now() / 1000,
+    sigQ: '', logQ: '', showTx: true, showRx: true, changes: true, follow: true, seenOnly: false,
+    openSig: {}, flash: {}, last: {},
+    // Not reactive: what arrived since the last frame was drawn.
+    _pend: [], _kinds: {}, _sigs: {}, _seq: 0, _raf: 0, _lastRx: 0, _lastT: 0,
+
+    async init() {
+      const st = await (await fetch('/api/state')).json();
+      this.variant = st.variant;
+      this.merge(st);
+      this.setStatus(st.status);
+      st.recent.forEach(e => this.add(e));
+      this.draw();
+      const es = new EventSource('/events');
+      es.addEventListener('frame', m => this.onFrame(JSON.parse(m.data)));
+      es.addEventListener('status', m => this.setStatus(JSON.parse(m.data)));
+      es.addEventListener('policy', m => { this.policy = JSON.parse(m.data); });
+      es.addEventListener('state', m => this.merge(JSON.parse(m.data)));
+      setInterval(() => { this.now = Date.now() / 1000; }, 1000);
+    },
+
+    // --- state in
+    merge(st) {
+      this.policy = st.policy;
+      for (const k of st.kinds) this.kinds[k.key] = k;
+      for (const s of st.signals) this.signals[s.key] = s;
+    },
+    setStatus(s) {
+      this.status = s;
+      if (this._lastT && s.now > this._lastT) this.rate = Math.round((s.rx_frames - this._lastRx) / (s.now - this._lastT));
+      this._lastT = s.now; this._lastRx = s.rx_frames;
+    },
+    onFrame(e) {
+      if (e.kind) this._kinds[e.kind.key] = e.kind;
+      if (e.signal) this._sigs[e.signal.key] = e.signal;
+      this._pend.push(e);
+      if (!this._raf) this._raf = requestAnimationFrame(() => this.draw());
+    },
+    draw() {
+      this._raf = 0;
+      Object.assign(this.kinds, this._kinds); this._kinds = {};
+      for (const [key, s] of Object.entries(this._sigs)) {
+        const old = (this.signals[key] || {}).fields || [];
+        for (const f of s.fields || []) {
+          const o = old.find(x => x.name === f.name);
+          if (o && this.fieldText(o) !== this.fieldText(f)) {
+            const id = key + '|' + f.name;
+            this.flash[id] = true;
+            setTimeout(() => delete this.flash[id], 900);
+          }
+        }
+        this.signals[key] = s;
+      }
+      this._sigs = {};
+      const batch = this._pend; this._pend = [];
+      const fresh = [];
+      for (const e of batch) if (this.keep(e)) fresh.push(e);
+      if (fresh.length) {
+        this.rows = this.rows.concat(fresh).slice(-600);
+        if (this.follow) this.$nextTick(() => { const l = this.$refs.log; l.scrollTop = l.scrollHeight; });
+      }
+    },
+    add(e) { if (this.keep(e)) this.rows.push(e); },
+    keep(e) {
+      if (e.dir === 'tx' ? !this.showTx : !this.showRx) return false;
+      const q = this.logQ.toLowerCase();
+      if (q && !((e.name || '') + (e.text || '') + e.hex).toLowerCase().includes(q)) return false;
+      if (e.dir === 'rx' && this.changes) {
+        const k = e.key || e.hex.slice(2, 18);
+        if (this.last[k] === e.hex) return false;
+        this.last[k] = e.hex;
+      }
+      e.id = ++this._seq;
+      return true;
+    },
+
+    // --- policy
+    async post(body) {
+      try {
+        const r = await fetch('/api/policy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(await r.text());
+        this.policy = await r.json();
+      } catch (err) { alert(err.message); }
+    },
+    preset(name) {
+      if (name === 'passthrough' && !confirm('Let every write the stock software makes reach the car, dangerous ones included?')) return;
+      this.post({ preset: name });
+    },
+    toggleDangerous(ev) {
+      if (!ev.target.checked && !confirm('Let the writes the variant marks dangerous reach the car?')) { ev.target.checked = true; return; }
+      this.post({ block_dangerous: ev.target.checked });
+    },
+    group(h, v) {
+      const o = {};
+      h.items.filter(k => !k.link).forEach(k => { o[k.key] = v; });
+      this.post({ overrides: o });
+    },
+    // The same order as Policy.Decide on the server.
+    eff(k) {
+      const p = this.policy, o = (p.overrides || {})[k.key];
+      if (k.link) return { block: false, why: 'link frame' };
+      if (o === 'allow') return { block: false, why: 'your choice for this frame' };
+      if (o === 'block') return { block: true, why: 'your choice for this frame' };
+      if (k.dangerous && p.block_dangerous) return { block: true, why: 'dangerous: ' + k.dangerous };
+      if (k.empty && p.pass_reads && !k.dangerous) return { block: false, why: 'probable read (no payload)' };
+      if (k.known && p.block_known) return { block: true, why: 'known writes are held back' };
+      if (!k.known && p.block_unknown) return { block: true, why: 'unknown frames are held back' };
+      return { block: false, why: '' };
+    },
+
+    // --- derived
+    get nOverrides() { return Object.keys(this.policy.overrides || {}).length; },
+    get sides() {
+      const s = this.status;
+      if (!s) return [];
+      return [{ id: 'soc', label: 'SoC side', ...s.soc_side }, { id: 'car', label: 'car side', ...s.car_side }];
+    },
+    // The writes table as one list: a header row, then the group's frames.
+    get kindRows() {
+      const by = {};
+      for (const k of Object.values(this.kinds)) {
+        if (this.seenOnly && !k.seen) continue;
+        const i = k.name.indexOf('-');
+        const g = !k.known ? 'not in the variant' : i > 0 ? k.name.slice(0, i) : k.name;
+        (by[g] ||= []).push(k);
+      }
+      return Object.keys(by).sort().flatMap(name => {
+        const items = by[name].sort((a, b) => a.name.localeCompare(b.name));
+        return [{ key: 'h:' + name, header: true, name, items }, ...items];
+      });
+    },
+    get sigList() {
+      const q = this.sigQ.toLowerCase();
+      return Object.values(this.signals).filter(s => !q || s.name.toLowerCase().includes(q) || (s.fields || []).some(f => f.name.toLowerCase().includes(q)))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
+
+    // --- formatting
+    fieldText(f) { return !f.valid ? 'n/a' : f.text ? f.text : f.float != null ? (+f.float.toFixed(3)) + (f.unit || '') : f.value + (f.unit || ''); },
+    fmtT(t) { const d = new Date(t * 1000); return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'); },
+    ago(t) {
+      if (!t) return '';
+      const s = this.now - t;
+      return s < 1 ? 'now' : s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h';
+    },
+  };
+}
+</script>
+</body>
+</html>

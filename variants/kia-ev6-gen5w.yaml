@@ -66,6 +66,16 @@ headers:
       ref: "the ack profile frame; stock ClusterService",
     }
   status_tx: { hdr: "c3 4d 00 4d", dir: to_micom, status: captured }
+  # Stock's telematics (TAppService, via TM_HSCANPacketRunner and
+  # HscanMicomService.sendPacket(0xc7, 0x40, 0, 0x40, cmd, payload)): the
+  # head unit acting as the TMU, the micom putting each as a TMU1 CAN message.
+  tmu_tx:
+    {
+      hdr: "c7 40 00 40",
+      dir: to_micom,
+      status: code,
+      ref: "stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest)",
+    }
   clock_tx: { hdr: "c2 43 00 43", dir: to_micom, status: captured }
   # The micom's display node (backlight): micom firmware, in emulation.
   display_rx:
@@ -1614,6 +1624,127 @@ messages:
     dangerous: "turns the car's utility mode on, which changes its power state"
     status: code
     ref: "stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car"
+
+  - name: tmu-aircon-ctrl
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "starts the car's climate remotely"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR; remote climate on: 1 (requestImmediatelyAirCon)); not seen from a car"
+  - name: tmu-aircon-temp-mode
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x04
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "puts a telematics (TMU1) message on the car's CAN bus"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPMD; payload not decoded); not seen from a car"
+  - name: tmu-aircon-temp-set
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x05
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "puts a telematics (TMU1) message on the car's CAN bus"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPSET; payload not decoded (stock converts the setpoint, getConvertTempToSubMicom)); not seen from a car"
+  - name: tmu-defrost-ctrl
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x06
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "turns the car's defrost on remotely"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_DEFROSTCTR; 1 with the remote climate when defrost is asked); not seen from a car"
+  - name: tmu-charge-ctrl
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x08
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "starts or stops the car's charging remotely"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHARGECTR; 1 starts, 0 stops the immediate charge); not seen from a car"
+  - name: tmu-immediate-charge-mode
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x09
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "puts a telematics (TMU1) message on the car's CAN bus"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IMMECHAR_MODE; 1 or 0); not seen from a car"
+  - name: tmu-immediate-charge-soc
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x0a
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "sets the car's charge target remotely"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IMMECHAR_DATA; target SOC (convertSoc_CenterToMicom)); not seen from a car"
+  - name: tmu-ig3-relay
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x0b
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "drives the car's IG3 relay"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_IG3RLY; payload is the caller's argument); not seen from a car"
+  - name: tmu-ready
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x0c
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "puts a telematics (TMU1) message on the car's CAN bus"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TMU_RDY); not seen from a car"
+  - name: tmu-charge-cancel
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x0d
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "cancels the car's charging remotely"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_CHAR_CANCEL; 0 or 1); not seen from a car"
+  - name: tmu-fail-confirmed
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x0e
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "puts a telematics (TMU1) message on the car's CAN bus"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_FAIL_CONFIRMED); not seen from a car"
+  - name: tmu-aircon-cancel
+    dir: to_micom
+    hdr: tmu_tx
+    cmd: 0x0f
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "stops the car's climate remotely"
+    status: code
+    ref: "stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR_CANCEL; sent with 0 before the climate start); not seen from a car"
 
   # Power and ACC, from the micom firmware (CV_E.USA.S5W_M.V002.208) in
   # emulation and disassembly; not yet seen from a car. The ACC-off timeline
