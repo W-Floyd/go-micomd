@@ -38,6 +38,10 @@ func main() {
 		err = runRelay(ctx, os.Args[2:])
 	case "proxy":
 		err = runProxy(ctx, os.Args[2:])
+	case "inject":
+		err = runInject(ctx, os.Args[2:])
+	case "strace":
+		err = runStrace(ctx, os.Args[2:])
 	default:
 		usage()
 	}
@@ -47,7 +51,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: micom-tap relay|proxy [flags]   (-h after the command for its flags)")
+	fmt.Fprintln(os.Stderr, "usage: micom-tap relay|proxy|strace|inject [flags]   (-h after the command for its flags)")
 	os.Exit(2)
 }
 

@@ -27,6 +27,8 @@ type Event struct {
 	Why    string  `json:"why,omitempty"`
 	Key    string  `json:"key,omitempty"`
 	Bad    bool    `json:"bad,omitempty"`
+	// ST is the strace timestamp of a frame read from a strace log (the unit's clock), T being when it reached the panel.
+	ST float64 `json:"st,omitempty"`
 	// Kind and Signal are the table rows this frame updated.
 	Kind   *Kind   `json:"kind,omitempty"`
 	Signal *Signal `json:"signal,omitempty"`
@@ -52,6 +54,7 @@ type Kind struct {
 	Dangerous string  `json:"dangerous,omitempty"`
 	Known     bool    `json:"known"`
 	Empty     bool    `json:"empty,omitempty"` // no payload: a request for data
+	Len       int     `json:"len,omitempty"`   // the payload length it declares
 	Link      bool    `json:"link,omitempty"`
 	Seen      int     `json:"seen"`
 	Passed    int     `json:"passed"`
@@ -72,6 +75,11 @@ type Proxy struct {
 	logf func(string, ...any)
 	hub  *Hub
 	now  func() time.Time
+	// observe: frames are only watched (a strace of the stock link), none can reach a car.
+	observe bool
+	// inj, when set, is where the panel's sends go: an inject on the unit.
+	inj      *injector
+	allowRaw bool
 
 	mu      sync.Mutex
 	signals map[string]*Signal
@@ -90,7 +98,7 @@ func NewProxy(v *micom.Variant, variant string, pol *Policy, soc, car *side, log
 		var hdr [4]byte
 		b, _ := hex.DecodeString(k.Hdr)
 		copy(hdr[:], b)
-		p.kinds[k.Name] = &Kind{Key: k.Name, Name: k.Name, Hdr: k.Hdr, Cmd: fmt.Sprintf("%02x", k.Cmd), Status: k.Status, Dangerous: k.Dangerous, Known: true, Empty: k.Empty, Link: isLinkCmd(hdr, k.Cmd)}
+		p.kinds[k.Name] = &Kind{Key: k.Name, Name: k.Name, Hdr: k.Hdr, Cmd: fmt.Sprintf("%02x", k.Cmd), Status: k.Status, Dangerous: k.Dangerous, Known: true, Empty: k.Empty, Len: k.Len, Link: isLinkCmd(hdr, k.Cmd)}
 	}
 	return p
 }
@@ -157,7 +165,10 @@ func (p *Proxy) CarHandler() func([]byte) {
 
 var linkNames = map[byte]string{0x01: "link-hello", 0x0f: "link-alive-reply", 0x10: "link-alive-stop", 0x11: "link-alive-start"}
 
-func (p *Proxy) fromSoc(f micom.Frame) {
+func (p *Proxy) fromSoc(f micom.Frame) { p.fromSocAs(f, 0, "") }
+
+// fromSocAs: st is the strace timestamp, action what an observing tap calls the frame ("seen" by default, "sent" for the panel's own).
+func (p *Proxy) fromSocAs(f micom.Frame, st float64, as string) {
 	p.txFrames.Add(1)
 	name, danger := p.v.ClassifyWrite(f)
 	link := isLink(f)
@@ -169,13 +180,18 @@ func (p *Proxy) fromSoc(f micom.Frame) {
 		key = fmt.Sprintf("?%x/%02x", f.Hdr[:], f.Cmd)
 	}
 	block, why := false, ""
-	if !link {
+	if !link && !p.observe {
 		block, why = p.pol.Decide(key, danger, name != "", len(f.Payload) == 0)
 	}
 	action := "pass"
 	if block {
 		action = "block"
 		p.txBlocked.Add(1)
+	} else if p.observe {
+		action = "seen"
+		if as != "" {
+			action = as
+		}
 	} else if err := p.car.write(f.Encode()); err != nil {
 		action, why = "nolink", "car side down: "+err.Error()
 		p.txNoLink.Add(1)
@@ -204,10 +220,12 @@ func (p *Proxy) fromSoc(f micom.Frame) {
 	k.Last, k.LastHex = tsec(now), hex.EncodeToString(f.Encode())
 	kc := *k
 	p.mu.Unlock()
-	p.emitAt(now, Event{Dir: "tx", Hex: hex.EncodeToString(f.Encode()), Name: name, Text: text, Action: action, Why: why, Key: key, Kind: &kc})
+	p.emitAt(now, Event{Dir: "tx", Hex: hex.EncodeToString(f.Encode()), Name: name, Text: text, Action: action, Why: why, Key: key, Kind: &kc, ST: st})
 }
 
-func (p *Proxy) fromCar(f micom.Frame) {
+func (p *Proxy) fromCar(f micom.Frame) { p.fromCarST(f, 0) }
+
+func (p *Proxy) fromCarST(f micom.Frame, st float64) {
 	p.rxFrames.Add(1)
 	name := p.v.FrameName(f)
 	key := name
@@ -226,7 +244,7 @@ func (p *Proxy) fromCar(f micom.Frame) {
 	s.Count++
 	sc := *s
 	p.mu.Unlock()
-	p.emitAt(now, Event{Dir: "rx", Hex: raw, Name: name, Text: p.v.Describe(f), Key: key, Signal: &sc})
+	p.emitAt(now, Event{Dir: "rx", Hex: raw, Name: name, Text: p.v.Describe(f), Key: key, Signal: &sc, ST: st})
 }
 
 func (p *Proxy) emit(e Event) { p.emitAt(p.now(), e) }
@@ -245,6 +263,11 @@ func (p *Proxy) emitAt(t time.Time, e Event) {
 			rec["blocked"] = true
 		case "nolink":
 			rec["nolink"] = true
+		case "sent":
+			rec["sent"] = true
+		}
+		if e.ST != 0 {
+			rec["st"] = e.ST
 		}
 		if e.Bad {
 			rec["bad"] = true
@@ -300,6 +323,10 @@ type State struct {
 	Kinds   []*Kind     `json:"kinds"`
 	Signals []*Signal   `json:"signals"`
 	Recent  []Event     `json:"recent"`
+	// Observe: the tap only watches. CanSend: the panel can send (an injector is set); Raw: also any hex frame.
+	Observe bool `json:"observe,omitempty"`
+	CanSend bool `json:"can_send,omitempty"`
+	Raw     bool `json:"raw,omitempty"`
 }
 
 func (p *Proxy) State() State {
@@ -317,5 +344,5 @@ func (p *Proxy) State() State {
 	p.mu.Unlock()
 	sort.Slice(ks, func(i, j int) bool { return ks[i].Name < ks[j].Name })
 	sort.Slice(ss, func(i, j int) bool { return ss[i].Name < ss[j].Name })
-	return State{Variant: p.vn, Status: p.Status(), Policy: p.pol.State(), Kinds: ks, Signals: ss, Recent: p.hub.Recent()}
+	return State{Variant: p.vn, Status: p.Status(), Policy: p.pol.State(), Kinds: ks, Signals: ss, Recent: p.hub.Recent(), Observe: p.observe, CanSend: p.inj != nil, Raw: p.inj != nil && p.allowRaw}
 }

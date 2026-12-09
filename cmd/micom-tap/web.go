@@ -4,6 +4,7 @@ import (
 	"context"
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"net"
@@ -60,6 +61,28 @@ func (p *Proxy) handler() http.Handler {
 		for _, e := range p.hub.Recent() {
 			enc.Encode(e)
 		}
+	})
+	mux.HandleFunc("/api/send", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || !sameOrigin(r) {
+			http.Error(w, "POST from this page only", http.StatusForbidden)
+			return
+		}
+		var req SendRequest
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		f, err := p.Send(req)
+		if err != nil {
+			status := http.StatusInternalServerError
+			var se *sendError
+			if errors.As(err, &se) {
+				status = se.status
+			}
+			http.Error(w, err.Error(), status)
+			return
+		}
+		writeJSON(w, map[string]string{"sent": fmt.Sprintf("%x", f.Encode())})
 	})
 	mux.HandleFunc("/api/policy", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {

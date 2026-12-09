@@ -93,7 +93,11 @@
               </td></template>
               <template x-if="!k.header"><td>
                 <span x-show="k.link" class="text-xs text-slate-500">always passes</span>
-                <span x-show="!k.link" class="inline-flex">
+                <span x-show="!k.link && canSend" class="inline-flex items-center gap-1">
+                  <input class="inp font-mono" size="14" :placeholder="k.len ? k.len + ' bytes, hex' : 'payload, hex'" :value="plOf(k)" @input="pl[k.key] = $event.target.value">
+                  <button class="btn !py-0 !text-xs" :class="k.dangerous && 'btn-danger-on'" @click="send(k)" title="Write this frame to the micom, beside the stock software">send</button>
+                </span>
+                <span x-show="!k.link && !observe" class="inline-flex">
                   <button class="btn !rounded-r-none !py-0 !text-xs" :class="!policy.overrides[k.key] && 'btn-on'" @click="post({overrides: {[k.key]: 'clear'}})">default</button>
                   <button class="btn !rounded-none !py-0 !text-xs" :class="policy.overrides[k.key] === 'allow' && '!border-emerald-500 !bg-emerald-500 !text-slate-950'" @click="post({overrides: {[k.key]: 'allow'}})">pass</button>
                   <button class="btn !rounded-l-none !py-0 !text-xs" :class="policy.overrides[k.key] === 'block' && 'btn-danger-on'" @click="post({overrides: {[k.key]: 'block'}})">hold</button>
@@ -169,7 +173,7 @@ function tap() {
     variant: '', status: null, policy: { preset: '', overrides: {} },
     kinds: {}, signals: {}, rows: [], rate: 0, now: Date.now() / 1000,
     sigQ: '', logQ: '', showTx: true, showRx: true, changes: true, follow: true, seenOnly: false,
-    openSig: {}, flash: {}, last: {},
+    openSig: {}, flash: {}, last: {}, observe: false, canSend: false, raw: false, pl: {},
     // Not reactive: what arrived since the last frame was drawn.
     _pend: [], _kinds: {}, _sigs: {}, _seq: 0, _raf: 0, _lastRx: 0, _lastT: 0,
 
@@ -191,6 +195,7 @@ function tap() {
     // --- state in
     merge(st) {
       this.policy = st.policy;
+      this.observe = !!st.observe; this.canSend = !!st.can_send; this.raw = !!st.raw;
       for (const k of st.kinds) this.kinds[k.key] = k;
       for (const s of st.signals) this.signals[s.key] = s;
     },
@@ -241,6 +246,23 @@ function tap() {
       }
       e.id = ++this._seq;
       return true;
+    },
+
+    // --- send
+    // What was typed, else the payload of the last frame seen of the kind, else zeros of its declared length.
+    plOf(k) {
+      if (this.pl[k.key] !== undefined) return this.pl[k.key];
+      if (k.last_hex && k.last_hex.length > 18) return k.last_hex.slice(16, -2);
+      return k.len ? '00'.repeat(k.len) : '';
+    },
+    async send(k, confirmed) {
+      const body = { name: k.key, payload: this.plOf(k), confirm: !!confirmed };
+      const r = await fetch('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.status === 409) {
+        if (confirm((await r.text()).trim() + '\n\nSend it to the car?')) return this.send(k, true);
+        return;
+      }
+      if (!r.ok) alert((await r.text()).trim());
     },
 
     // --- policy

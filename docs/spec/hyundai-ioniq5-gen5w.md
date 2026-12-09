@@ -39,8 +39,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 3 |
-| 🟡 code | 235 |
+| 🟢 captured | 6 |
+| 🟡 code | 232 |
 
 Not yet backed by a capture:
 
@@ -266,7 +266,6 @@ Not yet backed by a capture:
 | usm-drtk-set-etc | `usm_tx` | 0x25 | 🟡 code | stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-etc | `usm_tx` | 0x26 | 🟡 code | stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-swrc-set | `usm_tx` | 0x27 | 🟡 code | stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car |
-| usm-front-seat-heat-set | `usm_tx` | 0x28 | 🟡 code | stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-all-seat-moving-set | `usm_tx` | 0x29 | 🟡 code | stock USMService (USM_All_Seat_Moving_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-cms-set | `usm_tx` | 0x2a | 🟡 code | stock USMService (USM_CMS_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-etc-add | `usm_tx` | 0x2b | 🟡 code | stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car |
@@ -278,8 +277,6 @@ Not yet backed by a capture:
 | usm-towmode | `usm_tx` | 0x33 | 🟡 code | stock USMService (USM_TOWMODE_C_REQ); items in the group's enum; not seen from a car |
 | usm-digitalkey-2nd | `usm_tx` | 0x34 | 🟡 code | stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car |
 | body-precrank | `body_tx` | 0x07 | 🟡 code | stock BCMService.lockDoor (BODY\$Bcan\$TE_TX_IL ordinal 7, value 1); not seen from a car |
-| body-door-unlock | `body_tx` | 0x03 | 🟡 code | stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; not seen from a car |
-| body-door-lock | `body_tx` | 0x04 | 🟡 code | stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); not seen from the EV6 |
 | vr-wheel-heat | `vr_tx` | 0x07 | 🟡 code | stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car |
 
 ## Match
@@ -5243,9 +5240,9 @@ packet-beta
 
 #### usm-front-seat-heat-set
 
-cmd `0x28`, length 2 · 🟡 code
+cmd `0x28`, length 2 · 🟢 captured
 
-> stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; sent from micom-tap on an EV6 (2026-12-08, parked): item 0 (driver) and 1 (passenger) with values 6, 7, 8 (heat 1 to 3) and 2 (off) heated the seats and each was answered within 0.6 s by seat-heat-driver or -passenger and USM_Front_Seat_Heat_SET_M_RESP; ventilation values 3 and 4 sent to a driver seat with none got no reply at all (no seat-heat or M_RESP frame), 5 not tried
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -5449,9 +5446,9 @@ packet-beta
 
 #### body-door-unlock
 
-cmd `0x03`, length 1 · 🟡 code
+cmd `0x03`, length 1 · 🟢 captured
 
-> stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; not seen from a car
+> stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; sent with value 1 from micom-tap on an EV6 (2026-12-08, parked): the doors unlocked
 
 | Field | At |
 | --- | --- |
@@ -5464,9 +5461,9 @@ packet-beta
 
 #### body-door-lock
 
-cmd `0x04`, length 1 · 🟡 code
+cmd `0x04`, length 1 · 🟢 captured
 
-> stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); not seen from the EV6
+> stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); sent with value 1 from micom-tap on an EV6 (2026-12-08, parked): the doors locked
 
 | Field | At |
 | --- | --- |

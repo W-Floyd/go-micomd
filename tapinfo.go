@@ -3,6 +3,7 @@ package micom
 import (
 	"bytes"
 	"encoding/hex"
+	"fmt"
 	"sort"
 )
 
@@ -17,6 +18,8 @@ type WriteKind struct {
 	Dangerous string `json:"dangerous,omitempty"`
 	// Empty is whether the frame carries no payload: a request for data.
 	Empty bool `json:"empty,omitempty"`
+	// Len is the payload length a to_micom message declares, 0 where it is free or the frame is fixed.
+	Len int `json:"len,omitempty"`
 }
 
 // WriteKinds lists the frames the variant names for the SoC to send, by name.
@@ -32,7 +35,7 @@ func (v *Variant) WriteKinds() []WriteKind {
 		if d == "" {
 			d = v.dangerousReason(m.hdr, m.cmd)
 		}
-		out = append(out, WriteKind{m.name, hex.EncodeToString(m.hdr[:]), m.cmd, m.status, d, m.length == 0})
+		out = append(out, WriteKind{m.name, hex.EncodeToString(m.hdr[:]), m.cmd, m.status, d, m.length == 0, m.length})
 	}
 	for _, s := range v.sends {
 		if seen[s.name] {
@@ -51,7 +54,7 @@ func (v *Variant) WriteKinds() []WriteKind {
 		if d == "" {
 			d = v.dangerousReason(hdr, cmd)
 		}
-		out = append(out, WriteKind{s.name, hex.EncodeToString(hdr[:]), cmd, s.status, d, empty})
+		out = append(out, WriteKind{s.name, hex.EncodeToString(hdr[:]), cmd, s.status, d, empty, 0})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -76,4 +79,23 @@ func (v *Variant) ClassifyWrite(f Frame) (name, dangerous string) {
 		dangerous = v.dangerousReason(f.Hdr, f.Cmd)
 	}
 	return name, dangerous
+}
+
+// BuildSent is the frame of the to_micom message or whole-frame send entry
+// called name. A message takes payload as given, which must be as long as it
+// declares; a send entry is fixed and payload is ignored.
+func (v *Variant) BuildSent(name string, payload []byte) (Frame, error) {
+	for _, m := range v.sent {
+		if m.name != name {
+			continue
+		}
+		if m.length != 0 && len(payload) != m.length {
+			return Frame{}, fmt.Errorf("%s takes a %d-byte payload, not %d", name, m.length, len(payload))
+		}
+		return Frame{Hdr: m.hdr, Cmd: m.cmd, Payload: append([]byte(nil), payload...)}, nil
+	}
+	if f, ok := v.SendNamed(name); ok {
+		return f, nil
+	}
+	return Frame{}, fmt.Errorf("variant %s has no message %q to send", v.Name, name)
 }

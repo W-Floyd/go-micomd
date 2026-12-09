@@ -34,6 +34,9 @@ func parseEndpoint(s string, listen bool) (endpoint, error) {
 }
 
 func (e endpoint) String() string {
+	if e.network == "strace" {
+		return e.addr
+	}
 	v := "dial"
 	if e.listen {
 		v = "listen"
@@ -81,6 +84,9 @@ func (s *side) write(b []byte) error {
 func (s *side) status() (up bool, since time.Time) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.ep.network == "strace" {
+		return true, time.Time{}
+	}
 	return s.conn != nil, s.since
 }
 
