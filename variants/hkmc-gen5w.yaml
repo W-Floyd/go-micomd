@@ -327,6 +327,17 @@ enums:
       khz_10_100_fm_76: 6,
     }
   external_amp: { actune: 0, lexicon: 1 }
+  # The stock engineering mode's names (HKMC_EngineerMode a/i.U), for the module-versions reply's byte 75.
+  amp_maker:
+    {
+      initial: 0,
+      mobis: 1,
+      beats_by_dre: 2,
+      harman_becker: 3,
+      bose: 4,
+      bang_olufsen: 5,
+      meridian: 6,
+    }
   camera: { r_cam: 0, r_cam_old: 1, lvs: 2, avm: 3 }
   hu_type: { daudio: 0, daudio_plus: 1 }
   camera_mode: { analog: 0, digital: 1 }
@@ -517,7 +528,10 @@ messages:
       - { name: "TCU", off: 70, type: str, size: 3 }
       - { name: "SML 0", off: 73 } # %d.%02d
       - { name: "SML 1", off: 74 }
-      - { name: "Unused", off: 75 } # read, never shown
+      # Not shown by the Module Info screen: the engineering mode's micom client (a/i) keeps this byte as the amp maker
+      # and its Amp version screen names it: 0 initial value, 1 Mobis, 2 Beats by Dr. Dre, 3 Harman Becker, 4 BOSE,
+      # 5 Bang & Olufsen, 6 Meridian, anything else invalid.
+      - { name: "Amp maker", off: 75, enum: amp_maker }
       - { name: "VCU", off: 76 }
       - { name: "AMP 0", off: 77 } # %02d%02d%02d, with a prefix and a mode byte
       - { name: "AMP 1", off: 78 }

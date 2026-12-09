@@ -295,6 +295,7 @@ Not yet backed by a capture:
 | --- | --- | --- |
 | ac_current | **0** default<br>**1** maximum<br>**2** reduced<br>**3** minimum | AC charging current: AC charging current |
 | adm | **0** off<br>**1** on | Variant code: ADM |
+| amp_maker | **0** initial<br>**1** mobis<br>**2** beats_by_dre<br>**3** harman_becker<br>**4** bose<br>**5** bang_olufsen<br>**6** meridian | Module versions: Amp maker |
 | auto_lock_mode | **2** enable_on_speed<br>**3** enable_on_shift | USM_DrTk_SET_M_RESP: AUTOLOCKIBU |
 | auto_unlock_mode | **1** off<br>**2** enable_at_vehicle_off<br>**3** enable_on_shift_to_p | USM_DrTk_SET_M_RESP: AUTOUNLOCKIBU |
 | batt_cond_failure | **1** range<br>**2** temperature_optimal<br>**3** heat_management | Battery conditioning failure: Battery conditioning failure; HEV status (full): Battery conditioning failure |
@@ -923,69 +924,69 @@ cmd `0x74`, length ≥ 96 · 🟡 code
 
 > EV6 V015.011 HKMC_EngineerMode VersionModule: registerCallback("MicomDataSVM", 0x8a), onEvent accepts func 0x8174 with 42+ bytes (parser needs 96), parsed by g([B); labels from res string ver_module_*; never captured
 
-| Field | At | Type |
-| --- | --- | --- |
-| HUD | byte 0 | str |
-| Cluster | byte 7 | str |
-| PSM | byte 14 | str |
-| APSM | byte 17 | str |
-| IBU | byte 20 | str |
-| WPC | byte 23 | str |
-| RWPC | byte 26 | str |
-| IAU | byte 29 | str |
-| DVRS | byte 32 | str |
-| DATC a | byte 35 | str |
-| RVM 0 | byte 38 |  |
-| RVM 1 | byte 39 |  |
-| AVM 0 | byte 40 |  |
-| AVM 1 | byte 41 |  |
-| SCM | byte 42 | str |
-| VESS a 0 | byte 45 |  |
-| VESS a 1 | byte 46 |  |
-| ADP a 0 | byte 47 |  |
-| ADP a 1 | byte 48 |  |
-| ADP a 2 | byte 49 |  |
-| ADP a 3 | byte 50 |  |
-| ADP a 4 | byte 51 |  |
-| MKBD 0 | byte 52 |  |
-| MKBD 1 | byte 53 |  |
-| MKBD 2 | byte 54 |  |
-| AMP Binary 0 | byte 55 |  |
-| AMP Binary 1 | byte 56 |  |
-| AMP Binary 2 | byte 57 |  |
-| VESS Binary 0 | byte 58 |  |
-| VESS Binary 1 | byte 59 |  |
-| ADP Binary 0 | byte 60 |  |
-| ADP Binary 1 | byte 61 |  |
-| ADP Binary 2 | byte 62 |  |
-| FR_CMR 0 | byte 63 |  |
-| FR_CMR 1 | byte 64 |  |
-| ADAS_DRV 0 | byte 65 |  |
-| ADAS_DRV 1 | byte 66 |  |
-| HCU | byte 67 |  |
-| ECS 0 | byte 68 |  |
-| ECS 1 | byte 69 |  |
-| TCU | byte 70 | str |
-| SML 0 | byte 73 |  |
-| SML 1 | byte 74 |  |
-| Unused | byte 75 |  |
-| VCU | byte 76 |  |
-| AMP 0 | byte 77 |  |
-| AMP 1 | byte 78 |  |
-| AMP 2 | byte 79 |  |
-| ADP b 0 | byte 80 |  |
-| ADP b 1 | byte 81 |  |
-| ADP b 2 | byte 82 |  |
-| RRC 0 | byte 83 |  |
-| RRC 1 | byte 84 |  |
-| RDC | byte 85 | str |
-| DATC b | byte 88 | str |
-| VESS b 0 | byte 90 |  |
-| VESS b 1 | byte 91 |  |
-| VESS b 2 | byte 92 |  |
-| VESS b 3 | byte 93 |  |
-| VESS b 4 | byte 94 |  |
-| VESS b 5 | byte 95 |  |
+| Field | At | Type | Enum |
+| --- | --- | --- | --- |
+| HUD | byte 0 | str |  |
+| Cluster | byte 7 | str |  |
+| PSM | byte 14 | str |  |
+| APSM | byte 17 | str |  |
+| IBU | byte 20 | str |  |
+| WPC | byte 23 | str |  |
+| RWPC | byte 26 | str |  |
+| IAU | byte 29 | str |  |
+| DVRS | byte 32 | str |  |
+| DATC a | byte 35 | str |  |
+| RVM 0 | byte 38 |  |  |
+| RVM 1 | byte 39 |  |  |
+| AVM 0 | byte 40 |  |  |
+| AVM 1 | byte 41 |  |  |
+| SCM | byte 42 | str |  |
+| VESS a 0 | byte 45 |  |  |
+| VESS a 1 | byte 46 |  |  |
+| ADP a 0 | byte 47 |  |  |
+| ADP a 1 | byte 48 |  |  |
+| ADP a 2 | byte 49 |  |  |
+| ADP a 3 | byte 50 |  |  |
+| ADP a 4 | byte 51 |  |  |
+| MKBD 0 | byte 52 |  |  |
+| MKBD 1 | byte 53 |  |  |
+| MKBD 2 | byte 54 |  |  |
+| AMP Binary 0 | byte 55 |  |  |
+| AMP Binary 1 | byte 56 |  |  |
+| AMP Binary 2 | byte 57 |  |  |
+| VESS Binary 0 | byte 58 |  |  |
+| VESS Binary 1 | byte 59 |  |  |
+| ADP Binary 0 | byte 60 |  |  |
+| ADP Binary 1 | byte 61 |  |  |
+| ADP Binary 2 | byte 62 |  |  |
+| FR_CMR 0 | byte 63 |  |  |
+| FR_CMR 1 | byte 64 |  |  |
+| ADAS_DRV 0 | byte 65 |  |  |
+| ADAS_DRV 1 | byte 66 |  |  |
+| HCU | byte 67 |  |  |
+| ECS 0 | byte 68 |  |  |
+| ECS 1 | byte 69 |  |  |
+| TCU | byte 70 | str |  |
+| SML 0 | byte 73 |  |  |
+| SML 1 | byte 74 |  |  |
+| Amp maker | byte 75 |  | amp_maker |
+| VCU | byte 76 |  |  |
+| AMP 0 | byte 77 |  |  |
+| AMP 1 | byte 78 |  |  |
+| AMP 2 | byte 79 |  |  |
+| ADP b 0 | byte 80 |  |  |
+| ADP b 1 | byte 81 |  |  |
+| ADP b 2 | byte 82 |  |  |
+| RRC 0 | byte 83 |  |  |
+| RRC 1 | byte 84 |  |  |
+| RDC | byte 85 | str |  |
+| DATC b | byte 88 | str |  |
+| VESS b 0 | byte 90 |  |  |
+| VESS b 1 | byte 91 |  |  |
+| VESS b 2 | byte 92 |  |  |
+| VESS b 3 | byte 93 |  |  |
+| VESS b 4 | byte 94 |  |  |
+| VESS b 5 | byte 95 |  |  |
 
 #### Version info
 
