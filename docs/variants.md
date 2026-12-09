@@ -260,6 +260,8 @@ send:                        # what the control socket may send, only when asked
     pattern: "ff 85 02 01 02 03 00 02 [00-23] .."  # ranges over payload bytes, checksum ..
     status: captured
     ref: "strace"
+  - { name: usm-unit-km, msg: usm-unit-set, set: { item: distance_speed_unit, value: 2 }, status: captured, ref: "..." }
+    # msg + set: the frame of a to_micom message, built and checksummed from its fields (enum names or numbers)
 ```
 
 Inheritance runs root first:

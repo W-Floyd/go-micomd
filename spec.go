@@ -26,6 +26,15 @@ func SpecMarkdown(name string) (string, error) {
 	if rv, err = resolve(rv); err != nil {
 		return "", err
 	}
+	// A send built from a message shows its frame.
+	if v, err := compile(rv); err == nil {
+		rv.Send = slices.Clone(rv.Send)
+		for i, e := range rv.Send {
+			if f, ok := v.SendNamed(e.Name); ok && e.Frame == "" && e.Msg != "" {
+				rv.Send[i].Frame = fmt.Sprintf("% x", f.Encode())
+			}
+		}
+	}
 	return renderSpec(rv), nil
 }
 

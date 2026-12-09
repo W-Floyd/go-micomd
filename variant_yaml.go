@@ -169,14 +169,17 @@ type rawPeriodic struct {
 }
 
 type rawSend struct {
-	Name      string `yaml:"name"`
-	Frame     string `yaml:"frame,omitempty"`
-	Pattern   string `yaml:"pattern,omitempty"`
-	Status    string `yaml:"status,omitempty"`
-	Ref       string `yaml:"ref,omitempty"`
-	Note      string `yaml:"note,omitempty"`
-	Dangerous string `yaml:"dangerous,omitempty"`
-	Remove    bool   `yaml:"remove,omitempty"`
+	Name    string `yaml:"name"`
+	Frame   string `yaml:"frame,omitempty"`
+	Pattern string `yaml:"pattern,omitempty"`
+	// Msg and Set build the frame from a to_micom message: Set gives its fields, enum names or numbers.
+	Msg       string         `yaml:"msg,omitempty"`
+	Set       map[string]any `yaml:"set,omitempty"`
+	Status    string         `yaml:"status,omitempty"`
+	Ref       string         `yaml:"ref,omitempty"`
+	Note      string         `yaml:"note,omitempty"`
+	Dangerous string         `yaml:"dangerous,omitempty"`
+	Remove    bool           `yaml:"remove,omitempty"`
 }
 
 // parseVariant decodes one file.

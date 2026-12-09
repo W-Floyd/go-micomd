@@ -578,7 +578,7 @@ func compile(rv rawVariant) (*Variant, error) {
 
 	if id := rv.Identify; id != nil {
 		if r := id.Request; r != nil {
-			if s, ok := compileSend(c, "identify.request", *r, sendable); ok {
+			if s, ok := compileSend(c, nil, "identify.request", *r, sendable); ok {
 				if s.frame == nil {
 					c.errf("identify.request", "is a whole frame, not a pattern")
 				}
@@ -706,7 +706,7 @@ func compile(rv rawVariant) (*Variant, error) {
 			c.errf(where, "remove: nothing inherited by that name")
 			continue
 		}
-		if sp, ok := compileSend(c, where, s, sendable); ok {
+		if sp, ok := compileSend(c, v, where, s, sendable); ok {
 			v.sends = append(v.sends, sp)
 			if sp.dangerous != "" {
 				if sp.frame != nil {
@@ -730,16 +730,44 @@ func compile(rv rawVariant) (*Variant, error) {
 	return v, nil
 }
 
-func compileSend(c *checker, where string, s rawSend, sendable func(string, [4]byte, byte)) (sendSpec, bool) {
+func compileSend(c *checker, v *Variant, where string, s rawSend, sendable func(string, [4]byte, byte)) (sendSpec, bool) {
 	checkStatus(c, where, s.Status, true)
 	if s.Ref == "" {
 		c.errf(where, "ref is required")
 	}
 	sp := sendSpec{name: s.Name, status: s.Status, dangerous: s.Dangerous}
-	switch {
-	case (s.Frame == "") == (s.Pattern == ""):
-		c.errf(where, "exactly one of frame and pattern")
+	n := 0
+	for _, set := range []bool{s.Frame != "", s.Pattern != "", s.Msg != ""} {
+		if set {
+			n++
+		}
+	}
+	if n != 1 || (s.Msg == "") != (s.Set == nil) {
+		c.errf(where, "exactly one of frame, pattern, and msg with set")
 		return sp, false
+	}
+	switch {
+	case s.Msg != "":
+		var m *msgSpec
+		if v != nil {
+			m = v.messages[s.Msg]
+		}
+		if m == nil {
+			c.errf(where, "msg %q is not a to_micom message here", s.Msg)
+			return sp, false
+		}
+		vals, err := m.parse(s.Set)
+		if err == nil {
+			var f Frame
+			if f, err = m.encode(vals, nil); err == nil {
+				sp.frame = &f
+				sendable(where, f.Hdr, f.Cmd)
+			}
+		}
+		if err != nil {
+			c.errf(where, "%v", err)
+			return sp, false
+		}
 	case s.Frame != "":
 		f, err := ParseHexFrame(s.Frame)
 		if err != nil {
