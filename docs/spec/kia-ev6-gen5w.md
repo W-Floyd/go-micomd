@@ -309,9 +309,9 @@ Not yet backed by a capture:
 | System 0x819B | `system_rx` | 0x9b | 🟡 code | stock battSoc, func 0x819b byte 7 |
 | hu-day-night | `system_tx` | 0x90 | 🟡 code | stock SystemService.sendHUDayNightState (sendPacket 0x8a, 1, func 0x0190); micom firmware dispatcher 0x774a2 case 0x90 -> FUN_000d4a3a; stock under QEMU (micom-fake, 2026-11-12): 01 day, 02 night |
 | hu-theme | `system_tx` | 0x8f | 🟡 code | stock SystemService.sendGuiThemeType (sendPacket 0x8a, 1, func 0x018f) from VideoSetupService.sendThemeType (USE_ECOGUI_COMMON: uiMode night 4, else 3); micom firmware dispatcher 0x774a2 case 0x8f -> FUN_000d6568; stock under QEMU (micom-fake, 2026-11-12): 04 at micom ready, 03 and 04 as the UI mode went day and night |
-| sys-update-reservation | `system_tx` | 0x57 | 🟠 inferred | micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20') |
-| sys-download-reservation | `system_tx` | 0x8d | 🟠 inferred | micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA') |
-| sys-sleep-boot-control | `system_tx` | 0x67 | 🟠 inferred | micom dispatcher cmd 0x67; name tentative (strings in the event consumers) |
+| sys-update-reservation | `system_tx` | 0x57 | 🟠 inferred | micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20'); stock SystemService.setUpdateReservation sends [on, hours 0..12] |
+| sys-download-reservation | `system_tx` | 0x8d | 🟠 inferred | micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length) |
+| sys-sleep-boot-control | `system_tx` | 0x67 | 🟠 inferred | micom dispatcher cmd 0x67; name tentative (strings in the event consumers). Stock's only sender is the micom serial-log switch (intent seriallog.enable, and at micom ready if persist.sys.seriallog): [00, on] |
 | 12 V battery | `body` | 0x14 | 🟡 code | stock BODY Batt_SoC |
 | Display 0x880C | `display_rx` | 0x0c | 🟡 code | firmware emulation: 0x080C [00] answered ff 08 8c 01 88 0c 00 02 02 fe |
 | Rheostat | `display_rx` | 0x10 | 🟡 code | firmware emulation: 0x0810 [00] answered 14 |
@@ -7771,39 +7771,43 @@ packet-beta
 
 #### sys-update-reservation
 
-cmd `0x57`, length 1 · 🟠 inferred
+cmd `0x57`, length 2 · 🟠 inferred
 
-> micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20')
+> micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20'); stock SystemService.setUpdateReservation sends [on, hours 0..12]
 
 | Field | At |
 | --- | --- |
-| value | byte 0 |
+| on | byte 0 |
+| hours | byte 1 |
 
 ```mermaid
 packet-beta
-0-7: "value"
+0-7: "on"
+8-15: "hours"
 ```
 
 #### sys-download-reservation
 
-cmd `0x8d`, length 1 · 🟠 inferred
+cmd `0x8d`, length 2 · 🟠 inferred
 
-> micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA')
+> micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length)
 
 | Field | At |
 | --- | --- |
-| value | byte 0 |
+| on | byte 0 |
+| time | byte 1 |
 
 ```mermaid
 packet-beta
-0-7: "value"
+0-7: "on"
+8-15: "time"
 ```
 
 #### sys-sleep-boot-control
 
 cmd `0x67`, length 2 · 🟠 inferred
 
-> micom dispatcher cmd 0x67; name tentative (strings in the event consumers)
+> micom dispatcher cmd 0x67; name tentative (strings in the event consumers). Stock's only sender is the micom serial-log switch (intent seriallog.enable, and at micom ready if persist.sys.seriallog): [00, on]
 
 | Field | At |
 | --- | --- |
@@ -7999,7 +8003,7 @@ packet-beta
 
 | Name | Frame | Pattern | Status | Ref |
 | --- | --- | --- | --- | --- |
-| sys-power-config |  | `ff 8a 01 01 01 02 00 02 [00-ff] ..` | 🟠 inferred | jadx SystemService; EV6 micom dispatcher cmd 0x02, firmware emulation |
+| sys-av-power |  | `ff 8a 01 01 01 02 00 02 [00-ff] ..` | 🟠 inferred | stock SystemService.requestChangePwrStatus on every AV power transition (MicomPowerService): [0 POWEROFF, 1 AVOFF, 2 AVON]; the micom stores it as EEPROM 0x1ad (EV6 micom dispatcher cmd 0x02, firmware emulation) |
 | rear-camera-reset | `ff 8a 01 01 01 05 00 01 70` |  | 🟠 inferred | jadx SystemService |
 | last-info-init | `ff 8a 01 01 01 07 00 01 72` |  | 🟠 inferred | jadx SystemService |
 | variant-code-save |  | `ff 8a 01 01 01 18 00 02 [00-ff] ..` | 🟠 inferred | jadx SystemService. The micom's cmd 0x18 handler (V002.208 build, 0x7892a) overwrites payload bytes 0-1 with the build's own vehicle and country (0xcc, 6 on the EV6 CAN build), copies bytes 2-12 into the variant record in RAM (0x40011964) and stores 20 bytes through its key-value routine (0xa52f0). The store is an SPI memory on DSPI 0xFFFA0000, chip select 0 (write enable 0x06, then write 0x02 with a 16-bit address, the record at 0x0000). In emulation the micom writes the new record there, then writes the previous values back (options a2 00 00 80, language en) a moment later, then zero-fills a table of 28-byte entries from address 0x0800 up. That second write is the handler's own follow-up: after the first save it calls 0x399a(2, 0), a configuration (re)initialisation routine whose modes 0 and 2 skip its signature checks (version 301, vehicle 0xcc, country 6, a build signature) and go through 0x3320, which saves the record again; the handler then posts event 0xc3 with 8, the VARIANT_SAVE boot reason, and resumes. No CPU-driven SPI read follows (DMA reads would not show in the trace), and the flag byte at 0x40016cbd does not change it. The second record is not a reload: 0x3320 reads hardware inputs through the peripheral driver (pins 0x76 and 0x43 among them) and rebuilds the record from those and ROM defaults. In emulation raising pin 118 clears bit 7 of the first option byte (a2 becomes 22), pin 67 clears bit 5 (a2 becomes 82), both give 02: the Navigation and Internal amp bits follow those two pins (active low), the language and the rest are defaults. Traced after a save with a language other than the default: write 1 keeps the sent options and language, write 2 is byte-identical to the cold-boot record, so the saved language and option bits are gone from storage. The same memory holds a 4-byte pointer at 0x001c (zero at init) and an 8-byte-entry event log from 0x1400, which includes the cmd 0x18 itself. The 01/03 a2/a4/ac frames and the 424-byte writes at 0x0100 and 0x0300 on the same bus go to the radio DSP, not the memory. With the memory modelled (micom-run --spi-mem), a save with language ko leaves cc06 0000 a200 0080 0000 656e 4e5a in it, and a cold boot on that memory reads the record back (its bytes show in the 0x17 reply) with the language en: the saved language and option bits do not survive a reboot in emulation. |

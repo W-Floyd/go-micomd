@@ -1830,11 +1830,11 @@ messages:
 # (this replaces the old hardcoded Go denylist). From jadx SystemService.java.
 send:
   - {
-      name: sys-power-config,
+      name: sys-av-power,
       pattern: "ff 8a 01 01 01 02 00 02 [00-ff] ..",
       status: inferred,
-      dangerous: "func 0x0102 SYS_POWER_C: writes the micom's power configuration (EEPROM 0x1ad); value 0 makes ACC-off skip straight to bus sleep",
-      ref: "jadx SystemService; EV6 micom dispatcher cmd 0x02, firmware emulation",
+      dangerous: "func 0x0102 SYS_POWER_C: the AV power state, which the micom keeps as its power configuration (EEPROM 0x1ad); value 0 makes ACC-off skip straight to bus sleep",
+      ref: "stock SystemService.requestChangePwrStatus on every AV power transition (MicomPowerService): [0 POWEROFF, 1 AVOFF, 2 AVON]; the micom stores it as EEPROM 0x1ad (EV6 micom dispatcher cmd 0x02, firmware emulation)",
     }
   - {
       name: rear-camera-reset,

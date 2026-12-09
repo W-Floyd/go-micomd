@@ -2339,24 +2339,26 @@ messages:
     dir: to_micom
     hdr: system_tx
     cmd: 0x57
-    length: 1
+    length: 2
     fields:
-      - { name: value, off: 0 }
+      - { name: "on", off: 0 }
+      - { name: hours, off: 1 } # stock: 0..12
     on_change: false
     status: inferred
     dangerous: "func 0x0157 SYS_UPDATE_RESERVATION_C: arms a software-update boot on the next cycle"
-    ref: "micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20')"
+    ref: "micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20'); stock SystemService.setUpdateReservation sends [on, hours 0..12]"
   - name: sys-download-reservation
     dir: to_micom
     hdr: system_tx
     cmd: 0x8d
-    length: 1
+    length: 2
     fields:
-      - { name: value, off: 0 }
+      - { name: "on", off: 0 }
+      - { name: time, off: 1 }
     on_change: false
     status: inferred
     dangerous: "func 0x018d SYS_DOWNLOAD_RESERVATION_C: arms a download boot on the next cycle"
-    ref: "micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA')"
+    ref: "micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length)"
   - name: sys-sleep-boot-control
     dir: to_micom
     hdr: system_tx
@@ -2368,7 +2370,7 @@ messages:
     on_change: false
     status: inferred
     dangerous: "func 0x0167: sleep / next-boot control (Set Sleep Mode, NEXT BOOT force-update / DSP tuning)"
-    ref: "micom dispatcher cmd 0x67; name tentative (strings in the event consumers)"
+    ref: "micom dispatcher cmd 0x67; name tentative (strings in the event consumers). Stock's only sender is the micom serial-log switch (intent seriallog.enable, and at micom ready if persist.sys.seriallog): [00, on]"
   - name: "12 V battery"
     dir: from_micom
     hdr: body
@@ -3567,6 +3569,7 @@ enums:
   usm_unit_set_item: { distance_speed_unit: 1, temperature_unit: 2, fuel_efficiency_unit_km: 3, fuel_efficiency_unit_mile: 4, tire_air_pressure: 5, torque_unit: 6, turbo_unit: 7, on_micom_ready: 250 }
   usm_userprofile_setting_item: { check_nfc_support: 0, digit_key_enable_n_value: 1, owner_phone_n_value: 2, nfc_card1_n_value: 3, nfc_card2_n_value: 4, digital_key_menu_exit: 5, phone_paring_n_value: 6, profile_id_nvalue: 7, ims_profile_n_value: 8, profile_id_rvalue: 9 }
   usm_pwr_folding_item: { lh_folding_sw: 1, lh_un_folding_sw: 2, rh_folding_sw: 3, rh_un_folding_sw: 4, rl_forward_sw: 9, rr_forward_sw: 10, rl_backward_sw: 11, rr_backward_sw: 12 }
+  # stock's SetVESSGuideModeState also sends item 8 (one stock build serves several models; which meaning the EV6 has is unknown)
   usm_eco_vehicle_item: { coasting_guide: 1, coasting_guide_sound: 2, start_coasting: 3, smart_regeneration: 4, charging_connector_locking_mode: 5, vess_control: 6, green_zone_drive: 7, charging_connector_locking_mode_type: 8, vess_guide_mode_level_state: 9, i_pedal: 10, tow_weight: 11, oil_change_reminder_reset: 12 }
   usm_rearseat_h_item: { rear_seat_heat_left_step: 1, rear_seat_heat_right_step: 2 }
   usm_healthcare_item: { health_care_set_state: 0, health_care_sos_state: 1, health_care_sos_request: 2 }
@@ -3582,6 +3585,7 @@ enums:
   usm_cms_set_item: { camera_monitor_system_auto_reverse: 0, camera_monitor_system_vision_mirror_lane_change_assistant: 1, camera_monitor_system_use_rheostat_level: 2, camera_monitor_system_day_bright_level_lh_status: 3, camera_monitor_system_night_bright_level_lh_status: 4, camera_monitor_system_day_bright_level_rh_status: 5, camera_monitor_system_night_bright_level_rh_status: 6, camera_monitor_system_brightness_reset: 7 }
   usm_convenience_set_etc_add_item: { convenience_rear_occupant_alert_new: 0, convenience_rear_occupant_alert_new_sensor: 1, convenience_cabin_ventilation_alert: 2, convenience_passenger_air_bag: 3 }
   usm_clu_right_gauge_item: { cluster_rpm_comfort: 0, cluster_rpm_normal: 1, cluster_rpm_eco: 2, cluster_rpm_sport: 3, cluster_rpm_sport_plus: 4, cluster_rpm_smart: 5, cluster_rpm_custom: 6, cluster_rpm_auto_terrain: 7, cluster_rpm_snow: 8, cluster_rpm_mud: 9, cluster_rpm_sand: 10, cluster_rpm_comfortrear: 11, cluster_rpm_my_drivemode: 12 }
+  # stock's setSeatAirSupportingSportMode also sends item 6 (one stock build serves several models; which meaning the EV6 has is unknown)
   usm_ergo_item: { ergo_comfortable_stretch: 0, ergo_comfortable_stretch_time: 1, ergo_alertness_assist: 2, ergo_alertness_assist_time: 3, ergo_posture_assist: 4, ergo_smart_support: 5, ergo_active_dis: 6 }
   usm_seat_2nd_reg_l_item: { seat_back_recline_rlpsurl_slider_fwd_sw: 0, seat_back_recline_rlpsurl_slider_bwd_sw: 1, seat_back_recline_rlpsurl_rcl_fwd_sw: 2, seat_back_recline_rlpsurl_rcl_bwd_sw: 3, seat_back_recline_rlpsurl_tilt_up_sw: 4, seat_back_recline_rlpsurl_tilt_down_sw: 5, seat_back_recline_rlpsurl_leg_sup_fwd_sw: 6, seat_back_recline_rlpsurl_leg_sup_bwd_sw: 7, seat_back_recline_rlpsurl_leg_sup_up_sw: 8, seat_back_recline_rlpsurl_leg_sup_down_sw: 9, seat_back_recline_rlpsurl_hrest_up_sw: 10, seat_back_recline_rlpsurl_hrest_down_sw: 11, seat_back_recline_rlpsurl_hrest_fwd_sw: 12, seat_back_recline_rlpsurl_hrest_bwd_sw: 13, seat_back_recline_rlpsurl_one_tch_n_value: 14 }
   usm_seat_2nd_reg_r_item: { seat_back_recline_rrpsurr_slider_fwd_sw: 0, seat_back_recline_rrpsurr_slider_bwd_sw: 1, seat_back_recline_rrpsurr_rcl_fwd_sw: 2, seat_back_recline_rrpsurr_rcl_bwd_sw: 3, seat_back_recline_rrpsurr_tilt_up_sw: 4, seat_back_recline_rrpsurr_tilt_down_sw: 5, seat_back_recline_rrpsurr_leg_sup_fwd_sw: 6, seat_back_recline_rrpsurr_leg_sup_bwd_sw: 7, seat_back_recline_rrpsurr_leg_sup_up_sw: 8, seat_back_recline_rrpsurr_leg_sup_down_sw: 9, seat_back_recline_rrpsurr_hrest_up_sw: 10, seat_back_recline_rrpsurr_hrest_down_sw: 11, seat_back_recline_rrpsurr_hrest_fwd_sw: 12, seat_back_recline_rrpsurr_hrest_bwd_sw: 13, seat_back_recline_rrpsurr_one_tch_n_value: 14 }
