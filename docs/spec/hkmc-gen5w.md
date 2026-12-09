@@ -1363,16 +1363,16 @@ cmd `0x0a`, length ≥ 12 · 🟡 code
 
 > stock USM\$ table ClusterService; the EV6 firmware answers its request (0x110a) in emulation with 12 bytes
 
-| Field | At | Enum | Notes |
-| --- | --- | --- | --- |
-| Item | byte 0 |  |  |
-| SERVICEREMINDERMODE | byte 1 |  | invalid 250 |
-| ENABLESERVICEINTERNAL | byte 2 | setting_off_on | invalid 250 |
-| DISTANCETYPE | byte 4 |  | invalid 250 |
-| DISTANCE | byte 5 |  | invalid 250 |
-| DURATIONTYPE | byte 8 |  | invalid 250 |
-| DURATION | byte 9 |  | invalid 250 |
-| SERVICEREMINDERUNIT | byte 11 |  | invalid 250 |
+| Field | At | Type | Enum | Notes |
+| --- | --- | --- | --- | --- |
+| Item | byte 0 |  |  |  |
+| SERVICEREMINDERMODE | byte 1 |  |  | invalid 250 |
+| ENABLESERVICEINTERNAL | byte 2 |  | setting_off_on | invalid 250 |
+| DISTANCETYPE | byte 4 |  |  | invalid 250 |
+| DISTANCE | byte 5 | u24 |  |  |
+| DURATIONTYPE | byte 8 |  |  | invalid 250 |
+| DURATION | byte 9 |  |  | invalid 250 |
+| SERVICEREMINDERUNIT | byte 11 |  |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -1381,8 +1381,7 @@ packet-beta
 16-23: "ENABLESERVICEINTERNAL"
 24-31: "?"
 32-39: "DISTANCETYPE"
-40-47: "DISTANCE"
-48-63: "?"
+40-63: "DISTANCE"
 64-71: "DURATIONTYPE"
 72-79: "DURATION"
 80-87: "?"

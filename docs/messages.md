@@ -104,6 +104,7 @@ and coded by:
 | `enum` | a table name: the input is a name, the frame its code |
 | `invalid` | the raw marker for "not available" (0xff, 0xffff, 0x3f, 15) |
 | `min`, `max` | the input's range, inclusive, before scaling; the raw value must also fit the field |
+| `ranges` | to_micom numbers: `[{when: {FIELD: VALUE}, min, max}]`, bounds that hold while every `when` field has that value (an enum name, or a number; a default counts), on top of `min`/`max`. For a field whose meaning depends on another, such as a value that follows an item. Applied when a frame is built from fields (the input socket, `msg`/`set` sends), not to a raw payload |
 | `default` | the input value when none was given |
 | `from` | computed, not an input: `{clock: NAME}` or `{field: NAME}` (see Computed fields) |
 | `unit` | appended to a decoded value, as before |

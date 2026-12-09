@@ -1054,7 +1054,7 @@ messages:
       - { name: "SERVICEREMINDERMODE", off: 1, invalid: 0xfa }
       - { name: "ENABLESERVICEINTERNAL", off: 2, invalid: 0xfa, enum: setting_off_on }
       - { name: "DISTANCETYPE", off: 4, invalid: 0xfa }
-      - { name: "DISTANCE", off: 5, invalid: 0xfa }
+      - { name: "DISTANCE", off: 5, type: u24 }
       - { name: "DURATIONTYPE", off: 8, invalid: 0xfa }
       - { name: "DURATION", off: 9, invalid: 0xfa }
       - { name: "SERVICEREMINDERUNIT", off: 11, invalid: 0xfa }

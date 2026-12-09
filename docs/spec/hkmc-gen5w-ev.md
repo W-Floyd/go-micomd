@@ -322,7 +322,7 @@ Not yet backed by a capture:
 | usm_clu_right_gauge_item | 13 values, below | usm-clu-right-gauge: item |
 | usm_clu_set_etc_item | **0** cluster_3_d_status<br>**1** cluster_theme_status_new | usm-clu-set-etc: item |
 | usm_cluster_set_content_vol_item | 10 values, below | usm-cluster-set-content-vol: item |
-| usm_cluster_set_service_item | **2** enable_service_interval<br>**5** reset_service_interval | usm-cluster-set-service: item |
+| usm_cluster_set_service_item | **2** enable_service_interval<br>**3** service_distance<br>**4** service_duration<br>**5** reset_service_interval | usm-cluster-set-service: item |
 | usm_cms_set_item | **0** camera_monitor_system_auto_reverse<br>**1** camera_monitor_system_vision_mirror_lane_change_assistant<br>**2** camera_monitor_system_use_rheostat_level<br>**3** camera_monitor_system_day_bright_level_lh_status<br>**4** camera_monitor_system_night_bright_level_lh_status<br>**5** camera_monitor_system_day_bright_level_rh_status<br>**6** camera_monitor_system_night_bright_level_rh_status<br>**7** camera_monitor_system_brightness_reset | usm-cms-set: item |
 | usm_convenience_set_etc_add_item | **0** convenience_rear_occupant_alert_new<br>**1** convenience_rear_occupant_alert_new_sensor<br>**2** convenience_cabin_ventilation_alert<br>**3** convenience_passenger_air_bag | usm-convenience-set-etc-add: item |
 | usm_convenience_set_etc_item | 14 values, below | usm-convenience-set-etc: item |
@@ -1783,16 +1783,16 @@ cmd `0x0a`, length ≥ 12 · 🟡 code
 
 > stock USM\$ table ClusterService; the EV6 firmware answers its request (0x110a) in emulation with 12 bytes
 
-| Field | At | Enum | Notes |
-| --- | --- | --- | --- |
-| Item | byte 0 |  |  |
-| SERVICEREMINDERMODE | byte 1 |  | invalid 250 |
-| ENABLESERVICEINTERNAL | byte 2 | setting_off_on | invalid 250 |
-| DISTANCETYPE | byte 4 |  | invalid 250 |
-| DISTANCE | byte 5 |  | invalid 250 |
-| DURATIONTYPE | byte 8 |  | invalid 250 |
-| DURATION | byte 9 |  | invalid 250 |
-| SERVICEREMINDERUNIT | byte 11 |  | invalid 250 |
+| Field | At | Type | Enum | Notes |
+| --- | --- | --- | --- | --- |
+| Item | byte 0 |  |  |  |
+| SERVICEREMINDERMODE | byte 1 |  |  | invalid 250 |
+| ENABLESERVICEINTERNAL | byte 2 |  | setting_off_on | invalid 250 |
+| DISTANCETYPE | byte 4 |  |  | invalid 250 |
+| DISTANCE | byte 5 | u24 |  |  |
+| DURATIONTYPE | byte 8 |  |  | invalid 250 |
+| DURATION | byte 9 |  |  | invalid 250 |
+| SERVICEREMINDERUNIT | byte 11 |  |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -1801,8 +1801,7 @@ packet-beta
 16-23: "ENABLESERVICEINTERNAL"
 24-31: "?"
 32-39: "DISTANCETYPE"
-40-47: "DISTANCE"
-48-63: "?"
+40-63: "DISTANCE"
 64-71: "DURATIONTYPE"
 72-79: "DURATION"
 80-87: "?"
@@ -4944,19 +4943,17 @@ packet-beta
 
 cmd `0x0a`, length 4 · 🟢 captured
 
-> stock USMService (USM_Cluster_SET_Service_C_REQ); micom-tap on an EV6 (2026-12-08): the menu's Service Interval enabled sent 02 00 00 02 and disabled 02 00 00 01, each answered by USM_Cluster_SET_Service_M_RESP with the value at offset 2 (ENABLESERVICEINTERNAL); its Reset sent 05 00 00 01 and got no USM reply
+> stock USMService (USM_Cluster_SET_Service_C_REQ); micom-tap on an EV6 (2026-12-08): the menu's Service Interval enabled sent 02 00 00 02 and disabled 02 00 00 01, each answered by USM_Cluster_SET_Service_M_RESP with the value at offset 2 (ENABLESERVICEINTERNAL); its Reset sent 05 00 00 01 and got no USM reply; a duration of 1 and of 99 months (the menu's maximum) sent 04 00 00 01 and 04 00 00 63 and got two answers with item 8 each: the second has DURATIONTYPE 0 and the duration in DURATION, the first DURATIONTYPE 1 and other bytes (a distance does the same with DISTANCETYPE; the first looks like a transient state); a distance of 100 sent 03 00 00 64 and got two USM_Cluster_SET_Service_M_RESP with item 4, the first with DISTANCETYPE 1 and the second 0, both distance 100
 
 | Field | At | Type | Enum |
 | --- | --- | --- | --- |
 | item | byte 0 |  | usm_cluster_set_service_item |
-| arg | byte 1 | u16 |  |
-| value | byte 3 |  |  |
+| value | byte 1 | u24 |  |
 
 ```mermaid
 packet-beta
 0-7: "item"
-8-23: "arg"
-24-31: "value"
+8-31: "value"
 ```
 
 #### usm-cluster-set-content-vol

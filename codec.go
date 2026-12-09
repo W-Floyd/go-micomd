@@ -32,6 +32,7 @@ type field struct {
 	hasInvalid bool
 	invalid    uint64
 	min, max   *float64
+	ranges     []fieldRange // to_micom: bounds that hold while other fields have given values
 	def        *inValue
 	utf16      bool
 	hex, hexLE bool // str: the bytes as hex digits, last byte first when hexLE

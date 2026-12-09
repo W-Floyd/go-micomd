@@ -87,6 +87,16 @@ type rawMsgField struct {
 	Reflects *rawReflect `yaml:"reflects,omitempty"`
 	// From (to_micom only): the field's value is computed, not an input.
 	From *rawSource `yaml:"from,omitempty"`
+	// Ranges (to_micom numbers): a min and max that apply while other fields have given values.
+	Ranges []rawRange `yaml:"ranges,omitempty"`
+}
+
+// rawRange is a bound on a field that holds while every field named in When has the value given
+// (an enum's name, or a number). Min and Max are the field's, applied on top of its own.
+type rawRange struct {
+	When map[string]any `yaml:"when"`
+	Min  *float64       `yaml:"min,omitempty"`
+	Max  *float64       `yaml:"max,omitempty"`
 }
 
 // rawSource is where a computed field's value comes from: exactly one of
@@ -228,6 +238,9 @@ type endStep struct {
 // from src (nil: none available); the rest take their default or invalid
 // marker. Every value, computed ones too, passes the field's checks.
 func (m *msgSpec) encode(vals map[string]inValue, src resolver) (Frame, error) {
+	if err := m.checkRanges(vals); err != nil {
+		return Frame{}, err
+	}
 	p := slices.Clone(m.base)
 	for _, f := range m.fields {
 		v, ok := vals[f.name]
@@ -503,6 +516,11 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 		m.byName[f.name] = f
 		m.computed = m.computed || f.src != nil
 	}
+	for _, rf := range r.Fields {
+		if len(rf.Ranges) > 0 {
+			compileRanges(c, where, m, rf)
+		}
+	}
 	fill := byte(0)
 	if r.Fill != nil {
 		fill = *r.Fill
@@ -735,6 +753,9 @@ func compileField(c *checker, where string, r rawMsgField, enums map[string]map[
 	w := where + "." + r.Name
 	n := len(c.errs)
 	f := &field{name: r.Name, unit: r.Unit, scale: 1, offset: r.Offset, enum: r.Enum, min: r.Min, max: r.Max}
+	if len(r.Ranges) > 0 && !toMicom {
+		c.errf(w, "ranges are for to_micom fields")
+	}
 	if r.Reflects != nil {
 		if !toMicom {
 			c.errf(w, "reflects is for to_micom fields")
@@ -935,4 +956,99 @@ func compileField(c *checker, where string, r rawMsgField, enums map[string]map[
 		f.def = &d
 	}
 	return f, true
+}
+
+// fieldRange is a bound on a to_micom field that holds while every field in when has that value.
+type fieldRange struct {
+	when     map[string]inValue
+	min, max *float64
+}
+
+// compileRanges resolves the ranges of rf: each when names another field of m, with one of its enum's
+// names or a number.
+func compileRanges(c *checker, where string, m *msgSpec, rf rawMsgField) {
+	f := m.byName[rf.Name]
+	w := where + "." + rf.Name + ".ranges"
+	if f == nil {
+		return
+	}
+	if f.typ != "int" || f.enum != "" {
+		c.errf(w, "ranges are for number fields")
+		return
+	}
+	for i, rr := range rf.Ranges {
+		at := fmt.Sprintf("%s[%d]", w, i)
+		if len(rr.When) == 0 {
+			c.errf(at, "when is required")
+			continue
+		}
+		if rr.Min == nil && rr.Max == nil {
+			c.errf(at, "min or max is required")
+			continue
+		}
+		if rr.Min != nil && rr.Max != nil && *rr.Min > *rr.Max {
+			c.errf(at, "min is above max")
+			continue
+		}
+		fr := fieldRange{when: map[string]inValue{}, min: rr.Min, max: rr.Max}
+		for _, k := range slices.Sorted(maps.Keys(rr.When)) {
+			o := m.byName[k]
+			if o == nil || o == f {
+				c.errf(at, "when: %s is not another field of the message", k)
+				continue
+			}
+			v, err := toInValue(rr.When[k])
+			if err != nil {
+				c.errf(at, "when: %s: %v", k, err)
+				continue
+			}
+			if err := o.put(make([]byte, m.length), v); err != nil {
+				c.errf(at, "when: %v", err)
+				continue
+			}
+			fr.when[k] = v
+		}
+		f.ranges = append(f.ranges, fr)
+	}
+}
+
+// checkRanges is whether the value of each field with ranges is inside the ones that apply: those whose
+// when fields have the values given (a default counts).
+func (m *msgSpec) checkRanges(vals map[string]inValue) error {
+	get := func(name string) (inValue, bool) {
+		if v, ok := vals[name]; ok {
+			return v, true
+		}
+		if d := m.byName[name].def; d != nil {
+			return *d, true
+		}
+		return inValue{}, false
+	}
+	for _, f := range m.fields {
+		v, ok := get(f.name)
+		if len(f.ranges) == 0 || !ok || v.kind != vNum {
+			continue
+		}
+		for _, r := range f.ranges {
+			applies := true
+			for k, want := range r.when {
+				if got, ok := get(k); !ok || got != want {
+					applies = false
+					break
+				}
+			}
+			var cond []string
+			for _, k := range slices.Sorted(maps.Keys(r.when)) {
+				cond = append(cond, k+"="+r.when[k].String())
+			}
+			switch {
+			case !applies:
+			case r.min != nil && v.num < *r.min:
+				return fmt.Errorf("%s: %s is below the minimum %v when %s", f.name, v, *r.min, strings.Join(cond, ", "))
+			case r.max != nil && v.num > *r.max:
+				return fmt.Errorf("%s: %s is above the maximum %v when %s", f.name, v, *r.max, strings.Join(cond, ", "))
+			}
+		}
+	}
+	return nil
 }

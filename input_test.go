@@ -40,6 +40,9 @@ messages:
      on_change: false, requires: [{if: {a: 1}, field: Lamp state, in: ["on"]}, {if: {a: 2}, field: Lamp state, in: ["off"]}]}
   - {name: held, dir: to_micom, hdr: audio_tx, cmd: 0x45, length: 1, status: captured, ref: r, fields: [{name: a, off: 0}],
      min_interval: 1s, requires: [{field: Lamp state, in: ["on"]}]}
+  # A range per kind: n is 5 to 9 while kind is on, 0 to 1 while it is off.
+  - {name: ranged, dir: to_micom, hdr: audio_tx, cmd: 0x49, length: 2, status: captured, ref: r,
+     fields: [{name: kind, off: 0, enum: lamp}, {name: n, off: 1, ranges: [{when: {kind: "on"}, min: 5, max: 9}, {when: {kind: "off"}, max: 1}]}]}
   # Computed: the clock (weekday as one bit, hour in bits 7:3), and what the micom last reported.
   - {name: clock, dir: to_micom, hdr: audio_tx, cmd: 0x46, length: 2, status: captured, ref: r, every: 1s, timeout: 5s,
      fields: [{name: weekday, off: 0, enum: day, from: {clock: weekday}}, {name: hour, off: 1, bits: "7:3", from: {clock: hour}}]}
@@ -113,6 +116,14 @@ func TestInput(t *testing.T) {
 			{0, `{"msg":"coded","a":1}`, "coded: status code: needs -allow-inferred"},
 			{0, `{"msg":"tied","a":1}`, "tied: its end sends coded (status code: needs -allow-inferred)"},
 		}, nil},
+		{"a range holds per value of another field", InputGates{}, []step{
+			{0, `{"msg":"ranged","kind":"on","n":7}`, "ok"},
+			{0, `{"msg":"ranged","kind":"on","n":4}`, `n: 4 is below the minimum 5 when kind="on"`},
+			{0, `{"msg":"ranged","kind":"on","n":10}`, `n: 10 is above the maximum 9 when kind="on"`},
+			{0, `{"msg":"ranged","kind":"off","n":1}`, "ok"},
+			{0, `{"msg":"ranged","kind":"off","n":2}`, `n: 2 is above the maximum 1 when kind="off"`},
+			{0, `{"msg":"ranged","kind":"on","n":9}`, "ok"},
+		}, []string{"49:0107", "49:0001", "49:0109"}},
 		{"a refused input changes nothing", InputGates{}, []step{
 			{0, `{"msg":"mode","mode":"media","level":12}`, "above the maximum"},
 			{0, `{"msg":"mode","level":1}`, "mode: required"},
