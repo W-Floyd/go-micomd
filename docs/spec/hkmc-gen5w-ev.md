@@ -315,7 +315,7 @@ Not yet backed by a capture:
 | reset_reason | 20 values, below |  |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Service_M_RESP: ENABLESERVICEINTERNAL; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; USM_Convenience_SET_ETC_ADD_M_RESP: REAROCCUPANTALERTNEW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
+| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Service_M_RESP: ENABLESERVICEINTERNAL; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_Convenience_SET_ETC_M_RESP: WIRELESSCHARGINGSYSTEMFRONT; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; USM_Convenience_SET_ETC_ADD_M_RESP: REAROCCUPANTALERTNEW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
@@ -1902,7 +1902,7 @@ cmd `0x0f`, length ≥ 18 · 🟡 code
 | REAROCCUPANTALERT | byte 3 |  | invalid 250 |
 | ENABLEONDOORUNLOCK | byte 4 | setting_off_on | invalid 250 |
 | ENABLEONDRIVERAPPROACH | byte 5 | setting_off_on_unavailable | invalid 250 |
-| WIRELESSCHARGINGSYSTEMFRONT | byte 6 |  | invalid 250 |
+| WIRELESSCHARGINGSYSTEMFRONT | byte 6 | setting_off_on | invalid 250 |
 | WIRELESSCHARGINGSYSTEMREAR | byte 7 |  | invalid 250 |
 | AUTOMATICCONTROLBEFORETUNNEL | byte 8 |  | invalid 250 |
 | TUNNELINDICATE | byte 9 |  | invalid 250 |
@@ -5567,5 +5567,7 @@ packet-beta
 | usm-cluster-service-interval-reset | `ff 92 11 01 11 0a 00 05 05 00 00 01 67` |  | 🟢 captured | the menu's Reset Service Interval, as the stock UI sent it (2026-12-08); no USM_Cluster_SET_Service_M_RESP followed; not replayed from micom-tap |
 | usm-cluster-service-interval-off | `ff 92 11 01 11 0a 00 05 02 00 00 01 60` |  | 🟢 captured | the menu's Service Interval disabled, as the stock UI sent it (2026-12-08); the micom answered USM_Cluster_SET_Service_M_RESP with 1 at offset 2 |
 | usm-cluster-service-interval-on | `ff 92 11 01 11 0a 00 05 02 00 00 02 63` |  | 🟢 captured | the menu's Service Interval enabled (the end state), as the stock UI sent it (2026-12-08); the micom answered USM_Cluster_SET_Service_M_RESP with 2 at offset 2 |
+| usm-convenience-wireless-charging-front-off | `ff 92 11 01 11 0f 00 03 06 01 67` |  | 🟢 captured | convenience_wireless_charging_system_front value 1; the menu's wireless charging went off and the micom answered USM_Convenience_SET_ETC_M_RESP with 1 at offset 6 |
+| usm-convenience-wireless-charging-front-on | `ff 92 11 01 11 0f 00 03 06 02 64` |  | 🟢 captured | convenience_wireless_charging_system_front value 2; the menu's wireless charging went on and the micom answered USM_Convenience_SET_ETC_M_RESP with 2 at offset 6 |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 

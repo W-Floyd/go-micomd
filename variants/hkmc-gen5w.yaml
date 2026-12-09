@@ -1115,7 +1115,7 @@ messages:
       - { name: "REAROCCUPANTALERT", off: 3, invalid: 0xfa }
       - { name: "ENABLEONDOORUNLOCK", off: 4, invalid: 0xfa, enum: setting_off_on }
       - { name: "ENABLEONDRIVERAPPROACH", off: 5, invalid: 0xfa, enum: setting_off_on_unavailable }
-      - { name: "WIRELESSCHARGINGSYSTEMFRONT", off: 6, invalid: 0xfa }
+      - { name: "WIRELESSCHARGINGSYSTEMFRONT", off: 6, invalid: 0xfa, enum: setting_off_on }
       - { name: "WIRELESSCHARGINGSYSTEMREAR", off: 7, invalid: 0xfa }
       - { name: "AUTOMATICCONTROLBEFORETUNNEL", off: 8, invalid: 0xfa }
       - { name: "TUNNELINDICATE", off: 9, invalid: 0xfa }
