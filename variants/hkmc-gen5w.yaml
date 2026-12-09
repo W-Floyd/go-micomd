@@ -1052,7 +1052,7 @@ messages:
     fields:
       - { name: "Item", off: 0 }
       - { name: "SERVICEREMINDERMODE", off: 1, invalid: 0xfa }
-      - { name: "ENABLESERVICEINTERNAL", off: 2, invalid: 0xfa }
+      - { name: "ENABLESERVICEINTERNAL", off: 2, invalid: 0xfa, enum: setting_off_on }
       - { name: "DISTANCETYPE", off: 4, invalid: 0xfa }
       - { name: "DISTANCE", off: 5, invalid: 0xfa }
       - { name: "DURATIONTYPE", off: 8, invalid: 0xfa }
@@ -1342,7 +1342,7 @@ messages:
     min_length: 5
     fields:
       - { name: "Item", off: 0 }
-      - { name: "REAROCCUPANTALERTNEW", off: 1, invalid: 0xfa }
+      - { name: "REAROCCUPANTALERTNEW", off: 1, invalid: 0xfa, enum: setting_off_on }
       - { name: "REAROCCUPANTALERTNEWSENSOR", off: 2, invalid: 0xfa }
       - { name: "CABINVENTILATIONALERT", off: 3, invalid: 0xfa }
       - { name: "PASSENGERAIRBAG", off: 4, invalid: 0xfa }

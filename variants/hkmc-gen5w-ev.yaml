@@ -1215,6 +1215,20 @@ messages:
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
     status: captured
     ref: "stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 1 (door_auto_lock, the menu's Auto Lock) value 2 (enable on speed) then 3 (enable on shift), each answered by USM_DrTk_SET_M_RESP with item 17 and the value at offset 17 (AUTOLOCKIBU), not offset 1; item 2 (door_auto_unlock, Auto Unlock) values 1 (off), 2 (enable at vehicle off) and 3 (enable on shift to P) were answered with item 18 and the value at offset 18 (AUTOUNLOCKIBU); item 6 (door_two_press_unlock, the menu's Two Press Unlock) values 1 (off) and 2 (on) were answered with item 19 and the value at offset 19 (TWOPRESSUNLOCKIBU)"
+  # The menu's Service Interval: 4 bytes, item 2 then 00 00 and the value; 2 enables and 1 disables, and what the two middle
+  # bytes carry is not known (the distance and duration of the reminder are in the reply's other fields).
+  - name: usm-cluster-set-service
+    dir: to_micom
+    hdr: usm_tx
+    cmd: 0x0a
+    length: 4
+    fields:
+      - { name: item, off: 0, enum: usm_cluster_set_service_item }
+      - { name: arg, off: 1, type: u16 }
+      - { name: value, off: 3 }
+    dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
+    status: captured
+    ref: "stock USMService (USM_Cluster_SET_Service_C_REQ); micom-tap on an EV6 (2026-12-08): the menu's Service Interval enabled sent 02 00 00 02 and disabled 02 00 00 01, each answered by USM_Cluster_SET_Service_M_RESP with the value at offset 2 (ENABLESERVICEINTERNAL); its Reset sent 05 00 00 01 and got no USM reply"
   - name: usm-cluster-set-content-vol
     dir: to_micom
     hdr: usm_tx
@@ -1444,8 +1458,8 @@ messages:
       - { name: item, off: 0, enum: usm_convenience_set_etc_add_item }
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 0 (rear occupant alert) values 1 then 2, each answered by USM_Convenience_SET_ETC_ADD_M_RESP with the value at offset 1"
   - name: usm-clu-right-gauge
     dir: to_micom
     hdr: usm_tx
@@ -1620,6 +1634,11 @@ send:
   - { name: usm-door-two-press-unlock-on, msg: usm-drtk-set, set: { item: door_two_press_unlock, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_two_press_unlock value 2; the menu's Two Press Unlock went on (the end state) and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 19" }
   - { name: usm-door-remote-window-off, msg: usm-drtk-set-etc, set: { item: door_remote_window, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_remote_window value 1; the menu's Remote Window Control went off and the micom answered USM_DrTk_SET_ETC_M_RESP with 1 at offset 2" }
   - { name: usm-door-remote-window-on, msg: usm-drtk-set-etc, set: { item: door_remote_window, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_remote_window value 2; the menu's Remote Window Control went on (the end state) and the micom answered USM_DrTk_SET_ETC_M_RESP with 2 at offset 2" }
+  - { name: usm-convenience-rear-occupant-alert-off, msg: usm-convenience-set-etc-add, set: { item: convenience_rear_occupant_alert_new, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_rear_occupant_alert_new value 1; the micom answered USM_Convenience_SET_ETC_ADD_M_RESP with 1 at offset 1" }
+  - { name: usm-convenience-rear-occupant-alert-on, msg: usm-convenience-set-etc-add, set: { item: convenience_rear_occupant_alert_new, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_rear_occupant_alert_new value 2; the menu's rear occupant alert was on (the end state) and the micom answered USM_Convenience_SET_ETC_ADD_M_RESP with 2 at offset 1" }
+  - { name: usm-cluster-service-interval-reset, msg: usm-cluster-set-service, set: { item: reset_service_interval, arg: 0, value: 1 }, status: captured, dangerous: "resets the car's service reminder counter", ref: "the menu's Reset Service Interval, as the stock UI sent it (2026-12-08); no USM_Cluster_SET_Service_M_RESP followed; not replayed from micom-tap" }
+  - { name: usm-cluster-service-interval-off, msg: usm-cluster-set-service, set: { item: enable_service_interval, arg: 0, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "the menu's Service Interval disabled, as the stock UI sent it (2026-12-08); the micom answered USM_Cluster_SET_Service_M_RESP with 1 at offset 2" }
+  - { name: usm-cluster-service-interval-on, msg: usm-cluster-set-service, set: { item: enable_service_interval, arg: 0, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "the menu's Service Interval enabled (the end state), as the stock UI sent it (2026-12-08); the micom answered USM_Cluster_SET_Service_M_RESP with 2 at offset 2" }
   - { name: usm-convenience-driver-seat-easy-access-extended, msg: usm-convenience-set-etc, set: { item: convenience_seat_easy_access, value: 3 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP" }
 
 enums:
@@ -1642,6 +1661,8 @@ enums:
   usm_driver_assi_set_warn_item: { assistance_driver_attention_warning: 1, assistance_warning_timing: 2, assistance_warning_volume: 3, assistance_haptic_warning: 4, assistance_forward_attention_warn: 32, assistance_lka_warning_off: 35, assistance_lka_warning_beep: 38 }
   usm_driver_assi_set_safety_item: { assistance_forward_safetywarning: 1, assistance_lane_safety: 2, assistance_blind_spot_safety_view: 3, assistance_blind_spot_safety_safe_exit_assist: 4, assistance_blind_spot_safety_rear_cross_traffic: 5, assistance_blind_spot_safety_warning: 6, assistance_blind_spot_safety_on_off: 7, assistance_parking_distance_warning: 8, assistance_parking_safety: 9, assistance_svm_auto_on_off: 10, assistance_driver_attention_warning_on_off: 11, assistance_leading_vehicle_departure_alert: 12, assistance_highway_auto_speed_zone_slowdown_hcu: 13, assistance_forward_safety_on_offin_n_mode: 14, assistance_blind_spot_safety_safe_exit_assist_new: 16, assistance_blind_spot_safety_safe_exit_warning: 17, assistance_forward_cross_assistance: 19, assistance_forward_cross_traffic_safety_assist_new: 20, assistance_forward_side_safety_assist_new: 21, assistance_lane_safety_assist_new: 22, assistance_blind_spot_cross_assistance: 23, assistance_blind_spot_safety_exit_assistance_new: 24, assistance_blind_spot_safety_warning_assist_new: 25, assistance_forward_safety_warning_timing: 26, assistance_blind_spot_safety_view_new: 27, assistance_pedal_misapplication_safety_assist: 33 }
   usm_drtk_set_item: { door_auto_lock: 1, door_auto_unlock: 2, door_power_trunk: 3, door_smart_trunk: 4, door_power_trunk_speed: 5, door_two_press_unlock: 6, door_walk_away_lock: 7, door_approach_unlock: 8, door_horn_feedback: 9, door_trunk_opening_height: 10, door_trunk_opening_speed_warning: 11, door_trunk_away_close: 15, door_smart_sliding_door: 16, door_auto_lock2: 17 }
+  # Seen from the stock menu: 2 enable the service interval, 5 reset it (value 1). Other items are not known.
+  usm_cluster_set_service_item: { enable_service_interval: 2, reset_service_interval: 5 }
   usm_cluster_set_content_vol_item: { cluster_gear_position_popup: 1, cluster_wiper_lights_display: 2, cluster_traffic_info: 3, cluster_icy_road_warning: 4, cluster_voice_guidance_volume: 5, cluster_welcome_sound: 6, cluster_speed_odometer_subscale: 7, cluster_theme_status: 8, cluster_theme_auto_set_status: 9, cluster_auto_stop_timer_reset_status: 11 }
   usm_light_set_lamp_item: { lights_one_touch_turn_signal: 1, lights_sequential_turn_lamp: 2, lights_headlight_delay: 3, lights_travel_mode: 4, lights_proximity_sensor: 5, lights_high_beam_assist: 6, lights_intelligent_front_lighting_system: 7, lights_ambient_light_bright_only: 8, lights_ambient_fade_in_out: 9, lights_ambient_ai_voice: 10, lights_ambient_illumi_sta: 11 }
   usm_convenience_set_ventilated_item: { convenience_seat_warmer: 2, convenience_driversteeringwheel: 3 }

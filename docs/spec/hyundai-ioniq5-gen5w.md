@@ -39,8 +39,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 14 |
-| 🟡 code | 224 |
+| 🟢 captured | 16 |
+| 🟡 code | 223 |
 
 Not yet backed by a capture:
 
@@ -260,7 +260,6 @@ Not yet backed by a capture:
 | usm-swrc-set | `usm_tx` | 0x27 | 🟡 code | stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-all-seat-moving-set | `usm_tx` | 0x29 | 🟡 code | stock USMService (USM_All_Seat_Moving_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-cms-set | `usm_tx` | 0x2a | 🟡 code | stock USMService (USM_CMS_SET_C_REQ); items in the group's enum; not seen from a car |
-| usm-convenience-set-etc-add | `usm_tx` | 0x2b | 🟡 code | stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car |
 | usm-clu-right-gauge | `usm_tx` | 0x2c | 🟡 code | stock USMService (USM_Clu_Right_Gauge_C_REQ); items in the group's enum; not seen from a car |
 | usm-ergo | `usm_tx` | 0x2e | 🟡 code | stock USMService (USM_ERGO_C_REQ); items in the group's enum; not seen from a car |
 | usm-seat-2nd-reg-l | `usm_tx` | 0x2f | 🟡 code | stock USMService (USM_Seat_2nd_Reg_L_C_REQ); items in the group's enum; not seen from a car |
@@ -325,13 +324,14 @@ Not yet backed by a capture:
 | reset_reason | 20 values, below |  |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
+| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Service_M_RESP: ENABLESERVICEINTERNAL; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; USM_Convenience_SET_ETC_ADD_M_RESP: REAROCCUPANTALERTNEW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
 | usm_clu_right_gauge_item | 13 values, below | usm-clu-right-gauge: item |
 | usm_clu_set_etc_item | **0** cluster_3_d_status<br>**1** cluster_theme_status_new | usm-clu-set-etc: item |
 | usm_cluster_set_content_vol_item | 10 values, below | usm-cluster-set-content-vol: item |
+| usm_cluster_set_service_item | **2** enable_service_interval<br>**5** reset_service_interval | usm-cluster-set-service: item |
 | usm_cms_set_item | **0** camera_monitor_system_auto_reverse<br>**1** camera_monitor_system_vision_mirror_lane_change_assistant<br>**2** camera_monitor_system_use_rheostat_level<br>**3** camera_monitor_system_day_bright_level_lh_status<br>**4** camera_monitor_system_night_bright_level_lh_status<br>**5** camera_monitor_system_day_bright_level_rh_status<br>**6** camera_monitor_system_night_bright_level_rh_status<br>**7** camera_monitor_system_brightness_reset | usm-cms-set: item |
 | usm_convenience_set_etc_add_item | **0** convenience_rear_occupant_alert_new<br>**1** convenience_rear_occupant_alert_new_sensor<br>**2** convenience_cabin_ventilation_alert<br>**3** convenience_passenger_air_bag | usm-convenience-set-etc-add: item |
 | usm_convenience_set_etc_item | 14 values, below | usm-convenience-set-etc: item |
@@ -1792,16 +1792,16 @@ cmd `0x0a`, length ≥ 12 · 🟡 code
 
 > stock USM\$ table ClusterService; the EV6 firmware answers its request (0x110a) in emulation with 12 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| SERVICEREMINDERMODE | byte 1 | invalid 250 |
-| ENABLESERVICEINTERNAL | byte 2 | invalid 250 |
-| DISTANCETYPE | byte 4 | invalid 250 |
-| DISTANCE | byte 5 | invalid 250 |
-| DURATIONTYPE | byte 8 | invalid 250 |
-| DURATION | byte 9 | invalid 250 |
-| SERVICEREMINDERUNIT | byte 11 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| SERVICEREMINDERMODE | byte 1 |  | invalid 250 |
+| ENABLESERVICEINTERNAL | byte 2 | setting_off_on | invalid 250 |
+| DISTANCETYPE | byte 4 |  | invalid 250 |
+| DISTANCE | byte 5 |  | invalid 250 |
+| DURATIONTYPE | byte 8 |  | invalid 250 |
+| DURATION | byte 9 |  | invalid 250 |
+| SERVICEREMINDERUNIT | byte 11 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -2329,13 +2329,13 @@ cmd `0x2b`, length ≥ 5 · 🟡 code
 
 > stock USM\$ table ConvenienceEtcAdd; the EV6 firmware answers its request (0x112b) in emulation with 5 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| REAROCCUPANTALERTNEW | byte 1 | invalid 250 |
-| REAROCCUPANTALERTNEWSENSOR | byte 2 | invalid 250 |
-| CABINVENTILATIONALERT | byte 3 | invalid 250 |
-| PASSENGERAIRBAG | byte 4 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| REAROCCUPANTALERTNEW | byte 1 | setting_off_on | invalid 250 |
+| REAROCCUPANTALERTNEWSENSOR | byte 2 |  | invalid 250 |
+| CABINVENTILATIONALERT | byte 3 |  | invalid 250 |
+| PASSENGERAIRBAG | byte 4 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -4949,6 +4949,25 @@ packet-beta
 8-15: "value"
 ```
 
+#### usm-cluster-set-service
+
+cmd `0x0a`, length 4 · 🟢 captured
+
+> stock USMService (USM_Cluster_SET_Service_C_REQ); micom-tap on an EV6 (2026-12-08): the menu's Service Interval enabled sent 02 00 00 02 and disabled 02 00 00 01, each answered by USM_Cluster_SET_Service_M_RESP with the value at offset 2 (ENABLESERVICEINTERNAL); its Reset sent 05 00 00 01 and got no USM reply
+
+| Field | At | Type | Enum |
+| --- | --- | --- | --- |
+| item | byte 0 |  | usm_cluster_set_service_item |
+| arg | byte 1 | u16 |  |
+| value | byte 3 |  |  |
+
+```mermaid
+packet-beta
+0-7: "item"
+8-23: "arg"
+24-31: "value"
+```
+
 #### usm-cluster-set-content-vol
 
 cmd `0x0c`, length 2 · 🟢 captured
@@ -5291,9 +5310,9 @@ packet-beta
 
 #### usm-convenience-set-etc-add
 
-cmd `0x2b`, length 2 · 🟡 code
+cmd `0x2b`, length 2 · 🟢 captured
 
-> stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Convenience_SET_ETC_ADD_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 0 (rear occupant alert) values 1 then 2, each answered by USM_Convenience_SET_ETC_ADD_M_RESP with the value at offset 1
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -5555,5 +5574,10 @@ packet-beta
 | usm-door-two-press-unlock-on | `ff 92 11 01 11 09 00 03 06 02 62` |  | 🟢 captured | door_two_press_unlock value 2; the menu's Two Press Unlock went on (the end state) and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 19 |
 | usm-door-remote-window-off | `ff 92 11 01 11 25 00 03 01 01 4a` |  | 🟢 captured | door_remote_window value 1; the menu's Remote Window Control went off and the micom answered USM_DrTk_SET_ETC_M_RESP with 1 at offset 2 |
 | usm-door-remote-window-on | `ff 92 11 01 11 25 00 03 01 02 49` |  | 🟢 captured | door_remote_window value 2; the menu's Remote Window Control went on (the end state) and the micom answered USM_DrTk_SET_ETC_M_RESP with 2 at offset 2 |
+| usm-convenience-rear-occupant-alert-off | `ff 92 11 01 11 2b 00 03 00 01 45` |  | 🟢 captured | convenience_rear_occupant_alert_new value 1; the micom answered USM_Convenience_SET_ETC_ADD_M_RESP with 1 at offset 1 |
+| usm-convenience-rear-occupant-alert-on | `ff 92 11 01 11 2b 00 03 00 02 46` |  | 🟢 captured | convenience_rear_occupant_alert_new value 2; the menu's rear occupant alert was on (the end state) and the micom answered USM_Convenience_SET_ETC_ADD_M_RESP with 2 at offset 1 |
+| usm-cluster-service-interval-reset | `ff 92 11 01 11 0a 00 05 05 00 00 01 67` |  | 🟢 captured | the menu's Reset Service Interval, as the stock UI sent it (2026-12-08); no USM_Cluster_SET_Service_M_RESP followed; not replayed from micom-tap |
+| usm-cluster-service-interval-off | `ff 92 11 01 11 0a 00 05 02 00 00 01 60` |  | 🟢 captured | the menu's Service Interval disabled, as the stock UI sent it (2026-12-08); the micom answered USM_Cluster_SET_Service_M_RESP with 1 at offset 2 |
+| usm-cluster-service-interval-on | `ff 92 11 01 11 0a 00 05 02 00 00 02 63` |  | 🟢 captured | the menu's Service Interval enabled (the end state), as the stock UI sent it (2026-12-08); the micom answered USM_Cluster_SET_Service_M_RESP with 2 at offset 2 |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 
