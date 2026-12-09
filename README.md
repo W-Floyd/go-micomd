@@ -11,7 +11,9 @@ A Go replacement for `micomd`, the Android daemon that holds the serial link
 between a car head unit's SoC and its **micom**, the microcontroller that owns
 power sequencing, the vehicle buses and the hard keys. Written for the Kia EV6
 head unit (Mobis DAudio Plus Gen5 Wide, Telechips TCC8031) running mainline
-Linux in place of Android.
+Linux in place of Android. It is also the working description of the micom
+protocol: per-car YAML variants, with generated references in
+[docs/spec](docs/spec).
 
 ## Why
 
@@ -39,8 +41,11 @@ A library first (`package micom`, importable by other modules, such as the
   A new car is a new file: see [docs/variants.md](docs/variants.md).
 * Messages: multi-field frames in both directions, described as data
   ([docs/messages.md](docs/messages.md)). From the micom they are decoded;
-  to it (the cluster's turn-by-turn guidance and compass) a client fills
-  them in by name over `-input`, and micomd validates, encodes and sends.
+  to it (the cluster's guidance and compass, backlight, climate, battery
+  conditioning, the radio sub-tuner and other settings) a client fills them in
+  by name over `-input`, and micomd validates, encodes and sends. A message's
+  limits and names can follow options the micom has reported, such as the
+  radio region or right-hand drive.
 * `can`: CAN frames in candump's compact form, built and named by message and
   signal from DBC files read at run time.
 * `cmd/micom-fake`: the other end, an emulated micom for emulated head units
@@ -50,9 +55,16 @@ A library first (`package micom`, importable by other modules, such as the
   machine against the real micom, over WiFi, logging every frame and holding
   back the SoC's writes as a web panel says: [docs/tap.md](docs/tap.md).
 
-Everything comes from captured traffic (logcat's `MicomD` lines) and a
-disassembly of the vendor binary, not from a specification: it says only what has
-been seen. The protocol is described in the package documentation.
+Everything comes from captured traffic (logcat's `MicomD` lines and straces of
+the stock daemon), a disassembly of the vendor binary and of the stock apps
+that talk to it (including the engineering mode), and an emulated micom
+firmware, not from a specification: it says only what has been seen. Each
+message and frame says which of these it rests on (`status:`, `ref:`). The
+protocol is described in the package documentation.
+
+Smaller commands: `cmd/micom-livi` feeds the car's state into LIVI's telemetry,
+`cmd/micom-precondition` asks the car to warm its battery, and
+`cmd/micom-spec` prints a variant as the Markdown in `docs/spec`.
 
 ## Command
 
