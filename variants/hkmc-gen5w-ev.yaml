@@ -1345,8 +1345,8 @@ messages:
       - { name: item, off: 0, enum: usm_seat_etc_item }
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 1 (Eco Mode of the climate control) values 1 then 2, each answered with the value minus 1 at offset 2 of USM_Seat_ETC_M_RESP"
   - name: usm-hud-set-etc
     dir: to_micom
     hdr: usm_tx
@@ -1609,6 +1609,8 @@ send:
   - { name: usm-cluster-welcome-sound-on, msg: usm-cluster-set-content-vol, set: { item: cluster_welcome_sound, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "cluster_welcome_sound value 2; the menu's Welcome Sound went on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 6" }
   - { name: usm-convenience-tunnel-recirculation-off, msg: usm-convenience-set-etc, set: { item: convenience_automatic_controlbefore_tunnel, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "the menu's Recirculate Air: Activate Upon Entering Tunnels, off, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off" }
   - { name: usm-convenience-tunnel-recirculation-on, msg: usm-convenience-set-etc, set: { item: convenience_automatic_controlbefore_tunnel, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "the menu's Recirculate Air: Activate Upon Entering Tunnels, on, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off" }
+  - { name: usm-seat-eco-mode-off, msg: usm-seat-etc, set: { item: climate_control_eco_mode, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "climate_control_eco_mode value 1; the menu's Eco Mode went off and the micom answered USM_Seat_ETC_M_RESP with 0 at offset 2" }
+  - { name: usm-seat-eco-mode-on, msg: usm-seat-etc, set: { item: climate_control_eco_mode, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "climate_control_eco_mode value 2; the menu's Eco Mode went on and the micom answered USM_Seat_ETC_M_RESP with 1 at offset 2" }
   - { name: usm-convenience-driver-seat-easy-access-extended, msg: usm-convenience-set-etc, set: { item: convenience_seat_easy_access, value: 3 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP" }
 
 enums:

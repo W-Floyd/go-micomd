@@ -2343,6 +2343,38 @@ messages:
       - { name: state, off: 1, enum: setting_off_on }
     status: captured
     ref: "stock UI on an EV6 (2026-12-08): toggled on and off, and the warmth set to 1 and 9; replayed from micom-tap at levels 1, 9 and 5 and off, the cluster colour followed"
+  # The menu's AC Auto Dry (after-blow): 1 off, 2 on by the USM convention, not read off the menu; the micom answers
+  # DATC_AfterBlowUSMSta with the value.
+  - name: climate-ac-auto-dry
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x23
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: setting_off_on }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): 1 then 2, each answered by DATC_AfterBlowUSMSta carrying the value"
+  # The menu's Auto Defog: 0 off, 1 on (as the extended rear view). The micom answers "Auto defog" with the value inverted.
+  - name: climate-auto-defog
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: off_on_bit }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): 0, 1, 0, 1, ending on; the answers were 1, 0, 1, 0"
+  # The menu's Defog/Defrost (defog logic): 1 off, 2 on; the micom answers CF_Datc_DefLogic_USM_State with the value. On, the car
+  # opens the fresh-air vent and runs the AC to clear windshield moisture (the menu's own words); no other climate frame changed.
+  - name: climate-defog-defrost
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x1e
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: setting_off_on }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): off, then on (the end state), twice, each answered by CF_Datc_DefLogic_USM_State carrying the value"
   # The menu's Smart Ventilation: 0 off, 1 on (as the extended rear view); the micom answers "Smart ventilation" with the value.
   - name: climate-smart-ventilation
     dir: to_micom
@@ -2418,6 +2450,15 @@ messages:
       - { name: "CF_DATC_Option2", off: 0 }
     status: code
     ref: "stock UNIDatcProtocol TE_RX_IL ordinal 49 (func 0xc331); the EV6 firmware sends it in emulation when CAN 0x3B2 byte 6 bits 0..3 changes"
+  - name: "Auto defog"
+    dir: from_micom
+    hdr: climate_panel
+    cmd: 0x2c
+    length: 1
+    fields:
+      - { name: "State", off: 0, enum: off_on_bit_inverted }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08: the micom's answer to each climate-auto-defog write, with its value inverted (0 written, 1 answered); read as the menu's state after the last write, which left the setting on"
   - name: "Smart ventilation"
     dir: from_micom
     hdr: climate_panel
@@ -2505,9 +2546,9 @@ messages:
     cmd: 0x4c
     length: 1
     fields:
-      - { name: "DATC_AfterBlowUSMSta", off: 0 }
-    status: code
-    ref: "stock UNIDatcProtocol TE_RX_IL ordinal 76 (func 0xc34c); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 6 bits 4..5 changes"
+      - { name: "DATC_AfterBlowUSMSta", off: 0, enum: setting_off_on }
+    status: captured
+    ref: "micom-tap on an EV6 (2026-12-08): the micom's answer to each climate-ac-auto-dry write, echoing its value; stock UNIDatcProtocol TE_RX_IL ordinal 76 (func 0xc34c); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 6 bits 4..5 changes"
   - name: "DATC_ArClnIND"
     dir: from_micom
     hdr: climate_panel
@@ -3133,7 +3174,8 @@ messages:
 # The power and backlight tables of the micom firmware.
 enums:
   auto_adjust: { auto: 1, manual: 2 }
-  off_on_bit: { "off": 0, "on": 1 }
+  # The reverse of off_on_bit: the micom's answer to climate-auto-defog.
+  off_on_bit_inverted: { "on": 0, "off": 1 }
   brightness_button: { released: 0, up: 1, down: 2 }
   distance_unit_code: { miles: 1, km: 2 }
   temperature_unit_code: { celsius: 0, fahrenheit: 1 }

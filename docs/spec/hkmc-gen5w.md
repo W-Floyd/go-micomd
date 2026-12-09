@@ -37,7 +37,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟡 code | 99 |
+| 🟢 captured | 1 |
+| 🟡 code | 98 |
 
 Not yet backed by a capture:
 
@@ -139,7 +140,6 @@ Not yet backed by a capture:
 | CF_DATC_Option1 | `43 c2 00 c3` | 0x30 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 48 (func 0xc330); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 4 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
 | DATC_HeatDisp | `43 c2 00 c3` | 0x33 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 51 (func 0xc333); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 0..1 changes |
 | CF_DATC_Option3 | `43 c2 00 c3` | 0x39 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 57 (func 0xc339); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 6 bits 0..7 changes; same source in TM_PE_H |
-| CF_Datc_DefLogic_USM_State | `43 c2 00 c3` | 0x3b | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 59 (func 0xc33b); the EV6 firmware sends it in emulation when CAN 0x427 byte 5 bits 0..1 changes; other builds: DE_22_E CAN 0x134 byte 0 bits 0..1 |
 | DATC_MltAutoBlrTxt | `43 c2 00 c3` | 0x4f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
 | DATC_AutoStep | `43 c2 00 c3` | 0x50 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5) |
 
@@ -171,11 +171,12 @@ Not yet backed by a capture:
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | maneuver | 40 values, below |  |
+| off_on_bit | **0** off<br>**1** on | USM_Seat_ETC_M_RESP: CLIMATE_CONTROL_ECO_MODE |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
-| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
+| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
@@ -1691,11 +1692,11 @@ cmd `0x22`, length ≥ 3 · 🟡 code
 
 > stock USM\$ table SeatETC; the EV6 firmware answers its request (0x1122) in emulation with 3 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| LATERAL_SEAT_SUPPORT | byte 1 | invalid 250 |
-| CLIMATE_CONTROL_ECO_MODE | byte 2 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| LATERAL_SEAT_SUPPORT | byte 1 |  | invalid 250 |
+| CLIMATE_CONTROL_ECO_MODE | byte 2 | off_on_bit | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -2722,13 +2723,13 @@ packet-beta
 
 #### CF_Datc_DefLogic_USM_State
 
-cmd `0x3b`, length 1 · 🟡 code
+cmd `0x3b`, length 1 · 🟢 captured
 
-> stock UNIDatcProtocol TE_RX_IL ordinal 59 (func 0xc33b); the EV6 firmware sends it in emulation when CAN 0x427 byte 5 bits 0..1 changes; other builds: DE_22_E CAN 0x134 byte 0 bits 0..1
+> stock UNIDatcProtocol TE_RX_IL ordinal 59 (func 0xc33b); the EV6 firmware sends it in emulation when CAN 0x427 byte 5 bits 0..1 changes; other builds: DE_22_E CAN 0x134 byte 0 bits 0..1; micom-tap on an EV6 (2026-12-08): the micom's answer to each climate-defog-defrost write, echoing its value
 
-| Field | At |
-| --- | --- |
-| CF_Datc_DefLogic_USM_State | byte 0 |
+| Field | At | Enum |
+| --- | --- | --- |
+| CF_Datc_DefLogic_USM_State | byte 0 | setting_off_on |
 
 ```mermaid
 packet-beta

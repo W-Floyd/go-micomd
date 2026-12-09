@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 42 |
-| 🟡 code | 347 |
+| 🟢 captured | 49 |
+| 🟡 code | 344 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -146,7 +146,6 @@ Not yet backed by a capture:
 | CF_DATC_Option1 | `43 c2 00 c3` | 0x30 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 48 (func 0xc330); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 4 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
 | DATC_HeatDisp | `43 c2 00 c3` | 0x33 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 51 (func 0xc333); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 0..1 changes |
 | CF_DATC_Option3 | `43 c2 00 c3` | 0x39 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 57 (func 0xc339); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 6 bits 0..7 changes; same source in TM_PE_H |
-| CF_Datc_DefLogic_USM_State | `43 c2 00 c3` | 0x3b | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 59 (func 0xc33b); the EV6 firmware sends it in emulation when CAN 0x427 byte 5 bits 0..1 changes; other builds: DE_22_E CAN 0x134 byte 0 bits 0..1 |
 | DATC_MltAutoBlrTxt | `43 c2 00 c3` | 0x4f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
 | DATC_AutoStep | `43 c2 00 c3` | 0x50 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5) |
 | Status flag | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService status-flag setter; seen live as 57 00 NN |
@@ -259,7 +258,6 @@ Not yet backed by a capture:
 | usm-rearseat-h | `usm_tx` | 0x1c | 🟡 code | stock USMService (USM_RearSeat_H_C_REQ); items in the group's enum; not seen from a car |
 | usm-healthcare | `usm_tx` | 0x20 | 🟡 code | stock USMService (USM_HealthCare_C_REQ); items in the group's enum; not seen from a car |
 | usm-smartims20 | `usm_tx` | 0x21 | 🟡 code | stock USMService (USM_SmartIMS20_C_REQ); items in the group's enum; not seen from a car |
-| usm-seat-etc | `usm_tx` | 0x22 | 🟡 code | stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-hud-set-etc | `usm_tx` | 0x23 | 🟡 code | stock USMService (USM_HUD_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-drtk-set-etc | `usm_tx` | 0x25 | 🟡 code | stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-etc | `usm_tx` | 0x26 | 🟡 code | stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
@@ -330,7 +328,6 @@ Not yet backed by a capture:
 | DATC_ArClnStepClr | `climate_panel` | 0x46 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 70 (func 0xc346); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 5 bits 4..7 changes |
 | DATC_ArClnSysOSD | `climate_panel` | 0x47 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 71 (func 0xc347); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 5 bits 0..3 changes |
 | DATC_Opt5Typ | `climate_panel` | 0x4b | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 75 (func 0xc34b); the EV6 firmware sends it in emulation when CAN 0x42A byte 5 bits 4..7 changes |
-| DATC_AfterBlowUSMSta | `climate_panel` | 0x4c | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 76 (func 0xc34c); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 6 bits 4..5 changes |
 | DATC_ArClnIND | `climate_panel` | 0x53 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 83 (func 0xc353); the EV6 firmware sends it in emulation when CAN 0x383 byte 6 bits 6..7 changes |
 | DATC_Type2_NEW | `climate_panel` | 0x55 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 85 (func 0xc355); the EV6 firmware sends it in emulation when CAN 0x34B bytes 6..7 change (payload byte 0 is CAN byte 7) |
 | C_SMKTeleEngineRunning | `body` | 0x09 | 🟡 code | stock BODY TE_RX_IL ordinal 9 (func 0xc409); the EV6 firmware sends it in emulation when CAN 0x444 byte 7 bits 0..1 changes; stock HKMC_TAppService treats 1 as a remote (smart key or telematics) engine start running, and uses it with the ignition on and the key not in ACC; other values are not running (it starts at -1, unset) |
@@ -476,7 +473,8 @@ Not yet backed by a capture:
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | illumination | **0** night<br>**1** day | Illumination: Illumination; Boot record (full): Illumination; Boot record: Illumination |
 | maneuver | 40 values, below | tbt-turn: maneuver |
-| off_on_bit | **0** off<br>**1** on | climate-smart-ventilation: state; extended-rear-view-monitor: state; Smart ventilation: State |
+| off_on_bit | **0** off<br>**1** on | USM_Seat_ETC_M_RESP: CLIMATE_CONTROL_ECO_MODE; climate-auto-defog: state; climate-smart-ventilation: state; extended-rear-view-monitor: state; Smart ventilation: State |
+| off_on_bit_inverted | **0** on<br>**1** off | Auto defog: State |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | operation | **0** released<br>**1** operating | nav-operation: status |
 | period | **1** day<br>**2** night | backlight-period-level: period |
@@ -486,7 +484,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; Rear view guide lines: State; cluster-blue-light-filter: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta |
+| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State; Rear view guide lines: State; cluster-blue-light-filter: state; climate-ac-auto-dry: state; climate-defog-defrost: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta; DATC_AfterBlowUSMSta: DATC_AfterBlowUSMSta |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -2288,11 +2286,11 @@ cmd `0x22`, length ≥ 3 · 🟡 code
 
 > stock USM\$ table SeatETC; the EV6 firmware answers its request (0x1122) in emulation with 3 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| LATERAL_SEAT_SUPPORT | byte 1 | invalid 250 |
-| CLIMATE_CONTROL_ECO_MODE | byte 2 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| LATERAL_SEAT_SUPPORT | byte 1 |  | invalid 250 |
+| CLIMATE_CONTROL_ECO_MODE | byte 2 | off_on_bit | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -3319,13 +3317,13 @@ packet-beta
 
 #### CF_Datc_DefLogic_USM_State
 
-cmd `0x3b`, length 1 · 🟡 code
+cmd `0x3b`, length 1 · 🟢 captured
 
-> stock UNIDatcProtocol TE_RX_IL ordinal 59 (func 0xc33b); the EV6 firmware sends it in emulation when CAN 0x427 byte 5 bits 0..1 changes; other builds: DE_22_E CAN 0x134 byte 0 bits 0..1
+> stock UNIDatcProtocol TE_RX_IL ordinal 59 (func 0xc33b); the EV6 firmware sends it in emulation when CAN 0x427 byte 5 bits 0..1 changes; other builds: DE_22_E CAN 0x134 byte 0 bits 0..1; micom-tap on an EV6 (2026-12-08): the micom's answer to each climate-defog-defrost write, echoing its value
 
-| Field | At |
-| --- | --- |
-| CF_Datc_DefLogic_USM_State | byte 0 |
+| Field | At | Enum |
+| --- | --- | --- |
+| CF_Datc_DefLogic_USM_State | byte 0 | setting_off_on |
 
 ```mermaid
 packet-beta
@@ -5566,6 +5564,21 @@ packet-beta
 0-7: "CF_DATC_Option2"
 ```
 
+#### Auto defog
+
+cmd `0x2c`, length 1 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08: the micom's answer to each climate-auto-defog write, with its value inverted (0 written, 1 answered); read as the menu's state after the last write, which left the setting on
+
+| Field | At | Enum |
+| --- | --- | --- |
+| State | byte 0 | off_on_bit_inverted |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
 #### Smart ventilation
 
 cmd `0x2d`, length 1 · 🟢 captured
@@ -5703,13 +5716,13 @@ packet-beta
 
 #### DATC_AfterBlowUSMSta
 
-cmd `0x4c`, length 1 · 🟡 code
+cmd `0x4c`, length 1 · 🟢 captured
 
-> stock UNIDatcProtocol TE_RX_IL ordinal 76 (func 0xc34c); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 6 bits 4..5 changes
+> micom-tap on an EV6 (2026-12-08): the micom's answer to each climate-ac-auto-dry write, echoing its value; stock UNIDatcProtocol TE_RX_IL ordinal 76 (func 0xc34c); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 6 bits 4..5 changes
 
-| Field | At |
-| --- | --- |
-| DATC_AfterBlowUSMSta | byte 0 |
+| Field | At | Enum |
+| --- | --- | --- |
+| DATC_AfterBlowUSMSta | byte 0 | setting_off_on |
 
 ```mermaid
 packet-beta
@@ -7257,9 +7270,9 @@ packet-beta
 
 #### usm-seat-etc
 
-cmd `0x22`, length 2 · 🟡 code
+cmd `0x22`, length 2 · 🟢 captured
 
-> stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 1 (Eco Mode of the climate control) values 1 then 2, each answered with the value minus 1 at offset 2 of USM_Seat_ETC_M_RESP
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -8123,6 +8136,51 @@ packet-beta
 
 `c2 43 00 43`
 
+#### climate-ac-auto-dry
+
+cmd `0x23`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): 1 then 2, each answered by DATC_AfterBlowUSMSta carrying the value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-auto-defog
+
+cmd `0x03`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): 0, 1, 0, 1, ending on; the answers were 1, 0, 1, 0
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-defog-defrost
+
+cmd `0x1e`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): off, then on (the end state), twice, each answered by CF_Datc_DefLogic_USM_State carrying the value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
 #### climate-smart-ventilation
 
 cmd `0x04`, length 1 · 🟢 captured
@@ -8352,6 +8410,8 @@ packet-beta
 | usm-cluster-welcome-sound-on | `ff 92 11 01 11 0c 00 03 06 02 67` |  | 🟢 captured | cluster_welcome_sound value 2; the menu's Welcome Sound went on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 6 |
 | usm-convenience-tunnel-recirculation-off | `ff 92 11 01 11 0f 00 03 08 01 69` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, off, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
 | usm-convenience-tunnel-recirculation-on | `ff 92 11 01 11 0f 00 03 08 02 6a` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, on, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
+| usm-seat-eco-mode-off | `ff 92 11 01 11 22 00 03 01 01 4d` |  | 🟢 captured | climate_control_eco_mode value 1; the menu's Eco Mode went off and the micom answered USM_Seat_ETC_M_RESP with 0 at offset 2 |
+| usm-seat-eco-mode-on | `ff 92 11 01 11 22 00 03 01 02 4e` |  | 🟢 captured | climate_control_eco_mode value 2; the menu's Eco Mode went on and the micom answered USM_Seat_ETC_M_RESP with 1 at offset 2 |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |
