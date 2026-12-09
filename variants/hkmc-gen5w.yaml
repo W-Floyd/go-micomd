@@ -72,6 +72,7 @@ enums:
   # Flashes of the one-touch lane-change signal; 5 not tried.
   one_touch_turn_signal: { "off": 1, flashes_3: 2, flashes_5: 3, flashes_7: 4 }
   # Driver approach reads 3 while enable-on-door-unlock is off, and the car's menu blanks and disables it; writing 3 gets no reply.
+  cluster_theme: { theme_a: 1, theme_b: 2, theme_c: 3 }
   setting_off_on_unavailable: { "off": 1, "on": 2, unavailable: 3 }
   # TBTInfo (0x0D04) display type. Byte 0 goes to the micom as the caller
   # gives it (ClusterService$NaviCluster.updateTBTInfo). 0x00-0x2e are
@@ -1064,13 +1065,13 @@ messages:
       - { name: "GEARPOSITIONPOPUP", off: 1, invalid: 0xfa }
       - { name: "WIPERLIGHTSDISPLAY", off: 2, invalid: 0xfa }
       - { name: "TRAFFICINFO", off: 3, invalid: 0xfa }
-      - { name: "ICYROADWARNING", off: 4, invalid: 0xfa }
+      - { name: "ICYROADWARNING", off: 4, invalid: 0xfa, enum: setting_off_on }
       - { name: "VOICEGUIDANCEVOLUME", off: 5, invalid: 0xfa }
       - { name: "WELCOMESOUND", off: 6, invalid: 0xfa }
       - { name: "SPEEDODOMETERSUBSCALE", off: 7, invalid: 0xfa }
       - { name: "THEMESTATUS", off: 8, invalid: 0xfa }
       - { name: "THEMECOUNT", off: 9, invalid: 0xfa }
-      - { name: "THEMEAUTOSETSTATUS", off: 10, invalid: 0xfa }
+      - { name: "THEMEAUTOSETSTATUS", off: 10, invalid: 0xfa, enum: setting_off_on }
       - { name: "AUTOSTOPTIMERRESETSTATUS", off: 11, invalid: 0xfa }
     status: code
     ref: "stock USM$ table ClusterContent; the EV6 firmware answers its request (0x110c) in emulation with 12 bytes"
@@ -1248,7 +1249,7 @@ messages:
     fields:
       - { name: "Item", off: 0 }
       - { name: "CLUSTER_3D_STATUS", off: 1, invalid: 0xfa }
-      - { name: "THEMESTATUSNEW", off: 2, invalid: 0xfa }
+      - { name: "THEMESTATUSNEW", off: 2, invalid: 0xfa, enum: cluster_theme }
       - { name: "CLUSTER_DISPLAY_TYPE", off: 3, invalid: 0xfa }
       - { name: "CLUSTER_THEME_OPT", off: 4, invalid: 0xfa }
       - { name: "CLUSTER_ISGTEXT_OPT", off: 5, invalid: 0xfa }

@@ -93,6 +93,10 @@ func TestEV6Messages(t *testing.T) {
 		{"auto adjust off", []string{`{"msg":"backlight-auto-adjust","mode":"manual"}`}, []string{"ff 8c 08 01 08 18 00 02 02 6a"}},
 		{"auto adjust on", []string{`{"msg":"backlight-auto-adjust","mode":"auto"}`}, []string{"ff 8c 08 01 08 18 00 02 01 69"}},
 		{"blue light level 9 on", []string{`{"msg":"cluster-blue-light-filter","level":9,"state":"on"}`}, []string{"ff c3 4d 00 4d 18 00 03 09 02 2c"}},
+		{"extended rear view on", []string{`{"msg":"extended-rear-view-monitor","state":"on"}`}, []string{"ff c4 01 01 01 71 00 02 01 48"}},
+		{"extended rear view off", []string{`{"msg":"extended-rear-view-monitor","state":"off"}`}, []string{"ff c4 01 01 01 71 00 02 00 49"}},
+		{"guide lines on", []string{`{"msg":"rear-view-guide-lines","state":"on"}`}, []string{"ff c4 50 00 50 1b 00 02 02 20"}},
+		{"guide lines off", []string{`{"msg":"rear-view-guide-lines","state":"off"}`}, []string{"ff c4 50 00 50 1b 00 02 01 23"}},
 		{"blue light level 9 off", []string{`{"msg":"cluster-blue-light-filter","level":9,"state":"off"}`}, []string{"ff c3 4d 00 4d 18 00 03 09 01 2f"}},
 		{"manual level 500", []string{`{"msg":"backlight-manual-level","level":500}`}, []string{"ff 8c 08 01 08 1a 00 03 01 f4 9e"}},
 		// Launchpad's start and stop, through stock's HEVService packers; every
@@ -205,13 +209,13 @@ func TestEV6Messages(t *testing.T) {
 		g    InputGates
 		want []string
 	}{
-		{InputGates{}, []string{"backlight-auto-adjust", "cluster-blue-light-filter"}},
-		{InputGates{Persistent: true}, []string{"backlight-auto-adjust", "backlight-manual-level", "cluster-blue-light-filter"}},
+		{InputGates{}, []string{"backlight-auto-adjust", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
+		{InputGates{Persistent: true}, []string{"backlight-auto-adjust", "backlight-manual-level", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
 		// -allow-dangerous-msg: the named only, and still -allow-inferred.
-		{InputGates{DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight-auto-adjust", "cluster-blue-light-filter"}},
-		{InputGates{Inferred: true, DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "ev-departures", "ev-off-peak", "hu-day-night", "hu-theme", "nav-operation", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
-		{InputGates{Inferred: true}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "hu-day-night", "hu-theme", "nav-operation", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
-		{InputGates{Inferred: true, Persistent: true}, []string{"backlight", "backlight-auto-adjust", "backlight-dim-mode", "backlight-manual-level", "backlight-period-level", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "hu-day-night", "hu-theme", "nav-operation", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
+		{InputGates{DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight-auto-adjust", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
+		{InputGates{Inferred: true, DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "ev-departures", "ev-off-peak", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
+		{InputGates{Inferred: true}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
+		{InputGates{Inferred: true, Persistent: true}, []string{"backlight", "backlight-auto-adjust", "backlight-dim-mode", "backlight-manual-level", "backlight-period-level", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
 	} {
 		e := newInputEngine(v, tc.g, func(Frame) error { return nil }, func([]string, bool) {}, time.Now, t.Logf)
 		if ok, _ := e.enabled(); !slices.Equal(ok, tc.want) {

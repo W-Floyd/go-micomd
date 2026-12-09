@@ -161,6 +161,7 @@ Not yet backed by a capture:
 | camera | **0** r_cam<br>**1** r_cam_old<br>**2** lvs<br>**3** avm | Variant code: Camera |
 | camera_mode | **0** analog<br>**1** digital | Variant code: Camera mode |
 | camera_status | **0** cameraoff<br>**1** front_camera_on<br>**2** rear_camera_on | Front/rear camera status: Camera |
+| cluster_theme | **1** theme_a<br>**2** theme_b<br>**3** theme_c | USM_CLU_SET_ETC_M_RESP: THEMESTATUSNEW |
 | country | 23 values, below | Variant code: Country; Version info: Micom region |
 | dct_warning | **0** normal_display<br>**1** clutch_off<br>**2** none_eol<br>**3** start_hold<br>**255** none | DCT warning: Warning |
 | distance_unit | **0** m<br>**1** km<br>**2** mi<br>**3** ft<br>**4** yd |  |
@@ -174,7 +175,7 @@ Not yet backed by a capture:
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
-| setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
+| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
@@ -1391,20 +1392,20 @@ cmd `0x0c`, length ≥ 12 · 🟡 code
 
 > stock USM\$ table ClusterContent; the EV6 firmware answers its request (0x110c) in emulation with 12 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| GEARPOSITIONPOPUP | byte 1 | invalid 250 |
-| WIPERLIGHTSDISPLAY | byte 2 | invalid 250 |
-| TRAFFICINFO | byte 3 | invalid 250 |
-| ICYROADWARNING | byte 4 | invalid 250 |
-| VOICEGUIDANCEVOLUME | byte 5 | invalid 250 |
-| WELCOMESOUND | byte 6 | invalid 250 |
-| SPEEDODOMETERSUBSCALE | byte 7 | invalid 250 |
-| THEMESTATUS | byte 8 | invalid 250 |
-| THEMECOUNT | byte 9 | invalid 250 |
-| THEMEAUTOSETSTATUS | byte 10 | invalid 250 |
-| AUTOSTOPTIMERRESETSTATUS | byte 11 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| GEARPOSITIONPOPUP | byte 1 |  | invalid 250 |
+| WIPERLIGHTSDISPLAY | byte 2 |  | invalid 250 |
+| TRAFFICINFO | byte 3 |  | invalid 250 |
+| ICYROADWARNING | byte 4 | setting_off_on | invalid 250 |
+| VOICEGUIDANCEVOLUME | byte 5 |  | invalid 250 |
+| WELCOMESOUND | byte 6 |  | invalid 250 |
+| SPEEDODOMETERSUBSCALE | byte 7 |  | invalid 250 |
+| THEMESTATUS | byte 8 |  | invalid 250 |
+| THEMECOUNT | byte 9 |  | invalid 250 |
+| THEMEAUTOSETSTATUS | byte 10 | setting_off_on | invalid 250 |
+| AUTOSTOPTIMERRESETSTATUS | byte 11 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -1736,14 +1737,14 @@ cmd `0x24`, length ≥ 6 · 🟡 code
 
 > stock USM\$ table ClusterETC; the EV6 firmware answers its request (0x1124) in emulation with 6 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| CLUSTER_3D_STATUS | byte 1 | invalid 250 |
-| THEMESTATUSNEW | byte 2 | invalid 250 |
-| CLUSTER_DISPLAY_TYPE | byte 3 | invalid 250 |
-| CLUSTER_THEME_OPT | byte 4 | invalid 250 |
-| CLUSTER_ISGTEXT_OPT | byte 5 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| CLUSTER_3D_STATUS | byte 1 |  | invalid 250 |
+| THEMESTATUSNEW | byte 2 | cluster_theme | invalid 250 |
+| CLUSTER_DISPLAY_TYPE | byte 3 |  | invalid 250 |
+| CLUSTER_THEME_OPT | byte 4 |  | invalid 250 |
+| CLUSTER_ISGTEXT_OPT | byte 5 |  | invalid 250 |
 
 ```mermaid
 packet-beta

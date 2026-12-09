@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 31 |
-| 🟡 code | 350 |
+| 🟢 captured | 36 |
+| 🟡 code | 348 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -251,7 +251,6 @@ Not yet backed by a capture:
 | usm-driver-assi-set-warn | `usm_tx` | 0x07 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Warn_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-safety | `usm_tx` | 0x08 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car |
 | usm-drtk-set | `usm_tx` | 0x09 | 🟡 code | stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car |
-| usm-cluster-set-content-vol | `usm_tx` | 0x0c | 🟡 code | stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write |
 | usm-convenience-set-ventilated | `usm_tx` | 0x0e | 🟡 code | stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-userprofile-setting | `usm_tx` | 0x15 | 🟡 code | stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car |
@@ -262,7 +261,6 @@ Not yet backed by a capture:
 | usm-smartims20 | `usm_tx` | 0x21 | 🟡 code | stock USMService (USM_SmartIMS20_C_REQ); items in the group's enum; not seen from a car |
 | usm-seat-etc | `usm_tx` | 0x22 | 🟡 code | stock USMService (USM_Seat_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-hud-set-etc | `usm_tx` | 0x23 | 🟡 code | stock USMService (USM_HUD_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
-| usm-clu-set-etc | `usm_tx` | 0x24 | 🟡 code | stock USMService (USM_CLU_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-drtk-set-etc | `usm_tx` | 0x25 | 🟡 code | stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-etc | `usm_tx` | 0x26 | 🟡 code | stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-swrc-set | `usm_tx` | 0x27 | 🟡 code | stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car |
@@ -420,6 +418,8 @@ Not yet backed by a capture:
 | body | `44 c1 00 c4` | from_micom | 🟢 captured | doors; repeats seat heat and windows |
 | body_tx | `c1 44 00 44` | to_micom | 🟡 code | stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal) |
 | camera | `01 c4 01 81` | from_micom | 🟢 captured |  |
+| camera_node_tx | `c4 50 00 50` | to_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08: the camera menu's Rear View Parking Guide Lines; camera_node's (gear_node's) reverse |
+| camera_tx | `c4 01 01 01` | to_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08: the camera menu's Extended Rear View Monitor |
 | climate_panel | `43 c2 00 c3` | from_micom | 🟢 captured |  |
 | clock_tx | `c2 43 00 43` | to_micom | 🟢 captured |  |
 | cluster_rx | `0d 8f 01 8d` | from_micom | 🟢 captured | battery and cruise; cluster_tx's reverse |
@@ -460,6 +460,7 @@ Not yet backed by a capture:
 | camera | **0** r_cam<br>**1** r_cam_old<br>**2** lvs<br>**3** avm | Variant code: Camera |
 | camera_mode | **0** analog<br>**1** digital | Variant code: Camera mode |
 | camera_status | **0** cameraoff<br>**1** front_camera_on<br>**2** rear_camera_on | Front/rear camera status: Camera |
+| cluster_theme | **1** theme_a<br>**2** theme_b<br>**3** theme_c | USM_CLU_SET_ETC_M_RESP: THEMESTATUSNEW |
 | country | 23 values, below | Variant code: Country; Version info: Micom region |
 | cruise | **0** inactive<br>**2** active | Cruise control: Cruise control |
 | day_night | **0** day<br>**1** night | cluster-day-night: mode |
@@ -476,6 +477,7 @@ Not yet backed by a capture:
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | illumination | **0** night<br>**1** day | Illumination: Illumination; Boot record (full): Illumination; Boot record: Illumination |
 | maneuver | 40 values, below | tbt-turn: maneuver |
+| off_on_bit | **0** off<br>**1** on | extended-rear-view-monitor: state |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | operation | **0** released<br>**1** operating | nav-operation: status |
 | period | **1** day<br>**2** night | backlight-period-level: period |
@@ -485,7 +487,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; cluster-blue-light-filter: state |
+| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; Rear view guide lines: State; cluster-blue-light-filter: state; rear-view-guide-lines: state |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -1988,20 +1990,20 @@ cmd `0x0c`, length ≥ 12 · 🟡 code
 
 > stock USM\$ table ClusterContent; the EV6 firmware answers its request (0x110c) in emulation with 12 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| GEARPOSITIONPOPUP | byte 1 | invalid 250 |
-| WIPERLIGHTSDISPLAY | byte 2 | invalid 250 |
-| TRAFFICINFO | byte 3 | invalid 250 |
-| ICYROADWARNING | byte 4 | invalid 250 |
-| VOICEGUIDANCEVOLUME | byte 5 | invalid 250 |
-| WELCOMESOUND | byte 6 | invalid 250 |
-| SPEEDODOMETERSUBSCALE | byte 7 | invalid 250 |
-| THEMESTATUS | byte 8 | invalid 250 |
-| THEMECOUNT | byte 9 | invalid 250 |
-| THEMEAUTOSETSTATUS | byte 10 | invalid 250 |
-| AUTOSTOPTIMERRESETSTATUS | byte 11 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| GEARPOSITIONPOPUP | byte 1 |  | invalid 250 |
+| WIPERLIGHTSDISPLAY | byte 2 |  | invalid 250 |
+| TRAFFICINFO | byte 3 |  | invalid 250 |
+| ICYROADWARNING | byte 4 | setting_off_on | invalid 250 |
+| VOICEGUIDANCEVOLUME | byte 5 |  | invalid 250 |
+| WELCOMESOUND | byte 6 |  | invalid 250 |
+| SPEEDODOMETERSUBSCALE | byte 7 |  | invalid 250 |
+| THEMESTATUS | byte 8 |  | invalid 250 |
+| THEMECOUNT | byte 9 |  | invalid 250 |
+| THEMEAUTOSETSTATUS | byte 10 | setting_off_on | invalid 250 |
+| AUTOSTOPTIMERRESETSTATUS | byte 11 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -2333,14 +2335,14 @@ cmd `0x24`, length ≥ 6 · 🟡 code
 
 > stock USM\$ table ClusterETC; the EV6 firmware answers its request (0x1124) in emulation with 6 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| CLUSTER_3D_STATUS | byte 1 | invalid 250 |
-| THEMESTATUSNEW | byte 2 | invalid 250 |
-| CLUSTER_DISPLAY_TYPE | byte 3 | invalid 250 |
-| CLUSTER_THEME_OPT | byte 4 | invalid 250 |
-| CLUSTER_ISGTEXT_OPT | byte 5 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| CLUSTER_3D_STATUS | byte 1 |  | invalid 250 |
+| THEMESTATUSNEW | byte 2 | cluster_theme | invalid 250 |
+| CLUSTER_DISPLAY_TYPE | byte 3 |  | invalid 250 |
+| CLUSTER_THEME_OPT | byte 4 |  | invalid 250 |
+| CLUSTER_ISGTEXT_OPT | byte 5 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -5060,6 +5062,25 @@ packet-beta
 56-63: "12 V battery charge"
 ```
 
+### camera
+
+`01 c4 01 81`
+
+#### Rear view guide lines
+
+cmd `0x7e`, length 1 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08: the micom's answer to each rear-view-guide-lines write, echoing its value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| State | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
 ### status_rx
 
 `4d c3 00 cd`: micom-tap strace on an EV6, 2026-12-08: the brightness button
@@ -7020,9 +7041,9 @@ packet-beta
 
 #### usm-cluster-set-content-vol
 
-cmd `0x0c`, length 2 · 🟡 code
+cmd `0x0c`, length 2 · 🟢 captured
 
-> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write
+> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write; item 9 (theme auto set, the menu's Link to Drive Mode) values 1 and 2 were answered, with the value at offset 10 of USM_Cluster_SET_Content_Vol_M_RESP; item 2 (wiper/lights display, the menu's content selection) values 1 and 2 were answered, with the value at offset 2, but the menu stayed off (off to off); item 4 (icy road warning) values 2 then 1 took the menu from on to off, each answered with the value at offset 4
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -7241,9 +7262,9 @@ packet-beta
 
 #### usm-clu-set-etc
 
-cmd `0x24`, length 2 · 🟡 code
+cmd `0x24`, length 2 · 🟢 captured
 
-> stock USMService (USM_CLU_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_CLU_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 1 (cluster theme) values 1 to 3 (the menu's Theme A to C) were answered, with the value at offset 2 of USM_CLU_SET_ETC_M_RESP
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -8069,6 +8090,44 @@ packet-beta
 8-15: "state"
 ```
 
+### camera_tx
+
+`c4 01 01 01`: micom-tap strace on an EV6, 2026-12-08: the camera menu's Extended Rear View Monitor
+
+#### extended-rear-view-monitor
+
+cmd `0x71`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): off, then on (the end state)
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+### camera_node_tx
+
+`c4 50 00 50`: micom-tap strace on an EV6, 2026-12-08: the camera menu's Rear View Parking Guide Lines; camera_node's (gear_node's) reverse
+
+#### rear-view-guide-lines
+
+cmd `0x1b`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): off, then on (the end state)
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
 ## Signals
 
 | Name | Header | Cmd | Kind | Label | State | Status | Ref |
@@ -8203,6 +8262,13 @@ packet-beta
 | usm-convenience-door-unlock-on | `ff 92 11 01 11 0f 00 03 04 02 66` |  | 🟢 captured | convenience_enable_on_door_unlock value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply; with it off the micom reports driver approach as 3 and the menu blanks and disables it, back to 2 when on |
 | usm-convenience-driver-seat-easy-access-off | `ff 92 11 01 11 0f 00 03 02 01 63` |  | 🟢 captured | convenience_seat_easy_access value 1; the menu's Driver Seat Easy Access showed Off and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | usm-convenience-driver-seat-easy-access-normal | `ff 92 11 01 11 0f 00 03 02 02 60` |  | 🟢 captured | convenience_seat_easy_access value 2; the menu's Driver Seat Easy Access showed Normal and the micom answered with USM_Convenience_SET_ETC_M_RESP |
+| usm-cluster-link-drive-mode-off | `ff 92 11 01 11 0c 00 03 09 01 6b` |  | 🟢 captured | cluster_theme_auto_set_status value 1; the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 for Link to Drive Mode; 1 as off is the USM convention, not read off the menu |
+| usm-cluster-link-drive-mode-on | `ff 92 11 01 11 0c 00 03 09 02 68` |  | 🟢 captured | cluster_theme_auto_set_status value 2; the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 for Link to Drive Mode |
+| usm-cluster-theme-a | `ff 92 11 01 11 24 00 03 01 01 4b` |  | 🟢 captured | cluster_theme_status_new value 1; the cluster's Theme A, answered with USM_CLU_SET_ETC_M_RESP carrying 1 |
+| usm-cluster-theme-b | `ff 92 11 01 11 24 00 03 01 02 48` |  | 🟢 captured | cluster_theme_status_new value 2; the cluster's Theme B, answered with USM_CLU_SET_ETC_M_RESP carrying 2 |
+| usm-cluster-theme-c | `ff 92 11 01 11 24 00 03 01 03 49` |  | 🟢 captured | cluster_theme_status_new value 3; the cluster's Theme C, answered with USM_CLU_SET_ETC_M_RESP carrying 3 |
+| usm-cluster-icy-road-warning-off | `ff 92 11 01 11 0c 00 03 04 01 66` |  | 🟢 captured | cluster_icy_road_warning value 1; the menu's Icy Road Warning went off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 4 |
+| usm-cluster-icy-road-warning-on | `ff 92 11 01 11 0c 00 03 04 02 65` |  | 🟢 captured | cluster_icy_road_warning value 2; the menu's Icy Road Warning was on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 4 |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |

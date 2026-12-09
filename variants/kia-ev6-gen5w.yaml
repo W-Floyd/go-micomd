@@ -66,6 +66,8 @@ headers:
       ref: "the ack profile frame; stock ClusterService",
     }
   status_tx: { hdr: "c3 4d 00 4d", dir: to_micom, status: captured }
+  camera_tx: { hdr: "c4 01 01 01", dir: to_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the camera menu's Extended Rear View Monitor" }
+  camera_node_tx: { hdr: "c4 50 00 50", dir: to_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the camera menu's Rear View Parking Guide Lines; camera_node's (gear_node's) reverse" }
   clock_tx: { hdr: "c2 43 00 43", dir: to_micom, status: captured }
   status_rx: { hdr: "4d c3 00 cd", dir: from_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the brightness button" }
   # The micom's display node (backlight): micom firmware, in emulation.
@@ -1800,6 +1802,16 @@ messages:
 
   # The brightness button: 1 is a press of up, 2 of down, then 0 when it is let go. Each press steps the manual level
   # by 10 (one level of the menu's 1 to 100): the stock UI answers it with a backlight-manual-level write, and holding it repeats.
+  - name: "Rear view guide lines"
+    dir: from_micom
+    hdr: camera
+    cmd: 0x7e
+    length: 1
+    fields:
+      - { name: "State", off: 0, enum: setting_off_on }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08: the micom's answer to each rear-view-guide-lines write, echoing its value"
+
   - name: "Brightness button"
     dir: from_micom
     hdr: status_rx
@@ -2330,6 +2342,26 @@ messages:
       - { name: state, off: 1, enum: setting_off_on }
     status: captured
     ref: "stock UI on an EV6 (2026-12-08): toggled on and off, and the warmth set to 1 and 9; replayed from micom-tap at levels 1, 9 and 5 and off, the cluster colour followed"
+  # The camera menu's Extended Rear View Monitor: 0 off, 1 on. No reply seen.
+  - name: extended-rear-view-monitor
+    dir: to_micom
+    hdr: camera_tx
+    cmd: 0x71
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: off_on_bit }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): off, then on (the end state)"
+  # The camera menu's Rear View Parking Guide Lines: 1 off, 2 on; the micom answers rear-view-guide-lines-state.
+  - name: rear-view-guide-lines
+    dir: to_micom
+    hdr: camera_node_tx
+    cmd: 0x1b
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: setting_off_on }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): off, then on (the end state)"
 
   # The nodes' other signals: stock's TE_RX_IL enums (BODY, UNIDatcProtocol,
   # UNICameraProtocol), func = 0xc4NN / 0xc3NN / 0xd0NN with NN the enum's
@@ -3052,6 +3084,7 @@ messages:
 # The power and backlight tables of the micom firmware.
 enums:
   auto_adjust: { auto: 1, manual: 2 }
+  off_on_bit: { "off": 0, "on": 1 }
   brightness_button: { released: 0, up: 1, down: 2 }
   distance_unit_code: { miles: 1, km: 2 }
   temperature_unit_code: { celsius: 0, fahrenheit: 1 }
