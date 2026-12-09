@@ -38,6 +38,9 @@ type rawMessage struct {
 	MinInterval time.Duration `yaml:"min_interval,omitempty"`
 	// Persistent: the micom writes its EEPROM for every frame.
 	Persistent bool `yaml:"persistent,omitempty"`
+	// PersistentWhen: only frames whose enum fields have these values are
+	// persistent; the others are ordinary.
+	PersistentWhen map[string]any `yaml:"persistent_when,omitempty"`
 	// Dangerous, when non-empty, marks a frame that resets, rewrites or
 	// reconfigures the micom; the string says why (shown in refusals). Defined
 	// and documented like any message, but sent only with -allow-dangerous.
@@ -202,7 +205,8 @@ type msgSpec struct {
 	every, timeout time.Duration
 	minInterval    time.Duration
 	persistent     bool
-	dangerous      string // non-empty = dangerous; the reason
+	persistWhen    map[*field]uint64 // frames whose fields hold these codes are persistent
+	dangerous      string            // non-empty = dangerous; the reason
 	owns           string
 	end            []endStep
 	requires       []requirement
@@ -233,6 +237,23 @@ func (r requirement) applies(m *msgSpec, vals map[string]inValue) bool {
 			got, ok = *m.byName[k].def, true
 		}
 		if !ok || got != want {
+			return false
+		}
+	}
+	return true
+}
+
+// persists is whether frame f of m makes the micom write its EEPROM. Read
+// from the bytes, not the input, so a remap or default cannot slip past it.
+func (m *msgSpec) persists(f Frame) bool {
+	if m.persistent {
+		return true
+	}
+	if m.persistWhen == nil || len(f.Payload) != m.length {
+		return false
+	}
+	for fl, code := range m.persistWhen {
+		if fl.load(f.Payload) != code {
 			return false
 		}
 	}
@@ -416,8 +437,8 @@ func (d *decoder) covers(b *decoder) bool {
 
 func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums map[string]map[string]int64, hdrOf func(string, string) ([4]byte, bool), receivable func(string, string)) {
 	checkStatus(c, where, r.Status, false)
-	if r.Fill != nil || r.Transport != nil || r.OnChange != nil || r.Merge != nil || r.Every != 0 || r.Owns != "" || r.Timeout != 0 || len(r.End) > 0 || r.MinInterval != 0 || r.Persistent || r.Dangerous != "" || r.Requires != nil {
-		c.errf(where, "fill, transport, on_change, merge, every, owns, timeout, end, min_interval, persistent, dangerous and requires are for to_micom")
+	if r.Fill != nil || r.Transport != nil || r.OnChange != nil || r.Merge != nil || r.Every != 0 || r.Owns != "" || r.Timeout != 0 || len(r.End) > 0 || r.MinInterval != 0 || r.Persistent || r.PersistentWhen != nil || r.Dangerous != "" || r.Requires != nil {
+		c.errf(where, "fill, transport, on_change, merge, every, owns, timeout, end, min_interval, persistent, persistent_when, dangerous and requires are for to_micom")
 	}
 	d := &decoder{name: r.Name}
 	need := 0
@@ -513,6 +534,19 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 	case r.MinInterval < minPersistentInterval:
 		c.errf(where, "persistent: min_interval of at least %v (each frame writes the micom's EEPROM)", minPersistentInterval)
 	}
+	// Some frames wear it: the same, but only for those frames, so the
+	// spacing is the engine's, not min_interval's.
+	switch {
+	case r.PersistentWhen == nil:
+	case r.Persistent:
+		c.errf(where, "persistent or persistent_when, not both")
+	case len(r.PersistentWhen) == 0:
+		c.errf(where, "persistent_when names at least one field")
+	case r.Every != 0 || r.Owns != "":
+		c.errf(where, "persistent_when: no every or owns (a repeat would rewrite the micom's EEPROM)")
+	case !m.onChange:
+		c.errf(where, "persistent_when: on_change only (each persistent frame writes the micom's EEPROM)")
+	}
 	if len(r.Fields) == 0 {
 		c.errf(where, "fields are required")
 	}
@@ -537,6 +571,7 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 		m.byName[f.name] = f
 		m.computed = m.computed || f.src != nil
 	}
+	compilePersistWhen(c, where, m, r.PersistentWhen)
 	for _, rf := range r.Fields {
 		if len(rf.Ranges) > 0 {
 			compileRanges(c, where, m, rf)
@@ -602,6 +637,7 @@ func checkMessageRefs(c *checker, v *Variant) {
 			if t.persistent {
 				c.errf(where+".end", "%s is persistent: an end, sent unasked, may not write the micom's EEPROM", s.msg)
 			}
+
 			bad := false
 			for _, k := range sortedKeys(s.set) {
 				switch {
@@ -615,8 +651,10 @@ func checkMessageRefs(c *checker, v *Variant) {
 			}
 			// An end runs unasked, perhaps before anything is received:
 			// it must encode with the clock alone (any recent date).
-			if _, err := t.encode(s.set, clockOnly(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))); err != nil && !bad {
+			if f, err := t.encode(s.set, clockOnly(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))); err != nil && !bad {
 				c.errf(where+".end["+s.msg+"]", "%v", err)
+			} else if err == nil && t.persistWhen != nil && t.persists(f) {
+				c.errf(where+".end["+s.msg+"]", "its frame is persistent (persistent_when): an end, sent unasked, may not write the micom's EEPROM")
 			}
 		}
 		compileRequires(c, v, m, where+".requires")
@@ -1247,4 +1285,44 @@ func (m *msgSpec) checkRanges(vals map[string]inValue, src resolver) error {
 		}
 	}
 	return nil
+}
+
+// compilePersistWhen resolves persistent_when: enum fields that are inputs,
+// each with one of its names, which the defaults must not all have (a frame
+// built from them would write the EEPROM unasked).
+func compilePersistWhen(c *checker, where string, m *msgSpec, raw map[string]any) {
+	if len(raw) == 0 {
+		return
+	}
+	m.persistWhen = map[*field]uint64{}
+	defaults := true
+	for _, k := range sortedKeys(raw) {
+		f := m.byName[k]
+		switch {
+		case f == nil:
+			c.errf(where+".persistent_when", "%s: no such field", k)
+			continue
+		case f.codes == nil:
+			c.errf(where+".persistent_when", "%s: an enum field", k)
+			continue
+		case f.src != nil:
+			c.errf(where+".persistent_when", "%s: computed from %s, not an input", k, f.src)
+			continue
+		}
+		name, ok := raw[k].(string)
+		code, known := f.codes[name]
+		if !ok || !known {
+			c.errf(where+".persistent_when", "%s: %v is not in enum %s", k, raw[k], f.enum)
+			continue
+		}
+		scratch := make([]byte, m.length)
+		f.put(scratch, inValue{kind: vStr, str: name})
+		m.persistWhen[f] = f.load(scratch)
+		if f.def == nil || f.def.kind != vStr || f.codes[f.def.str] != code {
+			defaults = false
+		}
+	}
+	if defaults && len(m.persistWhen) == len(raw) {
+		c.errf(where+".persistent_when", "the defaults match: a frame built from them would write the micom's EEPROM")
+	}
 }

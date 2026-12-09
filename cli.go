@@ -114,7 +114,7 @@ func run(args []string, stdout, stderr io.Writer, env runEnv) int {
 	allowVariant := fs.Bool("allow-variant", false, "the control socket may also send the variant's captured send entries")
 	allowInferred := fs.Bool("allow-inferred", false, "with -allow-variant also the variant's inferred send entries, and with -input the messages known only from code or inference")
 	inputPath := fs.String("input", "", "serve the structured input here: one JSON object per line, {\"msg\": NAME, field: value, ...}, encoded by the variant's to_micom messages (docs/messages.md)")
-	allowPersistent := fs.Bool("allow-persistent", false, "with -input also the messages whose every frame the micom writes to its EEPROM (rate-limited; each write wears it)")
+	allowPersistent := fs.Bool("allow-persistent", false, "with -input also the frames the micom writes to its EEPROM: persistent messages, and persistent_when ones' matching frames (rate-limited; each write wears it)")
 	allowDangerous := fs.Bool("allow-dangerous", false, "allow the variant's dangerous frames (those that reset, rewrite or reconfigure the micom: power config, factory reset, variant-code save, update/download reservations). Off, they are refused on every path")
 	var dangerousMsgs nameList
 	fs.Var(&dangerousMsgs, "allow-dangerous-msg", "allow only these of the variant's dangerous messages or send entries, by name, comma separated; repeatable. Each still needs -allow-inferred where its status is not captured. Under -variant FAMILY, names of its cars, checked against the car its variant record names")

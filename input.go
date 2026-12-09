@@ -19,8 +19,9 @@ import (
 // messages (docs/messages.md): it validates, merges, encodes and sends, and
 // runs each message's lifecycle (repeat, own, timeout, end).
 type inputEngine struct {
-	v    *Variant
-	send func(Frame) error
+	v       *Variant
+	persist bool // -allow-persistent: persistent_when frames may go
+	send    func(Frame) error
 	// own silences (true) or resumes (false) profile entries by name.
 	own  func(names []string, on bool)
 	now  func() time.Time
@@ -53,6 +54,8 @@ type msgState struct {
 	sentFrame Frame
 	lastSent  time.Time
 	pending   bool // last waits for min_interval
+	// persisted: when a persistent_when frame last went out.
+	persisted time.Time
 }
 
 // tickEvery bounds how late a repeat, a timeout or a coalesced send runs.
@@ -64,7 +67,7 @@ type InputGates struct {
 	// (-allow-inferred).
 	Inferred bool
 	// Persistent admits messages whose every frame the micom writes to its
-	// EEPROM (-allow-persistent).
+	// EEPROM, and the persistent_when frames of others (-allow-persistent).
 	Persistent bool
 	// Dangerous admits messages that reset, rewrite or reconfigure the micom
 	// (-allow-dangerous).
@@ -74,7 +77,7 @@ type InputGates struct {
 }
 
 func newInputEngine(v *Variant, g InputGates, send func(Frame) error, own func([]string, bool), now func() time.Time, logf func(string, ...any)) *inputEngine {
-	e := &inputEngine{v: v, send: send, own: own, now: now, logf: logf, refused: map[string]string{}, state: map[string]*msgState{}, seen: map[string]seenValue{}}
+	e := &inputEngine{v: v, persist: g.Persistent, send: send, own: own, now: now, logf: logf, refused: map[string]string{}, state: map[string]*msgState{}, seen: map[string]seenValue{}}
 	for n, m := range v.messages {
 		var why []string
 		if m.status != "captured" && !g.Inferred {
@@ -174,6 +177,9 @@ func (e *inputEngine) handle(line []byte) error {
 	if why := e.unmet(m, merged); why != "" {
 		return fmt.Errorf("%s: %s", name, why)
 	}
+	if m.persistWhen != nil && m.persists(f) && !e.persist {
+		return fmt.Errorf("%s: this frame is persistent (writes the micom's EEPROM): needs -allow-persistent", name)
+	}
 	now := e.now()
 	if st == nil {
 		st = &msgState{}
@@ -188,7 +194,8 @@ func (e *inputEngine) handle(line []byte) error {
 	case m.onChange && st.sent && sameFrame(f, st.sentFrame):
 		st.pending = false
 		return nil
-	case m.minInterval > 0 && st.sent && now.Before(st.lastSent.Add(m.minInterval)):
+	case m.minInterval > 0 && st.sent && now.Before(st.lastSent.Add(m.minInterval)),
+		e.persistHeld(m, st, f, now):
 		st.pending = true
 		return nil
 	}
@@ -214,9 +221,18 @@ func (e *inputEngine) sendNow(m *msgSpec, st *msgState, now time.Time) error {
 		}
 		st.last = f
 	}
+	if m.persistWhen != nil && m.persists(st.last) {
+		st.persisted = now
+	}
 	st.sentFrame, st.sent, st.pending = st.last, true, false
 	st.lastSent, st.nextSend = now, now.Add(m.every)
 	return e.send(st.last)
+}
+
+// persistHeld is whether f, a persistent_when frame, waits: one such write
+// per minPersistentInterval, the message's other frames unspaced.
+func (e *inputEngine) persistHeld(m *msgSpec, st *msgState, f Frame, now time.Time) bool {
+	return m.persistWhen != nil && !st.persisted.IsZero() && m.persists(f) && now.Before(st.persisted.Add(minPersistentInterval))
 }
 
 // unmet says which requirement of m stops a frame with vals now, "" when
@@ -340,7 +356,7 @@ func (e *inputEngine) tick(now time.Time) {
 			}
 			continue
 		}
-		due := st.pending && !now.Before(st.lastSent.Add(m.minInterval)) ||
+		due := st.pending && !now.Before(st.lastSent.Add(m.minInterval)) && !e.persistHeld(m, st, st.last, now) ||
 			m.every > 0 && !now.Before(st.nextSend)
 		if due {
 			if err := e.sendNow(m, st, now); err != nil {

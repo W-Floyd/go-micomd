@@ -2594,9 +2594,8 @@ messages:
       - { name: state, off: 0, enum: setting_off_on }
     status: captured
     ref: "stock UI on an EV6 (2026-12-08): toggled on and off, ending on, each answered by DATC_WshFldUSMSta carrying the value"
-  # The main volume. Bit 7 is stock's "don't keep as the last volume": without it the micom writes its EEPROM, which
-  # stock does for each of the user's own steps; with it, for volumes it sets itself (Quiet Mode on and off). Only the
-  # bit-7 form is sendable, as on the device unit's -allow.
+  # The main volume. Bit 7 is stock's "don't keep as the last volume": without it (kept) the micom writes its EEPROM,
+  # which stock does for each of the user's own steps; with it, for volumes it sets itself (Quiet Mode on and off).
   - name: main-volume
     dir: to_micom
     hdr: audio_tx
@@ -2605,6 +2604,7 @@ messages:
     fields:
       - { name: level, off: 0, bits: "6:0", enum: main_volume }
       - { name: store, off: 0, bits: "7", enum: volume_store, default: not_kept }
+    persistent_when: { store: kept }
     status: captured
     ref: "stock UI on an EV6 (2026-12-09): a sweep 0 to 45 and back gave the 46 raw values of the main_volume enum, one frame per step, bit 7 clear; Quiet Mode on sent 0x99 (level 5) from level 34 and 0x92 (level 3, unchanged) from level 3, off sent 0xbe (level 34), all with bit 7"
   # The climate screen's controls, each answered within 0.1 s by the climate_panel frame named in its ref. All from the
@@ -3488,8 +3488,8 @@ enums:
   brightness_button: { released: 0, up: 1, down: 2 }
   # The volume screen's levels 0-45 as the raw value stock sends for each.
   main_volume: { level_0: 0x00, level_1: 0x05, level_2: 0x0c, level_3: 0x12, level_4: 0x16, level_5: 0x19, level_6: 0x1c, level_7: 0x1f, level_8: 0x21, level_9: 0x23, level_10: 0x25, level_11: 0x27, level_12: 0x28, level_13: 0x29, level_14: 0x2a, level_15: 0x2b, level_16: 0x2c, level_17: 0x2d, level_18: 0x2e, level_19: 0x2f, level_20: 0x30, level_21: 0x31, level_22: 0x32, level_23: 0x33, level_24: 0x34, level_25: 0x35, level_26: 0x36, level_27: 0x37, level_28: 0x38, level_29: 0x39, level_30: 0x3a, level_31: 0x3b, level_32: 0x3c, level_33: 0x3d, level_34: 0x3e, level_35: 0x3f, level_36: 0x40, level_37: 0x41, level_38: 0x42, level_39: 0x43, level_40: 0x45, level_41: 0x47, level_42: 0x48, level_43: 0x49, level_44: 0x4a, level_45: 0x4b }
-  # 0x0203 bit 7; 0, which makes the micom store the volume in EEPROM, is left unnamed so no input sends it.
-  volume_store: { not_kept: 1 }
+  # 0x0203 bit 7: kept, the micom stores the volume in EEPROM (persistent_when); not_kept, it does not.
+  volume_store: { kept: 0, not_kept: 1 }
   climate_step: { up: 1, down: 2 }
   # As climate-airflow decodes them; the screen offers no off, defrost or auto here.
   climate_airflow_set: { face: 1, face_and_feet: 2, feet: 3, feet_and_defrost: 4 }

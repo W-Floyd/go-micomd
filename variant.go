@@ -794,6 +794,10 @@ func compileSend(c *checker, v *Variant, where string, s rawSend, sendable func(
 			c.errf(where, "%v", err)
 			return sp, false
 		}
+		if m.persists(*sp.frame) {
+			c.errf(where, "msg %q: this frame is persistent (persistent_when): a send entry may not write the micom's EEPROM", s.Msg)
+			return sp, false
+		}
 		// The entry inherits the message's gates, never weaker than its own:
 		// its status is at least as strict (captured only if the message is
 		// too), and it is dangerous at least whenever the message is.

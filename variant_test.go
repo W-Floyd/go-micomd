@@ -45,6 +45,7 @@ func TestLoadVariantRefuses(t *testing.T) {
 		return head + "messages: [{name: M, dir: from_micom, hdr: system_rx, cmd: 0x40, fields: [" + fields + "]" + extra + "]\n"
 	}
 	const f0 = "{name: a, off: 0}"
+	const fs = "{name: s, off: 1, enum: setting_off_on}"
 	const prof = "profile: [{name: q, every: 1s, frame: \"ff 85 02 01 02 0b 00 03 02 01 70\", status: captured, ref: r}]\n"
 	for _, tc := range []struct {
 		name, yaml, want string
@@ -138,6 +139,17 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"persistent too often", tx(f0, ", persistent: true, min_interval: 500ms}"), "persistent: min_interval of at least 1s"},
 		{"persistent in an end", tx(f0, ", end: [{msg: n, set: {a: 0}}]}, {name: n, dir: to_micom, hdr: audio_tx, cmd: 0x41, length: 1, status: code, ref: r, fields: ["+f0+"], persistent: true, min_interval: 1s}"), "n is persistent: an end"},
 		{"from_micom persistent", rx(f0, ", min_length: 2, persistent: true}"), "are for to_micom"},
+		{"persistent and persistent_when", tx(f0+", "+fs, ", persistent: true, min_interval: 1s, persistent_when: {s: \"on\"}}"), "persistent or persistent_when, not both"},
+		{"persistent_when empty", tx(f0+", "+fs, ", persistent_when: {}}"), "persistent_when names at least one field"},
+		{"persistent_when every", tx(f0+", "+fs, ", persistent_when: {s: \"on\"}, every: 1s, timeout: 5s}"), "persistent_when: no every or owns"},
+		{"persistent_when on every input", tx(f0+", "+fs, ", persistent_when: {s: \"on\"}, on_change: false}"), "persistent_when: on_change only"},
+		{"persistent_when unknown field", tx(f0+", "+fs, ", persistent_when: {b: \"on\"}}"), "b: no such field"},
+		{"persistent_when not an enum", tx(f0+", "+fs, ", persistent_when: {a: 1}}"), "a: an enum field"},
+		{"persistent_when not a name", tx(f0+", "+fs, ", persistent_when: {s: maybe}}"), "s: maybe is not in enum setting_off_on"},
+		{"persistent_when by default", tx(f0+", {name: s, off: 1, enum: setting_off_on, default: \"on\"}", ", persistent_when: {s: \"on\"}}"), "the defaults match"},
+		{"persistent_when in an end", tx(f0+", "+fs, ", persistent_when: {s: \"on\"}, end: [{msg: m, set: {a: 0, s: \"on\"}}]}"), "its frame is persistent (persistent_when): an end"},
+		{"send msg persistent_when", tx(f0+", "+fs, ", persistent_when: {s: \"on\"}}") + "send: [{name: s, msg: m, set: {a: 1, s: \"on\"}, status: code, ref: r}]\n", "this frame is persistent (persistent_when): a send entry"},
+		{"from_micom persistent_when", rx(f0, ", min_length: 2, persistent_when: {a: 1}}"), "are for to_micom"},
 		{"requires on from_micom", rx(f0, ", min_length: 2, requires: [{field: Navigation, in: [1]}]}"), "are for to_micom"},
 		{"requires an unknown field", tx(f0, ", requires: [{field: Nope, in: [1]}]}"), `no from_micom field "Nope"`},
 		{"requires a to_micom field", tx(f0, ", requires: [{field: a, in: [1]}]}"), `no from_micom field "a"`},

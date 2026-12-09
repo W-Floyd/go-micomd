@@ -533,7 +533,7 @@ Not yet backed by a capture:
 | usm_userprofile_setting_item | 10 values, below | usm-userprofile-setting: item |
 | utility_mode | **0** none<br>**1** off<br>**2** on | VCU_UTILMODUSMSTA: VCU_UTILMODUSMSTA; ev-utility-mode: mode |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
-| volume_store | **1** not_kept | main-volume: store |
+| volume_store | **0** kept<br>**1** not_kept | main-volume: store |
 | warning_flag | **1** warning | C_FOBBatteryStatusInfo: C_FOBBatteryStatusInfo; C_BrakeFluidSw: C_BrakeFluidSw |
 
 ### boot_mode

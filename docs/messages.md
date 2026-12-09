@@ -198,6 +198,8 @@ values.
   to the one last sent.
 - **persistent**: the micom writes its EEPROM for every frame of this
   message. See Persistent frames.
+- **persistent_when**: `{FIELD: NAME, ...}`, enum fields: only the frames
+  whose fields hold those names write it. See Persistent frames.
 - **owns**: a profile entry. While M is active that entry is not sent: M's
   frame replaces it, never goes beside it. It must have M's header and
   command. Owning an entry also owns any `opt_in: code` entry that `replaces`
@@ -365,6 +367,20 @@ a message says `persistent: true`, and then:
   message's `end` may name it (an end runs unasked, on a timeout);
 - its `min_interval` is at least 1 s, so a burst of inputs is one write.
 
+Some messages write it only for some values (EV6 main volume: bit 7 clear
+stores it). `persistent_when: {store: kept}` names enum fields and the names
+that make a frame persistent; the message's other frames are ordinary. Then:
+
+- a persistent frame is sent only with `-allow-persistent`; without it the
+  input is refused, the message stays enabled;
+- the check reads the encoded frame's bits, so a `remap` or default that
+  produces the persistent value counts;
+- persistent frames are sent only on change and at most one per second,
+  the newest held as for `min_interval`; the others are not spaced;
+- no `every` or `owns`, and on_change only; the defaults may not all match,
+  and no `end` step or `send:` entry may encode a persistent frame;
+- not with `persistent: true`.
+
 A marker on the message, with its own flag, rather than a new status:
 status says how we know a frame, persistence what it costs the micom, and
 the two are independent. The rules are checked at load (`TestLoadVariantRefuses`).
@@ -462,7 +478,8 @@ Refusals name the message and the field:
   `inferred` ones also need `-allow-inferred`, the flag that already admits
   such send entries. A message is enabled only if
   every message its `end` names is too.
-- `persistent: true` messages also need `-allow-persistent`.
+- `persistent: true` messages, and `persistent_when` messages' persistent
+  frames, also need `-allow-persistent`.
 - `dangerous: <why>` messages (and send entries) also need `-allow-dangerous`,
   which admits every one, or `-allow-dangerous-msg NAME[,NAME...]`
   (repeatable), which admits those named only; the status gate still applies.

@@ -114,6 +114,7 @@ func TestEV6Messages(t *testing.T) {
 		{"ac auto dry off", []string{`{"msg":"climate-ac-auto-dry","state":"off"}`}, []string{"ff c2 43 00 43 23 00 02 01 1d"}},
 		{"main volume quiet level", []string{`{"msg":"main-volume","level":"level_5"}`}, []string{"ff 85 02 01 02 03 00 02 99 e3"}},
 		{"main volume restored after quiet", []string{`{"msg":"main-volume","level":"level_34","store":"not_kept"}`}, []string{"ff 85 02 01 02 03 00 02 be c4"}},
+		{"main volume as a user step, kept", []string{`{"msg":"main-volume","level":"level_4","store":"kept"}`}, []string{"ff 85 02 01 02 03 00 02 16 6c"}},
 		{"main volume top", []string{`{"msg":"main-volume","level":"level_45"}`}, []string{"ff 85 02 01 02 03 00 02 cb b1"}},
 		{"climate driver temp up", []string{`{"msg":"climate-driver-temp-step","step":"up"}`}, []string{"ff c2 43 00 43 30 00 02 01 0e"}},
 		{"climate passenger temp down", []string{`{"msg":"climate-passenger-temp-step","step":"down"}`}, []string{"ff c2 43 00 43 2f 00 02 02 12"}},

@@ -16,7 +16,7 @@ import (
 const inputVariant = `schema: 1
 name: t
 extends: hkmc-gen5w
-enums: {mode: {media: 0x0e, radio: 1}, lamp: {"off": 0, "on": 1},
+enums: {mode: {media: 0x0e, radio: 1}, lamp: {"off": 0, "on": 1}, keep: {kept: 0, not_kept: 1},
   day: {sunday: 1, saturday: 2, friday: 4, thursday: 8, wednesday: 16, tuesday: 32, monday: 64}}
 profile:
   - {name: q, every: 1s, frame: "ff 85 02 01 02 01 00 03 0e 00 77", status: captured, ref: r}
@@ -34,6 +34,10 @@ messages:
      fields: [{name: a, off: 0, invalid: 0xff}, {name: b, off: 1, invalid: 0xff}]}
   - {name: store, dir: to_micom, hdr: audio_tx, cmd: 0x43, length: 1, status: captured, ref: r,
      fields: [{name: a, off: 0}], persistent: true, min_interval: 1s}
+  # Only kept frames write the EEPROM; while the lamp is off, not_kept is sent as kept.
+  - {name: vol, dir: to_micom, hdr: audio_tx, cmd: 0x4c, length: 1, status: captured, ref: r, persistent_when: {store: kept},
+     fields: [{name: level, off: 0, bits: "6:0", max: 9}, {name: store, off: 0, bits: "7", enum: keep, default: not_kept,
+       remap: [{field: Lamp state, in: ["off"], to: {not_kept: kept}}]}]}
   # needs: a 1 only while the lamp is on, a 2 only while it is off, a 3 always.
   - {name: Lamp, dir: from_micom, hdr: system_rx, cmd: 0x40, length: 1, fields: [{name: Lamp state, off: 0, enum: lamp, invalid: 0xff}, {name: Lamp code, off: 0}]}
   - {name: needs, dir: to_micom, hdr: audio_tx, cmd: 0x44, length: 1, status: captured, ref: r, fields: [{name: a, off: 0}],
@@ -202,6 +206,21 @@ func TestInput(t *testing.T) {
 			{1700 * time.Millisecond, `{"msg":"store","a":3}`, "ok"},
 			{3 * time.Second, "", ""},
 		}, []string{"43:01", "43:03"}},
+		{"persistent_when: only its frames need the flag, read from the bytes (a remap counts)", InputGates{}, []step{
+			{0, `{"msg":"vol","level":3}`, "ok"},
+			{0, `{"msg":"vol","level":4,"store":"kept"}`, "vol: this frame is persistent (writes the micom's EEPROM): needs -allow-persistent"},
+			{0, "rx 00", ""},
+			{0, `{"msg":"vol","level":5}`, "vol: this frame is persistent (writes the micom's EEPROM): needs -allow-persistent"},
+		}, []string{"4c:83"}},
+		{"persistent_when: its frames one a second, the newest sent when it passes; the others unspaced", InputGates{Persistent: true}, []step{
+			{0, `{"msg":"vol","level":1,"store":"kept"}`, "ok"},
+			{100 * time.Millisecond, `{"msg":"vol","level":2}`, "ok"},
+			{200 * time.Millisecond, `{"msg":"vol","level":3,"store":"not_kept"}`, "ok"},
+			{300 * time.Millisecond, `{"msg":"vol","level":4,"store":"kept"}`, "ok"},
+			{400 * time.Millisecond, `{"msg":"vol","level":5}`, "ok"},
+			{900 * time.Millisecond, "", ""},
+			{time.Second, "", ""},
+		}, []string{"4c:01", "4c:83", "4c:05"}},
 		{"requires the last value received, per value of a field", InputGates{}, []step{
 			{0, `{"msg":"needs","a":1}`, `needs: requires Lamp state in [on]: none received yet`},
 			{0, `{"msg":"needs","a":3}`, "ok"},
