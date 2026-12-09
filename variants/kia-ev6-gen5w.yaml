@@ -1949,6 +1949,20 @@ messages:
     status: inferred
     dangerous: "func 0x01fa: the engineering mode's SVM test (frequency 111.8 or 97.5 MHz); its effect on a car is not known"
     ref: "stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action"
+  # Dealer mode's Vehicle Interface screen: setVehicleInterfaceOnOff sends one on/off byte, and the micom answers on
+  # func 0x813d with at least 0x15 status bytes (ACC, ALT, ILL, ILL PWM, Parking, Speed, Rear Gear, Autolight, P/N
+  # position, B/V detect, transmission, IGN, IGN3, low fuel, door, cluster, rear camera/SVM, PGS, DATC, AMP, Autohold).
+  # The byte-to-label order is not read, so only the enable is modelled. Not captured.
+  - name: vehicle-interface-on
+    dir: to_micom
+    hdr: system_tx
+    cmd: 0x3c
+    length: 1
+    fields:
+      - { name: enable, off: 0, enum: setting_off_on }
+    on_change: false
+    status: inferred
+    ref: "stock HKMC_EngineerMode dealermode.VehicleInterface (V015.011): SystemService.setVehicleInterfaceOnOff -> sendPacket(0x8a, 1, 0x013c, [onoff]); reply func 0x813d to onVehicleInterfaceStatus"
   - name: sys-sleep-boot-control
     dir: to_micom
     hdr: system_tx

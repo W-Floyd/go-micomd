@@ -44,7 +44,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | --- | --- |
 | 🟢 captured | 66 |
 | 🟡 code | 331 |
-| 🟠 inferred | 4 |
+| 🟠 inferred | 5 |
 
 Not yet backed by a capture:
 
@@ -294,6 +294,7 @@ Not yet backed by a capture:
 | sys-update-reservation | `system_tx` | 0x57 | 🟠 inferred | micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20'); stock SystemService.setUpdateReservation sends [on, hours 0..12] |
 | sys-download-reservation | `system_tx` | 0x8d | 🟠 inferred | micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length) |
 | svm-mode | `system_tx` | 0xfa | 🟠 inferred | stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action |
+| vehicle-interface-on | `system_tx` | 0x3c | 🟠 inferred | stock HKMC_EngineerMode dealermode.VehicleInterface (V015.011): SystemService.setVehicleInterfaceOnOff -> sendPacket(0x8a, 1, 0x013c, [onoff]); reply func 0x813d to onVehicleInterfaceStatus |
 | sys-sleep-boot-control | `system_tx` | 0x67 | 🟠 inferred | micom dispatcher cmd 0x67; name tentative (strings in the event consumers). Stock's only sender is the micom serial-log switch (intent seriallog.enable, and at micom ready if persist.sys.seriallog): [00, on] |
 | 12 V battery | `body` | 0x14 | 🟡 code | stock BODY Batt_SoC |
 | Display 0x880C | `display_rx` | 0x0c | 🟡 code | firmware emulation: 0x080C [00] answered ff 08 8c 01 88 0c 00 02 02 fe |
@@ -477,7 +478,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Service_M_RESP: ENABLESERVICEINTERNAL; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_Convenience_SET_ETC_M_RESP: WIRELESSCHARGINGSYSTEMFRONT; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; USM_Convenience_SET_ETC_ADD_M_RESP: REAROCCUPANTALERTNEW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State; Rear view guide lines: State; cluster-blue-light-filter: state; climate-ac-auto-dry: state; climate-defog-defrost: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta; DATC_AfterBlowUSMSta: DATC_AfterBlowUSMSta |
+| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Service_M_RESP: ENABLESERVICEINTERNAL; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_Convenience_SET_ETC_M_RESP: WIRELESSCHARGINGSYSTEMFRONT; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; USM_Convenience_SET_ETC_ADD_M_RESP: REAROCCUPANTALERTNEW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State; Rear view guide lines: State; vehicle-interface-on: enable; cluster-blue-light-filter: state; climate-ac-auto-dry: state; climate-defog-defrost: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta; DATC_AfterBlowUSMSta: DATC_AfterBlowUSMSta |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -8055,6 +8056,21 @@ cmd `0xfa`, length 1 · 🟠 inferred
 ```mermaid
 packet-beta
 0-7: "mode"
+```
+
+#### vehicle-interface-on
+
+cmd `0x3c`, length 1 · 🟠 inferred
+
+> stock HKMC_EngineerMode dealermode.VehicleInterface (V015.011): SystemService.setVehicleInterfaceOnOff -> sendPacket(0x8a, 1, 0x013c, [onoff]); reply func 0x813d to onVehicleInterfaceStatus
+
+| Field | At | Enum |
+| --- | --- | --- |
+| enable | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "enable"
 ```
 
 #### sys-sleep-boot-control
