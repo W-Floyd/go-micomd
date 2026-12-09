@@ -260,6 +260,7 @@
 018a0181 08 000000	Power state	Power state: Power state=rail_off
 018a0181 08 0100	Power state	Power state (ACC on): Power state=rail_off
 018a0181 33 00	ACC edge	ACC edge: ACC=0
+50c400d0 4a 00	gear	Gear: park
 018a0181 0a 00	IGN1	IGN1: IGN1=0
 018a0181 0b 00	Vehicle ready	Vehicle ready: Vehicle ready=0
 018a0181 0c 00	Charge warning	Charge warning: Charge warning=0

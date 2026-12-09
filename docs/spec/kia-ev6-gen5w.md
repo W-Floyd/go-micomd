@@ -42,7 +42,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 78 |
+| 🟢 captured | 82 |
 | 🟡 code | 331 |
 | 🟠 inferred | 8 |
 
@@ -453,6 +453,7 @@ Not yet backed by a capture:
 | camera | **0** r_cam<br>**1** r_cam_old<br>**2** lvs<br>**3** avm | Variant code: Camera |
 | camera_mode | **0** analog<br>**1** digital | Variant code: Camera mode |
 | camera_status | **0** cameraoff<br>**1** front_camera_on<br>**2** rear_camera_on | Front/rear camera status: Camera |
+| charge_door | **1** open<br>**2** close | charge-door: action |
 | climate_airflow_set | **1** face<br>**2** face_and_feet<br>**3** feet<br>**4** feet_and_defrost | climate-airflow-set: mode |
 | climate_screen | **0** closed<br>**1** open | climate-screen: state |
 | climate_step | **1** up<br>**2** down | climate-driver-temp-step: step; climate-passenger-temp-step: step; climate-fan-step: step |
@@ -468,6 +469,7 @@ Not yet backed by a capture:
 | dvd_region | **0** worldwide<br>**1** us<br>**2** eur<br>**3** kor<br>**4** c_s_america<br>**5** rus<br>**6** chn | Variant code: DVD region |
 | external_amp | **0** actune<br>**1** lexicon | Variant code: External amp |
 | fuel_type | **0** none<br>**1** gas<br>**2** lpg<br>**3** diesel<br>**4** ffv | Fuel type: Type |
+| gear | **0** park<br>**5** drive<br>**6** neutral<br>**7** reverse | Gear: Gear |
 | gui_theme | **0** default<br>**1** hyundai<br>**2** kia<br>**3** white<br>**4** black<br>**5** genesis | hu-theme: theme |
 | heater_cmd | **0** off<br>**1** on | vr-wheel-heat: value |
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
@@ -535,6 +537,7 @@ Not yet backed by a capture:
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
 | volume_store | **0** kept<br>**1** not_kept | main-volume: store |
 | warning_flag | **1** warning | C_FOBBatteryStatusInfo: C_FOBBatteryStatusInfo; C_BrakeFluidSw: C_BrakeFluidSw |
+| window_cmd | **1** step_down<br>**2** step_up<br>**5** auto_down<br>**6** auto_up | window-driver: action; window-passenger: action |
 
 ### boot_mode
 
@@ -4962,6 +4965,29 @@ packet-beta
 0-7: "ACC"
 ```
 
+### gear_node
+
+`50 c4 00 d0`: micomd capture, 2026-11-10, P/D/N/R shifts
+
+#### Gear
+
+cmd `0x4a`, length 1 · 🟢 captured
+
+> every shift among P/D/N/R live on an EV6, 2026-11-10, each more than once
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Gear | byte 0 | gear |
+
+```mermaid
+packet-beta
+0-7: "Gear"
+```
+
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
+
 #### IGN1
 
 cmd `0x0a`, length 1 · 🟢 captured
@@ -8456,6 +8482,59 @@ cmd `0x03`, length 1 · 🟢 captured
 | --- | --- | --- |
 | level | byte 0 bits 6:0 | main_volume |
 | store | byte 0 bits 7 | volume_store |
+
+### body_tx
+
+`c1 44 00 44`: stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal)
+
+#### charge-door
+
+cmd `0x18`, length 1 · 🟢 captured
+
+> service call com.hkmc.micom.bcm 84 on an EV6 in P (2026-12-09): i32 0 sent 1 and the door opened, charge-port 1 after 0.6 s; i32 1 sent 2 and it closed, charge-port 2 after 2 s
+
+| Field | At | Enum |
+| --- | --- | --- |
+| action | byte 0 | charge_door |
+
+```mermaid
+packet-beta
+0-7: "action"
+```
+
+### vr_tx
+
+`ca 55 00 55`: stock VRService.sendCommand: sendPacket(0xca, 0x55, 0, 0x55, TE_TX_IL ordinal, [value])
+
+#### window-driver
+
+cmd `0x01`, length 1 · 🟢 captured
+
+> micom-tap on an EV6, parked (2026-12-09): 1 and 2 a short step down and up, 5 all the way down, 6 all the way up; window-driver-switch reported each value and window-driver-position followed
+
+| Field | At | Enum |
+| --- | --- | --- |
+| action | byte 0 | window_cmd |
+
+```mermaid
+packet-beta
+0-7: "action"
+```
+
+#### window-passenger
+
+cmd `0x02`, length 1 · 🟢 captured
+
+> micom-tap on an EV6, parked (2026-12-09): 1 and 2 a short step down and up, 5 all the way down, 6 all the way up; window-passenger-switch reported each value and window-passenger-position followed
+
+| Field | At | Enum |
+| --- | --- | --- |
+| action | byte 0 | window_cmd |
+
+```mermaid
+packet-beta
+0-7: "action"
+```
 
 ### clock_tx
 

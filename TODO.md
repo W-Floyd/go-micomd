@@ -12,14 +12,14 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
   3-5 ventilation, 6-8 heat) and the steering wheel heat (on 1, off 0), then add to_micom messages. Ventilation
   3-5 in the `seat-heat-*` decoders is from an Ioniq 6 and unseen on the EV6.
 
-- Charge port door open/close: capture the micom frame for the door command (P only, once per 5 s). The Android call
-  is `IBCMService` 84, `BCMManager.requestChargeLockDoor(boolean)`: false opens, true closes (HMG-API
-  docs/vehicle-commands.md, from the Charge Port Button package's `service call com.hkmc.micom.bcm 84 i32 0`,
-  confirmed to open the door on an Ioniq 5 by github.com/eclipseempire/hkmc-chargeport-button and on an EV6 by
-  HMG-API's car test; its P check is `service call com.hkmc.micom.system 36`, getGearPStatus, 1 = Park).
-  HMG-API's EV6 recording (docs/car-test.md) saw BODY 0xc449 go 01 -> 02 when the door opened, which contradicts
-  the decoder's "1 open, 2 closed" (body 0x49, CDM_HS_OpnClsState): check which value is open. Fire the call in P
-  with micom-tap watching, 0 then 1 (the user runs it: it moves the door), to read the frame.
+- Quiet Mode (sound settings; front seats only, lowers the volume to the quiet level on entry): captured 2026-12-09
+  (scratch/panel-133632.jsonl), not yet modelled. audio_tx, no reply. On: 0x0221 `[04]`, 0x0203 volume with bit 7
+  (level 5, or the current level if lower), 0x0223 `[01]`, 0x0204 `[01 00]`, 0x0204 `[02 0a]`. Off: 0x0221 `[05]`,
+  0x0204 `[01 0a]`, `[02 0a]`, 0x0203 the earlier level with bit 7, 0x0223 `[02]`. Not clamped while on: the volume
+  then steps normally to 45. 0x0204 is `[item, value]` (catalog SOUND_SETTING), 0x0a centre; a USB source switch
+  sent items 3-5 at 0x0a too. Item 1 at 0 is probably the fader all front, item 2 balance: move each one step on
+  the sound screen to confirm. 0x0223 1/2 looks like the quiet flag (catalog BEEP_VOLUME, which does not fit);
+  0x0221 04/05 (catalog BACK_TALK) unexplained. Then decide: one message sending the sequence, or the funcs apart.
 
 - Custom ("My Drive") drive mode, if an EV6 has one: Kia K8 hybrid frames from github.com/dlatnqls0815-spec/mydrive-auto
   (2026-11-15, stock screen then the same call from a shell), `SystemService.setIndividualDriveMode(device, mode)`
@@ -35,7 +35,9 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
 - Ambient temperature (0x812b C, 0x812c F, "scaling not read"): Gen5W Battery Watchdog
   (github.com/zpoon/gen5w-BatteryWatchdog, Ioniq 5) decodes the DATC raw CAN values as C = 0.5 x raw - 40 and
   F = raw - 40, 0xfe/0xff not available; opendbc's -41 C / -42 F offsets read 2 F low there. Capture the frames
-  against the dash on the EV6, then add scale, offset and the invalid values.
+  against the dash on the EV6, then add scale, offset and the invalid values. The EV6's climate_panel copy fits
+  F = raw - 40 (54 F, and 0x5d at 53 F in the Climate snapshot's byte 1, 2026-12-09), but the system 0x812b/0x812c
+  frames have not been seen: they may only come at start-up or on change.
 
 - Two RHD options: the variant coding's (byte 3 bit 7, which `tbt-turn`'s roundabout remap reads) and the stock
   VehicleOptionManager's CPU-side CPU_VAR_OPT4_RHD, which this build's engineering mode does not edit. See which one

@@ -591,10 +591,10 @@ signals:
       unknown: "",
     }
   # The charge port door (stock CDM_HS_OpnClsState: 1 open, 2 closed,
-  # 3 invalid); 02 seen. HMG-API mods (ServerReset/hmg-quick-actions) say the
-  # car reports no door state and remember their last open or close instead;
-  # this frame is the state they lack. Their open/close command (charge_door)
-  # works in P only and once every 5 s; its micom frame is not captured.
+  # 3 invalid); both seen answering charge-door (2026-12-09), so HMG-API's
+  # recording of 01 -> 02 on opening is the reverse of what happened here.
+  # HMG-API mods (ServerReset/hmg-quick-actions) say the car reports no door
+  # state and remember their last open or close instead; this frame is it.
   - {
       name: charge-port,
       hdr: body,
@@ -1723,6 +1723,19 @@ messages:
   # SYSTEM_STATE_IGN1/ALTL/FUELWANING). IGN1 went 00 at ACC off and 01 at
   # ACC on in the captures; ALT-L is the DC-DC on an EV, so the car READY.
   # (The micom firmware also feeds 0x810a into its CAN rheostat selection.)
+  # The gear (also the gear signal), so a to_micom message can require it.
+  - name: "Gear"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x4a
+    length: 1
+    fields:
+      - { name: "Gear", off: 0, enum: gear }
+    status: captured
+    ref: "every shift among P/D/N/R live on an EV6, 2026-11-10, each more than once"
+    examples:
+      - { payload: "00", expect: { "Gear": "park" } }
+      - { payload: "07", expect: { "Gear": "reverse" } }
   - name: "IGN1"
     dir: from_micom
     hdr: system_rx
@@ -2607,6 +2620,49 @@ messages:
     persistent_when: { store: kept }
     status: captured
     ref: "stock UI on an EV6 (2026-12-09): a sweep 0 to 45 and back gave the 46 raw values of the main_volume enum, one frame per step, bit 7 clear; Quiet Mode on sent 0x99 (level 5) from level 34 and 0x92 (level 3, unchanged) from level 3, off sent 0xbe (level 34), all with bit 7"
+  # The charge port door, as stock BCMManager.requestChargeLockDoor (IBCMService 84: false opens, true closes); the
+  # micom answers with charge-port. Stock offers it in P only, once every 5 s; whether the car itself refuses it
+  # outside P is not known.
+  - name: charge-door
+    dir: to_micom
+    hdr: body_tx
+    cmd: 0x18
+    length: 1
+    fields:
+      - { name: action, off: 0, enum: charge_door }
+    on_change: false
+    min_interval: 5s
+    requires: [{ field: Gear, in: [park] }]
+    dangerous: "opens or closes the charge port door"
+    status: captured
+    ref: "service call com.hkmc.micom.bcm 84 on an EV6 in P (2026-12-09): i32 0 sent 1 and the door opened, charge-port 1 after 0.6 s; i32 1 sent 2 and it closed, charge-port 2 after 2 s"
+  # The front windows, as stock VRService sends them (UNIVRProtocol TE_TX_IL C_DrvWindowCmdAVN and C_AstWindowCmdAVN,
+  # ordinals 1 and 2, inferred from the Exist_ flags' order with the wheel heater at 7). The values are the window
+  # switch's own codes: each frame is one press, the car releasing it within 0.1 s (a step) or after the auto travel.
+  # 3 and 4 acted as an auto down cut short. Ordinals 3 and 4 (the rear windows, if the order holds) did nothing, and the
+  # micom reports nothing from the rear switches either: the rear windows are not on this path.
+  - name: window-driver
+    dir: to_micom
+    hdr: vr_tx
+    cmd: 0x01
+    length: 1
+    fields:
+      - { name: action, off: 0, enum: window_cmd }
+    on_change: false
+    dangerous: "moves the driver's window"
+    status: captured
+    ref: "micom-tap on an EV6, parked (2026-12-09): 1 and 2 a short step down and up, 5 all the way down, 6 all the way up; window-driver-switch reported each value and window-driver-position followed"
+  - name: window-passenger
+    dir: to_micom
+    hdr: vr_tx
+    cmd: 0x02
+    length: 1
+    fields:
+      - { name: action, off: 0, enum: window_cmd }
+    on_change: false
+    dangerous: "moves the front passenger's window"
+    status: captured
+    ref: "micom-tap on an EV6, parked (2026-12-09): 1 and 2 a short step down and up, 5 all the way down, 6 all the way up; window-passenger-switch reported each value and window-passenger-position followed"
   # The climate screen's controls, each answered within 0.1 s by the climate_panel frame named in its ref. All from the
   # stock climate screen on an EV6, parked (2026-12-09).
   - name: climate-driver-temp-step
@@ -3490,6 +3546,10 @@ enums:
   main_volume: { level_0: 0x00, level_1: 0x05, level_2: 0x0c, level_3: 0x12, level_4: 0x16, level_5: 0x19, level_6: 0x1c, level_7: 0x1f, level_8: 0x21, level_9: 0x23, level_10: 0x25, level_11: 0x27, level_12: 0x28, level_13: 0x29, level_14: 0x2a, level_15: 0x2b, level_16: 0x2c, level_17: 0x2d, level_18: 0x2e, level_19: 0x2f, level_20: 0x30, level_21: 0x31, level_22: 0x32, level_23: 0x33, level_24: 0x34, level_25: 0x35, level_26: 0x36, level_27: 0x37, level_28: 0x38, level_29: 0x39, level_30: 0x3a, level_31: 0x3b, level_32: 0x3c, level_33: 0x3d, level_34: 0x3e, level_35: 0x3f, level_36: 0x40, level_37: 0x41, level_38: 0x42, level_39: 0x43, level_40: 0x45, level_41: 0x47, level_42: 0x48, level_43: 0x49, level_44: 0x4a, level_45: 0x4b }
   # 0x0203 bit 7: kept, the micom stores the volume in EEPROM (persistent_when); not_kept, it does not.
   volume_store: { kept: 0, not_kept: 1 }
+  charge_door: { open: 1, close: 2 }
+  # As the window switch reports them (window-driver-switch).
+  window_cmd: { step_down: 1, step_up: 2, auto_down: 5, auto_up: 6 }
+  gear: { park: 0x00, drive: 0x05, neutral: 0x06, reverse: 0x07 }
   climate_step: { up: 1, down: 2 }
   # As climate-airflow decodes them; the screen offers no off, defrost or auto here.
   climate_airflow_set: { face: 1, face_and_feet: 2, feet: 3, feet_and_defrost: 4 }

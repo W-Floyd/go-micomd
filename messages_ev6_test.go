@@ -114,6 +114,18 @@ func TestEV6Messages(t *testing.T) {
 		{"ac auto dry off", []string{`{"msg":"climate-ac-auto-dry","state":"off"}`}, []string{"ff c2 43 00 43 23 00 02 01 1d"}},
 		{"main volume quiet level", []string{`{"msg":"main-volume","level":"level_5"}`}, []string{"ff 85 02 01 02 03 00 02 99 e3"}},
 		{"main volume restored after quiet", []string{`{"msg":"main-volume","level":"level_34","store":"not_kept"}`}, []string{"ff 85 02 01 02 03 00 02 be c4"}},
+		{"driver window auto down", []string{`{"msg":"window-driver","action":"auto_down"}`}, []string{"ff ca 55 00 55 01 00 02 05 33"}},
+		{"driver window auto up", []string{`{"msg":"window-driver","action":"auto_up"}`}, []string{"ff ca 55 00 55 01 00 02 06 30"}},
+		{"passenger window steps, the same step twice", []string{`{"msg":"window-passenger","action":"step_down"}`, `{"msg":"window-passenger","action":"step_down"}`, `{"msg":"window-passenger","action":"step_up"}`},
+			[]string{"ff ca 55 00 55 02 00 02 01 34", "ff ca 55 00 55 02 00 02 01 34", "ff ca 55 00 55 02 00 02 02 37"}},
+		// The charge door goes only in P: refused before the gear is known and in D.
+		{"charge door in park only", []string{
+			`{"msg":"charge-door","action":"open"} => requires Gear in [park]: none received yet`,
+			"rx ff 50 c4 00 d0 4a 00 02 05 f6",
+			`{"msg":"charge-door","action":"open"} => requires Gear in [park]: it is drive`,
+			"rx ff 50 c4 00 d0 4a 00 02 00 f3",
+			`{"msg":"charge-door","action":"open"}`, "after 5s", `{"msg":"charge-door","action":"close"}`,
+		}, []string{"ff c1 44 00 44 18 00 02 01 25", "ff c1 44 00 44 18 00 02 02 26"}},
 		{"main volume as a user step, kept", []string{`{"msg":"main-volume","level":"level_4","store":"kept"}`}, []string{"ff 85 02 01 02 03 00 02 16 6c"}},
 		{"main volume top", []string{`{"msg":"main-volume","level":"level_45"}`}, []string{"ff 85 02 01 02 03 00 02 cb b1"}},
 		{"climate driver temp up", []string{`{"msg":"climate-driver-temp-step","step":"up"}`}, []string{"ff c2 43 00 43 30 00 02 01 0e"}},
