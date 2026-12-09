@@ -1411,8 +1411,8 @@ messages:
       - { name: item, off: 0, enum: usm_front_seat_heat_set_item }
       - { name: value, off: 1, enum: seat_step }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; sent from micom-tap on an EV6 (2026-12-08, parked): item 0 (driver) and 1 (passenger) with values 6, 7, 8 (heat 1 to 3) and 2 (off) heated the seats and each was answered within 0.6 s by seat-heat-driver or -passenger and USM_Front_Seat_Heat_SET_M_RESP; ventilation values 3 and 4 sent to a driver seat with none got no reply at all (no seat-heat or M_RESP frame), 5 not tried"
   - name: usm-all-seat-moving-set
     dir: to_micom
     hdr: usm_tx
@@ -1549,8 +1549,8 @@ messages:
     end:
       - { msg: body-door-unlock, set: { value: 0 } }
     dangerous: "unlocks every door of the car"
-    status: code
-    ref: "stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; not seen from a car"
+    status: captured
+    ref: "stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; sent with value 1 from micom-tap on an EV6 (2026-12-08, parked): the doors unlocked"
   - name: body-door-lock
     dir: to_micom
     hdr: body_tx
@@ -1562,8 +1562,8 @@ messages:
     end:
       - { msg: body-door-lock, set: { value: 0 } }
     dangerous: "locks every door of the car, a key fob inside included"
-    status: code
-    ref: "stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); not seen from the EV6"
+    status: captured
+    ref: "stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); sent with value 1 from micom-tap on an EV6 (2026-12-08, parked): the doors locked"
   - name: vr-wheel-heat
     dir: to_micom
     hdr: vr_tx
