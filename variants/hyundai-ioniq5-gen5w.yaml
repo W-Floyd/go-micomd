@@ -1,0 +1,17 @@
+# Hyundai Ioniq 5 (project NE EV, vehicle "neev"), Mobis DAudio Plus Gen5 Wide.
+# TENTATIVE: nothing here was seen on an Ioniq 5. It is the EV layer of the
+# family, with the identity taken from the Ioniq 5 micom firmware run in
+# emulation. EV6-specific frames are not inherited: only the family's.
+schema: 1
+name: hyundai-ioniq5-gen5w
+extends: hkmc-gen5w-ev
+title: "Hyundai Ioniq 5 (NE), Mobis DAudio Plus Gen5 Wide (tentative)"
+
+match:
+  cmdline:
+    # The micom's own vehicle byte (the first of its cmd 0x17 variant reply,
+    # as the EV6's 0xcc is the first of its reply and its stock vehicle_info).
+    # Assumes the bootloader passes it through unchanged, as on the EV6.
+    vehicle_info: 0xbd
+  status: inferred
+  ref: "Ioniq 5 CA/US micom firmware in emulation: cmd 0x17 reply starts bd 06 (CA) / bd 01 (US); no stock /proc/cmdline captured yet"

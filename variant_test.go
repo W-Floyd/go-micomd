@@ -265,7 +265,7 @@ func TestRecordVerdict(t *testing.T) {
 	}{
 		{"as running", DefaultVariantName, ev6ID, DefaultVariantName, "variant kia-ev6-gen5w, as running"},
 		{"another running", "hkmc-gen5w", ev6ID, DefaultVariantName, "running hkmc-gen5w: restart with -variant kia-ev6-gen5w"},
-		{"unknown car", DefaultVariantName, Identity{"vehicle_info": 0xbd}, "", "vehicle_info=0xbd, which no variant matches; running kia-ev6-gen5w"},
+		{"unknown car", DefaultVariantName, Identity{"vehicle_info": 0x12}, "", "vehicle_info=0x12, which no variant matches; running kia-ev6-gen5w"},
 		{"nothing read", DefaultVariantName, Identity{}, "", "(no identity keys), which no variant matches"},
 	} {
 		matched, msg := recordVerdict(tc.running, tc.id)
