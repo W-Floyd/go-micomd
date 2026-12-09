@@ -910,7 +910,24 @@ messages:
     cmd: 0x04
     length: 8
     fields:
-      - { name: maneuver, off: 0, enum: maneuver }
+      # Roundabout 103 and 106: per projection.turn-by-turn (an Android Auto patch, read on an Ioniq 6, not an EV6) the
+      # cluster draws a spinner for them with right-hand traffic, where CarPlay sends 104 and 107; which exits they
+      # are is not stated (hkmc-gen5w maneuver). So while the variant coding reports no right-hand drive, 103 and 106
+      # go out as 104 and 107; with RHD on, or before the variant coding is read, as given. Inferred: that the twins
+      # are the same exits, and that the RHD option stands for the traffic side.
+      - {
+          name: maneuver,
+          off: 0,
+          enum: maneuver,
+          remap:
+            [
+              {
+                field: "RHD",
+                in: [0],
+                to: { roundabout_103: roundabout_104, roundabout_106: roundabout_107 },
+              },
+            ],
+        }
       - { name: side_street, off: 1, type: u16, invalid: 0xffff }
       - { name: direction, off: 3, scale: 7.5, min: 0, max: 360, default: 0 } # degrees
       - { name: distance, off: 4, type: u16, invalid: 0xffff } # its integer part
@@ -2323,7 +2340,8 @@ messages:
   # 87.5-105.9 range about every 15 minutes: the stock service's background station check (RadioService
   # reqSubTunnerFreqCheck, setAllBsmPeriod, whose period is set from outside the service); it is not known what else
   # sends it. 8750 (0x222e) is the service's FM_FREQUENCY_INIT_FOR_US, so the first of a burst is its start frequency.
-  # No range is set: the service's band limits (FM_FREQUENCY_MIN/MAX, from MicomRadioConstants FM_LOW/FM_HIGH) and the
+  # The minimum is the region's band start, once the variant coding has been read; no maximum: the service's band
+  # limits (FM_FREQUENCY_MIN/MAX, from MicomRadioConstants FM_LOW/FM_HIGH) and the
   # step follow the unit's "Radio region" variant option (radio_region; the engineering mode's Radio Region list sets
   # it, 0-6): FM starts at 87.5 MHz in all but 6 (76.1), and the step is 200 kHz in 1 (US: AM 530) and 4, 100 or 50
   # kHz in the others. Only odd tenths are seen here, so a 200 kHz step: 1 or 4. The FM band end is not in the
@@ -2334,7 +2352,18 @@ messages:
     cmd: 0x04
     length: 3
     fields:
-      - { name: frequency, off: 0, type: u16 }
+      # The band starts at 87.5 MHz for every Radio region but 6 (76.1): the stock engineering mode's list, FM only. The
+      # end is not known. If this message also tunes AM, every AM tune is refused once the region is read.
+      - {
+          name: frequency,
+          off: 0,
+          type: u16,
+          ranges:
+            [
+              { field: "Radio region", in: [khz_9_100, khz_10_200, khz_9_50, khz_10_100, khz_9_200, khz_9_100_am_522], min: 8750 },
+              { field: "Radio region", in: [khz_10_100_fm_76], min: 7610 },
+            ],
+        }
       - { name: tuner, off: 2, enum: sub_tuner }
     status: captured
     ref: "micom-tap strace on an EV6, 2026-12-08 (224 frames, 12 frequencies, 87.5-105.9 MHz); stock RadioService.sendSetSubFrequencyCommand (baksmali): payload [freq >> 8, freq & 0xff, 1], sndId 0x87, rcvId 3, type 1, func 0x0304"

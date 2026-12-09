@@ -30,6 +30,23 @@ func TestEV6Messages(t *testing.T) {
 	}{
 		{"turn right in 0.3 km (the report's worked example)", []string{turnRight},
 			[]string{"ff 8f 0d 01 0d 04 00 09 43 ff ff 0c 00 00 10 33 10"}},
+		// 103 and 106 are sent as 104 and 107 only while the variant coding says no right-hand drive.
+		{"a roundabout follows the RHD option", []string{
+			`{"msg":"tbt-turn","maneuver":"roundabout_103","direction":90,"distance":0,"distance_tenths":3,"unit":"km","bar":30}`,
+			"rx ff 01 8a 01 81 17 00 0e cc 01 00 00 00 00 00 00 00 00 00 00 00 20",
+			`{"msg":"tbt-turn","maneuver":"roundabout_103","direction":90,"distance":0,"distance_tenths":3,"unit":"km","bar":30}`,
+			"rx ff 01 8a 01 81 17 00 0e cc 01 02 80 00 00 00 00 00 00 00 00 00 a2",
+			`{"msg":"tbt-turn","maneuver":"roundabout_103","direction":90,"distance":0,"distance_tenths":3,"unit":"km","bar":30}`,
+		}, []string{"ff 8f 0d 01 0d 04 00 09 67 ff ff 0c 00 00 10 33 34", "ff 8f 0d 01 0d 04 00 09 68 ff ff 0c 00 00 10 33 3b", "ff 8f 0d 01 0d 04 00 09 67 ff ff 0c 00 00 10 33 34"}},
+		// The FM band starts at 87.5 MHz, but at 76.1 in Radio region 6; nothing is checked before the variant coding is read.
+		{"the sub tuner's band start follows the Radio region", []string{
+			`{"msg":"radio-sub-tune","frequency":8000,"tuner":"sub"}`,
+			"rx ff 01 8a 01 81 17 00 0e cc 01 02 00 00 00 00 00 00 00 00 00 00 22",
+			`{"msg":"radio-sub-tune","frequency":8000,"tuner":"sub"} => below the minimum 8750`,
+			`{"msg":"radio-sub-tune","frequency":9970,"tuner":"sub"}`,
+			"rx ff 01 8a 01 81 17 00 0e cc 01 0c 00 00 00 00 00 00 00 00 00 00 2c",
+			`{"msg":"radio-sub-tune","frequency":7700,"tuner":"sub"}`,
+		}, []string{"ff 87 03 01 03 04 00 04 1f 40 01 27", "ff 87 03 01 03 04 00 04 26 f2 01 ac", "ff 87 03 01 03 04 00 04 1e 14 01 72"}},
 		{"the compass of the captured ack", []string{`{"msg":"cluster-sub-info","compass":105}`}, []string{ack}},
 		{"no compass", []string{`{"msg":"cluster-sub-info","compass":null}`}, []string{subInfoCode}},
 		{"the compass of the 2026-11-07 strace", []string{`{"msg":"cluster-sub-info","compass":217.5}`},

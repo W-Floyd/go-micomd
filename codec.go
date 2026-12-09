@@ -33,6 +33,7 @@ type field struct {
 	invalid    uint64
 	min, max   *float64
 	ranges     []fieldRange // to_micom: bounds that hold while other fields have given values
+	remap      []fieldRemap // to_micom enums: names sent in place of others, by a reported option
 	def        *inValue
 	utf16      bool
 	hex, hexLE bool // str: the bytes as hex digits, last byte first when hexLE

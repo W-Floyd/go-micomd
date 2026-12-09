@@ -89,14 +89,27 @@ type rawMsgField struct {
 	From *rawSource `yaml:"from,omitempty"`
 	// Ranges (to_micom numbers): a min and max that apply while other fields have given values.
 	Ranges []rawRange `yaml:"ranges,omitempty"`
+	// Remap (to_micom enums): other names sent for some of the field's, while a from_micom field has
+	// one of the values given (an option the micom reported, such as the variant coding's).
+	Remap []rawRemap `yaml:"remap,omitempty"`
+}
+
+// rawRemap sends To's name in place of its key's while the from_micom field Field last had a value in In.
+type rawRemap struct {
+	Field string            `yaml:"field"`
+	In    []any             `yaml:"in"`
+	To    map[string]string `yaml:"to"`
 }
 
 // rawRange is a bound on a field that holds while every field named in When has the value given
-// (an enum's name, or a number). Min and Max are the field's, applied on top of its own.
+// (an enum's name, or a number) and, with Field, while that from_micom field last had a value in In
+// (nothing received yet: the bound does not hold). Min and Max are the field's, applied on top of its own.
 type rawRange struct {
-	When map[string]any `yaml:"when"`
-	Min  *float64       `yaml:"min,omitempty"`
-	Max  *float64       `yaml:"max,omitempty"`
+	When  map[string]any `yaml:"when,omitempty"`
+	Field string         `yaml:"field,omitempty"`
+	In    []any          `yaml:"in,omitempty"`
+	Min   *float64       `yaml:"min,omitempty"`
+	Max   *float64       `yaml:"max,omitempty"`
 }
 
 // rawSource is where a computed field's value comes from: exactly one of
@@ -193,7 +206,8 @@ type msgSpec struct {
 	owns           string
 	end            []endStep
 	requires       []requirement
-	rawRequires    []rawRequire // resolved by checkMessageRefs
+	rawRequires    []rawRequire          // resolved by checkMessageRefs
+	rawRemaps      map[string][]rawRemap // by field, likewise
 }
 
 type requirement struct {
@@ -238,7 +252,7 @@ type endStep struct {
 // from src (nil: none available); the rest take their default or invalid
 // marker. Every value, computed ones too, passes the field's checks.
 func (m *msgSpec) encode(vals map[string]inValue, src resolver) (Frame, error) {
-	if err := m.checkRanges(vals); err != nil {
+	if err := m.checkRanges(vals, src); err != nil {
 		return Frame{}, err
 	}
 	p := slices.Clone(m.base)
@@ -261,7 +275,7 @@ func (m *msgSpec) encode(vals map[string]inValue, src resolver) (Frame, error) {
 		default:
 			return Frame{}, fmt.Errorf("%s: required", f.name)
 		}
-		if err := f.put(p, v); err != nil {
+		if err := f.put(p, f.remapped(v, src)); err != nil {
 			return Frame{}, err
 		}
 	}
@@ -520,6 +534,12 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 		if len(rf.Ranges) > 0 {
 			compileRanges(c, where, m, rf)
 		}
+		if len(rf.Remap) > 0 {
+			if m.rawRemaps == nil {
+				m.rawRemaps = map[string][]rawRemap{}
+			}
+			m.rawRemaps[rf.Name] = rf.Remap
+		}
 	}
 	fill := byte(0)
 	if r.Fill != nil {
@@ -593,6 +613,7 @@ func checkMessageRefs(c *checker, v *Variant) {
 			}
 		}
 		compileRequires(c, v, m, where+".requires")
+		compileOptions(c, v, m, where, m.rawRemaps)
 		for _, f := range m.fields {
 			if f.src != nil && f.src.field != "" {
 				compileSourceField(c, v, f, where+"."+f.name)
@@ -755,6 +776,9 @@ func compileField(c *checker, where string, r rawMsgField, enums map[string]map[
 	f := &field{name: r.Name, unit: r.Unit, scale: 1, offset: r.Offset, enum: r.Enum, min: r.Min, max: r.Max}
 	if len(r.Ranges) > 0 && !toMicom {
 		c.errf(w, "ranges are for to_micom fields")
+	}
+	if len(r.Remap) > 0 && !toMicom {
+		c.errf(w, "remap is for to_micom fields")
 	}
 	if r.Reflects != nil {
 		if !toMicom {
@@ -961,7 +985,151 @@ func compileField(c *checker, where string, r rawMsgField, enums map[string]map[
 // fieldRange is a bound on a to_micom field that holds while every field in when has that value.
 type fieldRange struct {
 	when     map[string]inValue
+	raw      *rawOpt  // unresolved until the from_micom fields are known (checkMessageRefs)
+	opt      *optCond // and from_micom field's value that makes it hold
 	min, max *float64
+}
+
+// rawOpt is a from_micom field and the values of it that make something hold.
+type rawOpt struct {
+	field string
+	in    []any
+}
+
+// optCond holds while the from_micom field last had one of the values in: an option of the car
+// the micom reported (the variant coding's), as a name for an enum, a number or a bool.
+type optCond struct {
+	field string
+	in    []inValue
+	names []string // as written, to say what held
+}
+
+func (o *optCond) String() string { return o.field + " in [" + strings.Join(o.names, ", ") + "]" }
+
+// holds is whether the field's last valid value is one of in; false with nothing received (or no src).
+func (o *optCond) holds(src resolver) bool {
+	if o == nil || src == nil {
+		return false
+	}
+	v, ok := src(&field{src: &fieldSource{field: o.field}})
+	return ok && slices.Contains(o.in, v)
+}
+
+// fieldRemap is a rawRemap compiled: the names to send in place of others while opt holds.
+type fieldRemap struct {
+	opt *optCond
+	to  map[string]string
+}
+
+// remapped is the value to send: v, or the name a remap that holds gives for it.
+func (f *field) remapped(v inValue, src resolver) inValue {
+	if v.kind != vStr {
+		return v
+	}
+	for _, r := range f.remap {
+		if to, ok := r.to[v.str]; ok && r.opt.holds(src) {
+			return inValue{kind: vStr, str: to}
+		}
+	}
+	return v
+}
+
+// compileOpt resolves a from_micom field and the values of it that make a condition hold, as
+// requires does: the field exists on a from_micom message, and the values are its own.
+func compileOpt(c *checker, v *Variant, w string, o rawOpt) *optCond {
+	same := fromMicomFields(v, o.field)
+	if len(same) == 0 {
+		c.errf(w, "no from_micom field %q", o.field)
+		return nil
+	}
+	f := same[0]
+	for _, x := range same[1:] {
+		if x.enum != f.enum || x.typ != f.typ {
+			c.errf(w, "the from_micom fields named %q differ in type or enum", o.field)
+			return nil
+		}
+	}
+	if f.typ == "str" {
+		c.errf(w, "a str field cannot be a condition")
+		return nil
+	}
+	if f.enum == "" && f.typ != "bool" && (f.scale != 1 || f.offset != 0) {
+		c.errf(w, "%s is scaled: a condition compares the value, which a scale or offset makes unreachable", o.field)
+		return nil
+	}
+	oc := &optCond{field: o.field}
+	for _, x := range o.in {
+		iv, err := toInValue(x)
+		ok := err == nil
+		switch {
+		case !ok:
+		case f.enum != "":
+			_, ok = f.codes[iv.str]
+			ok = ok && iv.kind == vStr
+		case f.typ == "bool":
+			if iv.kind == vNum && (iv.num == 0 || iv.num == 1) {
+				iv, ok = inValue{kind: vBool, b: iv.num == 1}, true
+			} else {
+				ok = iv.kind == vBool
+			}
+		default:
+			ok = iv.kind == vNum
+		}
+		if !ok {
+			c.errf(w, "%v is not a value of %s (enum %q)", x, o.field, f.enum)
+			return nil
+		}
+		oc.in = append(oc.in, iv)
+		oc.names = append(oc.names, fmt.Sprint(x))
+	}
+	v.required[o.field] = true
+	return oc
+}
+
+// compileOptions resolves what m's fields hold on a from_micom field: ranges' field and remaps.
+func compileOptions(c *checker, v *Variant, m *msgSpec, where string, raws map[string][]rawRemap) {
+	defer func() {
+		// The option may arrive after an input: a repeat or a held frame is built again at every send.
+		for _, f := range m.fields {
+			if len(f.remap) > 0 || slices.ContainsFunc(f.ranges, func(r fieldRange) bool { return r.opt != nil }) {
+				m.computed = true
+			}
+		}
+	}()
+	for _, f := range m.fields {
+		w := where + "." + f.name
+		for i := range f.ranges {
+			if r := &f.ranges[i]; r.raw != nil {
+				r.opt = compileOpt(c, v, w+".ranges["+strconv.Itoa(i)+"]", *r.raw)
+			}
+		}
+		for i, rr := range raws[f.name] {
+			at := w + ".remap[" + strconv.Itoa(i) + "]"
+			if f.enum == "" {
+				c.errf(at, "remap is for enum fields")
+				break
+			}
+			if len(rr.To) == 0 || len(rr.In) == 0 || rr.Field == "" {
+				c.errf(at, "field, in and to are required")
+				continue
+			}
+			opt := compileOpt(c, v, at, rawOpt{field: rr.Field, in: rr.In})
+			ok := opt != nil
+			for from, to := range rr.To {
+				if _, a := f.codes[from]; !a {
+					c.errf(at, "to: %q is not in enum %s", from, f.enum)
+					ok = false
+				}
+				if _, a := f.codes[to]; !a {
+					c.errf(at, "to: %q is not in enum %s", to, f.enum)
+					ok = false
+				}
+			}
+			if ok {
+				f.remap = append(f.remap, fieldRemap{opt: opt, to: rr.To})
+			}
+		}
+	}
 }
 
 // compileRanges resolves the ranges of rf: each when names another field of m, with one of its enum's
@@ -978,8 +1146,12 @@ func compileRanges(c *checker, where string, m *msgSpec, rf rawMsgField) {
 	}
 	for i, rr := range rf.Ranges {
 		at := fmt.Sprintf("%s[%d]", w, i)
-		if len(rr.When) == 0 {
-			c.errf(at, "when is required")
+		if len(rr.When) == 0 && rr.Field == "" {
+			c.errf(at, "when is required (or field and in)")
+			continue
+		}
+		if (rr.Field == "") != (len(rr.In) == 0) {
+			c.errf(at, "field and in go together")
 			continue
 		}
 		if rr.Min == nil && rr.Max == nil {
@@ -991,6 +1163,9 @@ func compileRanges(c *checker, where string, m *msgSpec, rf rawMsgField) {
 			continue
 		}
 		fr := fieldRange{when: map[string]inValue{}, min: rr.Min, max: rr.Max}
+		if rr.Field != "" {
+			fr.raw = &rawOpt{field: rr.Field, in: rr.In}
+		}
 		for _, k := range slices.Sorted(maps.Keys(rr.When)) {
 			o := m.byName[k]
 			if o == nil || o == f {
@@ -1014,7 +1189,7 @@ func compileRanges(c *checker, where string, m *msgSpec, rf rawMsgField) {
 
 // checkRanges is whether the value of each field with ranges is inside the ones that apply: those whose
 // when fields have the values given (a default counts).
-func (m *msgSpec) checkRanges(vals map[string]inValue) error {
+func (m *msgSpec) checkRanges(vals map[string]inValue, src resolver) error {
 	get := func(name string) (inValue, bool) {
 		if v, ok := vals[name]; ok {
 			return v, true
@@ -1037,9 +1212,15 @@ func (m *msgSpec) checkRanges(vals map[string]inValue) error {
 					break
 				}
 			}
+			if r.raw != nil && !r.opt.holds(src) {
+				applies = false
+			}
 			var cond []string
 			for _, k := range slices.Sorted(maps.Keys(r.when)) {
 				cond = append(cond, k+"="+r.when[k].String())
+			}
+			if r.opt != nil {
+				cond = append(cond, r.opt.String())
 			}
 			switch {
 			case !applies:

@@ -104,7 +104,8 @@ and coded by:
 | `enum` | a table name: the input is a name, the frame its code |
 | `invalid` | the raw marker for "not available" (0xff, 0xffff, 0x3f, 15) |
 | `min`, `max` | the input's range, inclusive, before scaling; the raw value must also fit the field |
-| `ranges` | to_micom numbers: `[{when: {FIELD: VALUE}, min, max}]`, bounds that hold while every `when` field has that value (an enum name, or a number; a default counts), on top of `min`/`max`. For a field whose meaning depends on another, such as a value that follows an item. Applied when a frame is built from fields (the input socket, `msg`/`set` sends), not to a raw payload |
+| `ranges` | to_micom numbers: `[{when: {FIELD: VALUE}, field: NAME, in: [VALUES], min, max}]`, bounds that hold while every `when` field has that value (an enum name, or a number; a default counts) and, with `field`/`in`, while the from_micom field NAME last had one of those values (see Options the micom reported), on top of `min`/`max`. For a field whose meaning depends on another, such as a value that follows an item. Applied when a frame is built from fields (the input socket, `msg`/`set` sends), not to a raw payload; `field`/`in` bounds only on the input socket and end steps, not to `send:` entries (encoded at load) |
+| `remap` | to_micom enums: `[{field: NAME, in: [VALUES], to: {FROM: TO}}]`, sends the name TO in place of FROM while the from_micom field NAME last had one of those values (see Options the micom reported) |
 | `default` | the input value when none was given |
 | `from` | computed, not an input: `{clock: NAME}` or `{field: NAME}` (see Computed fields) |
 | `unit` | appended to a decoded value, as before |
@@ -257,6 +258,35 @@ requires:
 - Checked at load: the field exists on a from_micom message, the `in`
   values are its values, the `if` fields are the message's and their
   values encode; `requires` on a from_micom message is refused.
+
+## Options the micom reported
+
+A to_micom field may depend on a car option the micom has reported, such as
+the variant coding's Radio region or RHD, which sit in the 0x8117 reply:
+
+```yaml
+- { name: frequency, off: 0, type: u16,
+    ranges: [ { field: "Radio region", in: [khz_10_200, khz_9_200], min: 8750 } ] }
+- { name: maneuver, off: 0, enum: maneuver,
+    remap: [ { field: "RHD", in: [0], to: { roundabout_103: roundabout_104 } } ] }
+```
+
+- `field` is a from_micom field across messages, as in `requires`; `in` lists
+  its enum's names, its numbers, or `true`/`false` (0 and 1 too) for a bool.
+  Unlike `requires`, which compares raw codes, a number is compared to the
+  field's value, so a field with a scale or offset is refused at load.
+- A `ranges` entry with `field` holds only while the field's last valid value
+  is in `in`; a `remap` is applied only then, to the value about to be encoded
+  (an input, a default, an end step's).
+- The frame is built again at every send (a repeat, a held frame, an end
+  step), so an option that arrives after an input applies from the next send.
+  A `send:` entry is encoded once at load and takes no option.
+- Nothing received yet, or the invalid marker: the bound does not hold and
+  the name goes out as given. Unlike `requires` it never refuses a frame for
+  want of the option, as the reply comes only once something has asked
+  (`-identify-request`, or the SoC's own request).
+- Checked at load: the field exists on a from_micom message, is not text, its
+  `in` values are its own, and a remap's names are in the enum.
 
 ## Computed fields
 

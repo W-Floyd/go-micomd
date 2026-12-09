@@ -43,6 +43,11 @@ messages:
   # A range per kind: n is 5 to 9 while kind is on, 0 to 1 while it is off.
   - {name: ranged, dir: to_micom, hdr: audio_tx, cmd: 0x49, length: 2, status: captured, ref: r,
      fields: [{name: kind, off: 0, enum: lamp}, {name: n, off: 1, ranges: [{when: {kind: "on"}, min: 5, max: 9}, {when: {kind: "off"}, max: 1}]}]}
+  # An option the micom reported: n is 5 to 9 while Lamp state is on, and mode media is sent as radio while it is off.
+  - {name: optrange, dir: to_micom, hdr: audio_tx, cmd: 0x4a, length: 1, status: captured, ref: r,
+     fields: [{name: n, off: 0, ranges: [{field: Lamp state, in: ["on"], min: 5, max: 9}]}]}
+  - {name: optremap, dir: to_micom, hdr: audio_tx, cmd: 0x4b, length: 1, status: captured, ref: r, every: 1s, timeout: 5s,
+     fields: [{name: mode, off: 0, enum: mode, remap: [{field: Lamp state, in: ["off"], to: {media: radio}}]}]}
   # Computed: the clock (weekday as one bit, hour in bits 7:3), and what the micom last reported.
   - {name: clock, dir: to_micom, hdr: audio_tx, cmd: 0x46, length: 2, status: captured, ref: r, every: 1s, timeout: 5s,
      fields: [{name: weekday, off: 0, enum: day, from: {clock: weekday}}, {name: hour, off: 1, bits: "7:3", from: {clock: hour}}]}
@@ -124,6 +129,29 @@ func TestInput(t *testing.T) {
 			{0, `{"msg":"ranged","kind":"off","n":2}`, `n: 2 is above the maximum 1 when kind="off"`},
 			{0, `{"msg":"ranged","kind":"on","n":9}`, "ok"},
 		}, []string{"49:0107", "49:0001", "49:0109"}},
+		{"a range holds while a reported option has a value, none before it is received", InputGates{}, []step{
+			{0, `{"msg":"optrange","n":2}`, "ok"},
+			{0, "rx 01", ""},
+			{0, `{"msg":"optrange","n":3}`, "n: 3 is below the minimum 5 when Lamp state in [on]"},
+			{0, `{"msg":"optrange","n":7}`, "ok"},
+			{0, "rx 00", ""},
+			{0, `{"msg":"optrange","n":3}`, "ok"},
+		}, []string{"4a:02", "4a:07", "4a:03"}},
+		{"a name is sent as another while a reported option has a value", InputGates{}, []step{
+			{0, `{"msg":"optremap","mode":"media"}`, "ok"},
+			{0, "rx 00", ""},
+			{0, `{"msg":"optremap","mode":"media"}`, "ok"},
+			{0, `{"msg":"optremap","mode":"radio"}`, "ok"},
+			{0, "rx 01", ""},
+			{0, `{"msg":"optremap","mode":"media"}`, "ok"},
+		}, []string{"4b:0e", "4b:01", "4b:0e"}},
+		{"a repeat is built again with the option as received since", InputGates{}, []step{
+			{0, `{"msg":"optremap","mode":"media"}`, "ok"},
+			{0, "rx 00", ""},
+			{time.Second, "", ""},
+			{1500 * time.Millisecond, "rx 01", ""},
+			{2 * time.Second, "", ""},
+		}, []string{"4b:0e", "4b:01", "4b:0e"}},
 		{"a refused input changes nothing", InputGates{}, []step{
 			{0, `{"msg":"mode","mode":"media","level":12}`, "above the maximum"},
 			{0, `{"msg":"mode","level":1}`, "mode: required"},
