@@ -1067,7 +1067,7 @@ messages:
       - { name: "TRAFFICINFO", off: 3, invalid: 0xfa }
       - { name: "ICYROADWARNING", off: 4, invalid: 0xfa, enum: setting_off_on }
       - { name: "VOICEGUIDANCEVOLUME", off: 5, invalid: 0xfa }
-      - { name: "WELCOMESOUND", off: 6, invalid: 0xfa }
+      - { name: "WELCOMESOUND", off: 6, invalid: 0xfa, enum: setting_off_on }
       - { name: "SPEEDODOMETERSUBSCALE", off: 7, invalid: 0xfa }
       - { name: "THEMESTATUS", off: 8, invalid: 0xfa }
       - { name: "THEMECOUNT", off: 9, invalid: 0xfa }

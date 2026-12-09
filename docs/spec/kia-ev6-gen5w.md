@@ -487,7 +487,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; Rear view guide lines: State; cluster-blue-light-filter: state; rear-view-guide-lines: state |
+| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; Rear view guide lines: State; cluster-blue-light-filter: state; rear-view-guide-lines: state |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -1998,7 +1998,7 @@ cmd `0x0c`, length ≥ 12 · 🟡 code
 | TRAFFICINFO | byte 3 |  | invalid 250 |
 | ICYROADWARNING | byte 4 | setting_off_on | invalid 250 |
 | VOICEGUIDANCEVOLUME | byte 5 |  | invalid 250 |
-| WELCOMESOUND | byte 6 |  | invalid 250 |
+| WELCOMESOUND | byte 6 | setting_off_on | invalid 250 |
 | SPEEDODOMETERSUBSCALE | byte 7 |  | invalid 250 |
 | THEMESTATUS | byte 8 |  | invalid 250 |
 | THEMECOUNT | byte 9 |  | invalid 250 |
@@ -7043,7 +7043,7 @@ packet-beta
 
 cmd `0x0c`, length 2 · 🟢 captured
 
-> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write; item 9 (theme auto set, the menu's Link to Drive Mode) values 1 and 2 were answered, with the value at offset 10 of USM_Cluster_SET_Content_Vol_M_RESP; item 2 (wiper/lights display, the menu's content selection) values 1 and 2 were answered, with the value at offset 2, but the menu stayed off (off to off); item 4 (icy road warning) values 2 then 1 took the menu from on to off, each answered with the value at offset 4
+> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write; item 9 (theme auto set, the menu's Link to Drive Mode) values 1 and 2 were answered, with the value at offset 10 of USM_Cluster_SET_Content_Vol_M_RESP; item 2 (wiper/lights display, the menu's content selection): value 1 turned it off and was answered with the value at offset 2; 3, 4 and 0 got no reply and changed nothing; 2 was answered but did not turn it on from off; item 4 (icy road warning) values 2 then 1 took the menu from on to off, each answered with the value at offset 4
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -8269,6 +8269,9 @@ packet-beta
 | usm-cluster-theme-c | `ff 92 11 01 11 24 00 03 01 03 49` |  | 🟢 captured | cluster_theme_status_new value 3; the cluster's Theme C, answered with USM_CLU_SET_ETC_M_RESP carrying 3 |
 | usm-cluster-icy-road-warning-off | `ff 92 11 01 11 0c 00 03 04 01 66` |  | 🟢 captured | cluster_icy_road_warning value 1; the menu's Icy Road Warning went off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 4 |
 | usm-cluster-icy-road-warning-on | `ff 92 11 01 11 0c 00 03 04 02 65` |  | 🟢 captured | cluster_icy_road_warning value 2; the menu's Icy Road Warning was on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 4 |
+| usm-cluster-wiper-lights-display-off | `ff 92 11 01 11 0c 00 03 02 01 60` |  | 🟢 captured | cluster_wiper_lights_display value 1; the menu's wiper/lights content selection went from on to off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 2; 3, 4 and 0 get no reply |
+| usm-cluster-welcome-sound-off | `ff 92 11 01 11 0c 00 03 06 01 64` |  | 🟢 captured | cluster_welcome_sound value 1; the menu's Welcome Sound went off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 6 |
+| usm-cluster-welcome-sound-on | `ff 92 11 01 11 0c 00 03 06 02 67` |  | 🟢 captured | cluster_welcome_sound value 2; the menu's Welcome Sound went on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 6 |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |
