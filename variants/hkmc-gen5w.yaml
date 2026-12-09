@@ -1940,6 +1940,15 @@ send:
       status: code,
       ref: "EV6 V015.011 HKMC_EngineerMode VersionModule.requestVersion; never captured",
     }
+  # Asks for the touch-IC versions (TouchVersionInfo.requestVersion: sendMicomData(0x8a, 1, 1, 1, 0x96, [0])). The reply
+  # (node 0x8a cmd 0x96) is read as up to six 32-byte ASCII strings (touch_ic_1..6), first byte 0xff = absent; the
+  # reply's offsets are not trusted (the code reads them from byte 32 + index). Read-only.
+  - {
+      name: touch-version-request,
+      frame: "ff 8a 01 01 01 96 00 02 00 e0",
+      status: code,
+      ref: "EV6 V015.011 HKMC_EngineerMode TouchVersionInfo (MDSVM_TouchVersion); never captured",
+    }
   # Asks for the version info (SystemService.requestDeviceVersion:
   # sendPacket(-118, 1, 0x116)). Read-only.
   - {
