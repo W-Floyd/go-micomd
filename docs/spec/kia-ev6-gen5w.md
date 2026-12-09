@@ -474,12 +474,14 @@ Not yet backed by a capture:
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | illumination | **0** night<br>**1** day | Illumination: Illumination; Boot record (full): Illumination; Boot record: Illumination |
 | maneuver | 40 values, below | tbt-turn: maneuver |
+| one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | operation | **0** released<br>**1** operating | nav-operation: status |
 | period | **1** day<br>**2** night | backlight-period-level: period |
 | power_state | **0** rail_off<br>**1** power_off_request<br>**3** bus_sleep<br>**4** acc_off_hold<br>**5** acc_on<br>**6** stop<br>**7** standby | Power state: Power state; Power state (ACC on): Power state |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below | Boot record (full): Reset reason; Boot record: Reset reason |
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
+| seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
 | setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
@@ -2024,7 +2026,7 @@ cmd `0x0d`, length ≥ 15 · 🟡 code
 | Field | At | Enum | Notes |
 | --- | --- | --- | --- |
 | Item | byte 0 |  |  |
-| ONETOUCHTURNSIGNAL | byte 1 |  | invalid 250 |
+| ONETOUCHTURNSIGNAL | byte 1 | one_touch_turn_signal | invalid 250 |
 | SEQUENTIALTURNLAMP | byte 2 |  | invalid 250 |
 | HEADLIGHTDELAY | byte 3 | setting_off_on | invalid 250 |
 | TRAVELMODE | byte 4 |  | invalid 250 |
@@ -2068,7 +2070,7 @@ cmd `0x0f`, length ≥ 18 · 🟡 code
 | --- | --- | --- | --- |
 | Item | byte 0 |  |  |
 | STEERINGEASYACCESS | byte 1 |  | invalid 250 |
-| SEATEASYACCESS | byte 2 |  | invalid 250 |
+| SEATEASYACCESS | byte 2 | seat_easy_access | invalid 250 |
 | REAROCCUPANTALERT | byte 3 |  | invalid 250 |
 | ENABLEONDOORUNLOCK | byte 4 | setting_off_on | invalid 250 |
 | ENABLEONDRIVERAPPROACH | byte 5 | setting_off_on_unavailable | invalid 250 |
@@ -8134,10 +8136,17 @@ packet-beta
 | usm-lamp-headlight-delay-on | `ff 92 11 01 11 0d 00 03 03 02 63` |  | 🟢 captured | lights_headlight_delay value 2; the setting went on and the micom answered with USM_Light_SET_Lamp_M_RESP; value 3 gets no reply |
 | usm-lamp-high-beam-assist-off | `ff 92 11 01 11 0d 00 03 06 01 65` |  | 🟢 captured | lights_high_beam_assist value 1; the setting went off and the micom answered with USM_Light_SET_Lamp_M_RESP |
 | usm-lamp-high-beam-assist-on | `ff 92 11 01 11 0d 00 03 06 02 66` |  | 🟢 captured | lights_high_beam_assist value 2; the setting went on and the micom answered with USM_Light_SET_Lamp_M_RESP; value 3 gets no reply |
+| usm-lamp-one-touch-turn-signal-off | `ff 92 11 01 11 0d 00 03 01 01 62` |  | 🟢 captured | lights_one_touch_turn_signal value 1; the menu showed off and the micom answered with USM_Light_SET_Lamp_M_RESP |
+| usm-lamp-one-touch-turn-signal-3-flashes | `ff 92 11 01 11 0d 00 03 01 02 61` |  | 🟢 captured | lights_one_touch_turn_signal value 2; the menu showed 3 flashes and the micom answered with USM_Light_SET_Lamp_M_RESP |
+| usm-lamp-one-touch-turn-signal-5-flashes | `ff 92 11 01 11 0d 00 03 01 03 60` |  | 🟢 captured | lights_one_touch_turn_signal value 3; the menu showed 5 flashes and the micom answered with USM_Light_SET_Lamp_M_RESP |
+| usm-lamp-one-touch-turn-signal-7-flashes | `ff 92 11 01 11 0d 00 03 01 04 67` |  | 🟢 captured | lights_one_touch_turn_signal value 4; the menu showed 7 flashes and the micom answered with USM_Light_SET_Lamp_M_RESP; 5 not tried |
 | usm-convenience-driver-approach-off | `ff 92 11 01 11 0f 00 03 05 01 64` |  | 🟢 captured | convenience_enable_on_driver_approach value 1; the setting went off and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | usm-convenience-driver-approach-on | `ff 92 11 01 11 0f 00 03 05 02 67` |  | 🟢 captured | convenience_enable_on_driver_approach value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply |
 | usm-convenience-door-unlock-off | `ff 92 11 01 11 0f 00 03 04 01 65` |  | 🟢 captured | convenience_enable_on_door_unlock value 1; the setting went off and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | usm-convenience-door-unlock-on | `ff 92 11 01 11 0f 00 03 04 02 66` |  | 🟢 captured | convenience_enable_on_door_unlock value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply; with it off the micom reports driver approach as 3 and the menu blanks and disables it, back to 2 when on |
+| usm-convenience-driver-seat-easy-access-off | `ff 92 11 01 11 0f 00 03 02 01 63` |  | 🟢 captured | convenience_seat_easy_access value 1; the menu's Driver Seat Easy Access showed Off and the micom answered with USM_Convenience_SET_ETC_M_RESP |
+| usm-convenience-driver-seat-easy-access-normal | `ff 92 11 01 11 0f 00 03 02 02 60` |  | 🟢 captured | convenience_seat_easy_access value 2; the menu's Driver Seat Easy Access showed Normal and the micom answered with USM_Convenience_SET_ETC_M_RESP |
+| usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |
 | mode-am | `ff 85 02 01 02 01 00 03 01 00 78` |  | 🟢 captured | stock micomd strace, source switch (Radio); AudioMode AM |

@@ -170,8 +170,10 @@ Not yet backed by a capture:
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | maneuver | 40 values, below |  |
+| one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
+| seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
@@ -1429,7 +1431,7 @@ cmd `0x0d`, length ≥ 15 · 🟡 code
 | Field | At | Enum | Notes |
 | --- | --- | --- | --- |
 | Item | byte 0 |  |  |
-| ONETOUCHTURNSIGNAL | byte 1 |  | invalid 250 |
+| ONETOUCHTURNSIGNAL | byte 1 | one_touch_turn_signal | invalid 250 |
 | SEQUENTIALTURNLAMP | byte 2 |  | invalid 250 |
 | HEADLIGHTDELAY | byte 3 | setting_off_on | invalid 250 |
 | TRAVELMODE | byte 4 |  | invalid 250 |
@@ -1473,7 +1475,7 @@ cmd `0x0f`, length ≥ 18 · 🟡 code
 | --- | --- | --- | --- |
 | Item | byte 0 |  |  |
 | STEERINGEASYACCESS | byte 1 |  | invalid 250 |
-| SEATEASYACCESS | byte 2 |  | invalid 250 |
+| SEATEASYACCESS | byte 2 | seat_easy_access | invalid 250 |
 | REAROCCUPANTALERT | byte 3 |  | invalid 250 |
 | ENABLEONDOORUNLOCK | byte 4 | setting_off_on | invalid 250 |
 | ENABLEONDRIVERAPPROACH | byte 5 | setting_off_on_unavailable | invalid 250 |

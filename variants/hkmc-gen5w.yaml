@@ -67,6 +67,10 @@ identify:
 enums:
   # Two-choice USM settings (headlight delay, high beam assist, enable on driver approach): micom-tap on an EV6, 2026-12-08.
   setting_off_on: { "off": 1, "on": 2 }
+  # The menu's Driver Seat Easy Access.
+  seat_easy_access: { "off": 1, normal: 2, extended: 3 }
+  # Flashes of the one-touch lane-change signal; 5 not tried.
+  one_touch_turn_signal: { "off": 1, flashes_3: 2, flashes_5: 3, flashes_7: 4 }
   # Driver approach reads 3 while enable-on-door-unlock is off, and the car's menu blanks and disables it; writing 3 gets no reply.
   setting_off_on_unavailable: { "off": 1, "on": 2, unavailable: 3 }
   # TBTInfo (0x0D04) display type. Byte 0 goes to the micom as the caller
@@ -1077,7 +1081,7 @@ messages:
     min_length: 15
     fields:
       - { name: "Item", off: 0 }
-      - { name: "ONETOUCHTURNSIGNAL", off: 1, invalid: 0xfa }
+      - { name: "ONETOUCHTURNSIGNAL", off: 1, invalid: 0xfa, enum: one_touch_turn_signal }
       - { name: "SEQUENTIALTURNLAMP", off: 2, invalid: 0xfa }
       - { name: "HEADLIGHTDELAY", off: 3, invalid: 0xfa, enum: setting_off_on }
       - { name: "TRAVELMODE", off: 4, invalid: 0xfa }
@@ -1101,7 +1105,7 @@ messages:
     fields:
       - { name: "Item", off: 0 }
       - { name: "STEERINGEASYACCESS", off: 1, invalid: 0xfa }
-      - { name: "SEATEASYACCESS", off: 2, invalid: 0xfa }
+      - { name: "SEATEASYACCESS", off: 2, invalid: 0xfa, enum: seat_easy_access }
       - { name: "REAROCCUPANTALERT", off: 3, invalid: 0xfa }
       - { name: "ENABLEONDOORUNLOCK", off: 4, invalid: 0xfa, enum: setting_off_on }
       - { name: "ENABLEONDRIVERAPPROACH", off: 5, invalid: 0xfa, enum: setting_off_on_unavailable }
