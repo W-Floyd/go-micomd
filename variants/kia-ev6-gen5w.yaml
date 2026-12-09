@@ -1950,9 +1950,11 @@ messages:
     dangerous: "func 0x01fa: the engineering mode's SVM test (frequency 111.8 or 97.5 MHz); its effect on a car is not known"
     ref: "stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action"
   # Dealer mode's Vehicle Interface screen: setVehicleInterfaceOnOff sends one on/off byte, and the micom answers on
-  # func 0x813d with at least 0x15 status bytes (ACC, ALT, ILL, ILL PWM, Parking, Speed, Rear Gear, Autolight, P/N
-  # position, B/V detect, transmission, IGN, IGN3, low fuel, door, cluster, rear camera/SVM, PGS, DATC, AMP, Autohold).
-  # The byte-to-label order is not read, so only the enable is modelled. Not captured.
+  # func 0x813d (onVehicleInterfaceStatus; shorter than 21 bytes is refused, the screen reads up to byte 24). Bytes as
+  # the screen shows them: 0 ACC, 1 ALT, 2 ILL, 3-4 ILL PWM (u16), 5 Parking, 6-7 Speed (u16), 8 Rear gear, 9 Auto
+  # light, 10 P position, 11 IGN, 12 IGN3, 13 Low fuel, 15 Door, 16 Cluster/AVM, 18 PGS, 19 DATC, 20-21 AMP, 22 Auto
+  # hold, 23 Transmission (MT/AT), 24 N position. The u16 offsets are the first of two bytes, not checked against a
+  # reply. Only the enable is modelled; not captured.
   - name: vehicle-interface-on
     dir: to_micom
     hdr: system_tx
