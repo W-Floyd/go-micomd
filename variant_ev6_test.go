@@ -21,7 +21,7 @@ var serviceAllow = []string{
 	"ff8a01010101000174", "ff85020102010003090070", "ff8502010201000312006b",
 	"ff850201020b0003020071", "ff850201020b0003020170", "ff850201020b0003010072",
 	"ff850201020b0003010173", "ff85020102380003020042", "ff850201020100030e0077",
-	"ff85020102010003010078", "ff85020102030002[00-23]..",
+	"ff85020102010003010078", "ff85020102030002[80-a3]..",
 }
 
 func ev6(t *testing.T) *Variant {
@@ -67,8 +67,9 @@ func TestEV6VariantKeysAsBefore(t *testing.T) {
 }
 
 // The EV6 variant's send entries are exactly the unit's -allow, plus the
-// inferred requests added since: the frames byte for byte and the volume
-// pattern range for range; without -allow-inferred only the captured ones.
+// inferred requests added since, the frames byte for byte; without
+// -allow-inferred only the captured ones. The unit's volume pattern is the
+// main-volume message now.
 func TestEV6VariantSendsAsService(t *testing.T) {
 	v := ev6(t)
 	var al allowList
@@ -100,7 +101,7 @@ func TestEV6VariantSendsAsService(t *testing.T) {
 	if a, b := hexes(al.frames), hexes(fs); !reflect.DeepEqual(a, b) {
 		t.Errorf("frames:\n service %v\n variant %v", a, b)
 	}
-	if !reflect.DeepEqual(al.patterns, ps) {
+	if !reflect.DeepEqual(al.patterns[:3], ps) {
 		t.Errorf("patterns: service %+v, variant %+v", al.patterns, ps)
 	}
 	fs, ps = v.Sends(false, false)
@@ -109,7 +110,7 @@ func TestEV6VariantSendsAsService(t *testing.T) {
 	if got := hexes(fs); !reflect.DeepEqual(got, want) {
 		t.Errorf("captured frames %v, want %v", got, want)
 	}
-	if len(ps) != 1 || !reflect.DeepEqual(ps[0], al.patterns[3]) {
+	if len(ps) != 0 {
 		t.Errorf("captured patterns %+v", ps)
 	}
 }

@@ -810,11 +810,6 @@ send:
       status: captured,
       ref: "stock micomd strace, source switch",
     }
-  - name: main-volume
-    pattern: "ff 85 02 01 02 03 00 02 [00-23] .."
-    status: captured
-    ref: "stock micomd strace, source switch: levels 22-31"
-    note: "levels 0-35: the maximum is unknown, 35 is the cap (the I2S card's control)"
   # The link-up: until a SoC sends it after the micom's own reset, the micom
   # sends the SoC nothing (-boot-mode-request sends it without waiting).
   - {
@@ -2599,6 +2594,123 @@ messages:
       - { name: state, off: 0, enum: setting_off_on }
     status: captured
     ref: "stock UI on an EV6 (2026-12-08): toggled on and off, ending on, each answered by DATC_WshFldUSMSta carrying the value"
+  # The main volume. Bit 7 is stock's "don't keep as the last volume": without it the micom writes its EEPROM, which
+  # stock does for each of the user's own steps; with it, for volumes it sets itself (Quiet Mode on and off). Only the
+  # bit-7 form is sendable, as on the device unit's -allow.
+  - name: main-volume
+    dir: to_micom
+    hdr: audio_tx
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: level, off: 0, bits: "6:0", enum: main_volume }
+      - { name: store, off: 0, bits: "7", enum: volume_store, default: not_kept }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): a sweep 0 to 45 and back gave the 46 raw values of the main_volume enum, one frame per step, bit 7 clear; Quiet Mode on sent 0x99 (level 5) from level 34 and 0x92 (level 3, unchanged) from level 3, off sent 0xbe (level 34), all with bit 7"
+  # The climate screen's controls, each answered within 0.1 s by the climate_panel frame named in its ref. All from the
+  # stock climate screen on an EV6, parked (2026-12-09).
+  - name: climate-driver-temp-step
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x30
+    length: 1
+    fields:
+      - { name: step, off: 0, enum: climate_step }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): up and down, twice; climate-driver-set followed by one step (and climate-passenger-set too while the zones were synced)"
+  - name: climate-passenger-temp-step
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x2f
+    length: 1
+    fields:
+      - { name: step, off: 0, enum: climate_step }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): up then down; climate-passenger-set followed by one step"
+  - name: climate-fan-step
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x2e
+    length: 1
+    fields:
+      - { name: step, off: 0, enum: climate_step }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): up from level 1 to 8 and down to 5; climate-fan followed by one level each time"
+  # Sets the fan level outright, and ends AUTO.
+  - name: climate-fan-set
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x13
+    length: 1
+    fields:
+      - { name: level, off: 0, offset: -1, min: 1, max: 8 }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): raw 2 to 9 up, down and out of order; climate-fan answered each with the same raw value, and the first one turned climate-auto off"
+  - name: climate-airflow-set
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x14
+    length: 1
+    fields:
+      - { name: mode, off: 0, enum: climate_airflow_set }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): 4, 1, 2, 3; climate-airflow answered each with the same value, and the first turned climate-auto off"
+  # AUTO: each press turns auto on and steps climate-auto-level 4, 3, 2, 4 (the inverse 2, 3, 4, 2).
+  - name: climate-auto-press
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x15
+    length: 1
+    fields:
+      - { name: press, off: 0, enum: press }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): six presses, each answered by climate-auto-level and climate-auto-level-inverse, and climate-auto 1 and the fan to auto (0x0a) when auto had been off"
+  - name: climate-ac-set
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x16
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: off_on_bit }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): 0 then 1; climate-ac answered each with the same value"
+  - name: climate-zones-set
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x29
+    length: 1
+    fields:
+      - { name: zones, off: 0, enum: climate_zones_set }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): 1 then 2; climate-zones answered 0 (independent) then 1 (synced)"
+  - name: climate-driver-only-set
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x2a
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: off_on_bit }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): 1 then 0; climate-driver-only answered each with the same value, and climate-passenger-set went to 0 while on"
+  - name: climate-heat-set
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x2b
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: off_on_bit }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): 1 then 0; climate-heat answered each with the same value, and 1 turned climate-auto off"
+  # Stock sends this as its climate screen opens and closes; the micom sends nothing back.
+  - name: climate-screen
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x32
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: climate_screen }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-09): 1 on opening the climate screen, 0 on closing it, three times; no reply"
   # The camera menu's Extended Rear View Monitor: 0 off, 1 on. No reply seen.
   - name: extended-rear-view-monitor
     dir: to_micom
@@ -3374,6 +3486,16 @@ enums:
   # The reverse of off_on_bit: the micom's answer to climate-auto-defog.
   off_on_bit_inverted: { "on": 0, "off": 1 }
   brightness_button: { released: 0, up: 1, down: 2 }
+  # The volume screen's levels 0-45 as the raw value stock sends for each.
+  main_volume: { level_0: 0x00, level_1: 0x05, level_2: 0x0c, level_3: 0x12, level_4: 0x16, level_5: 0x19, level_6: 0x1c, level_7: 0x1f, level_8: 0x21, level_9: 0x23, level_10: 0x25, level_11: 0x27, level_12: 0x28, level_13: 0x29, level_14: 0x2a, level_15: 0x2b, level_16: 0x2c, level_17: 0x2d, level_18: 0x2e, level_19: 0x2f, level_20: 0x30, level_21: 0x31, level_22: 0x32, level_23: 0x33, level_24: 0x34, level_25: 0x35, level_26: 0x36, level_27: 0x37, level_28: 0x38, level_29: 0x39, level_30: 0x3a, level_31: 0x3b, level_32: 0x3c, level_33: 0x3d, level_34: 0x3e, level_35: 0x3f, level_36: 0x40, level_37: 0x41, level_38: 0x42, level_39: 0x43, level_40: 0x45, level_41: 0x47, level_42: 0x48, level_43: 0x49, level_44: 0x4a, level_45: 0x4b }
+  # 0x0203 bit 7; 0, which makes the micom store the volume in EEPROM, is left unnamed so no input sends it.
+  volume_store: { not_kept: 1 }
+  climate_step: { up: 1, down: 2 }
+  # As climate-airflow decodes them; the screen offers no off, defrost or auto here.
+  climate_airflow_set: { face: 1, face_and_feet: 2, feet: 3, feet_and_defrost: 4 }
+  climate_zones_set: { independent: 1, synced: 2 }
+  climate_screen: { closed: 0, open: 1 }
+  press: { press: 1 }
   distance_unit_code: { miles: 1, km: 2 }
   temperature_unit_code: { celsius: 0, fahrenheit: 1 }
   # 0 (not set) and 2 are unnamed: stock only tests 1, and 3 is the invalid marker.

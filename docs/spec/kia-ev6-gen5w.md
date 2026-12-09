@@ -42,7 +42,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 66 |
+| 🟢 captured | 78 |
 | 🟡 code | 331 |
 | 🟠 inferred | 8 |
 
@@ -453,6 +453,10 @@ Not yet backed by a capture:
 | camera | **0** r_cam<br>**1** r_cam_old<br>**2** lvs<br>**3** avm | Variant code: Camera |
 | camera_mode | **0** analog<br>**1** digital | Variant code: Camera mode |
 | camera_status | **0** cameraoff<br>**1** front_camera_on<br>**2** rear_camera_on | Front/rear camera status: Camera |
+| climate_airflow_set | **1** face<br>**2** face_and_feet<br>**3** feet<br>**4** feet_and_defrost | climate-airflow-set: mode |
+| climate_screen | **0** closed<br>**1** open | climate-screen: state |
+| climate_step | **1** up<br>**2** down | climate-driver-temp-step: step; climate-passenger-temp-step: step; climate-fan-step: step |
+| climate_zones_set | **1** independent<br>**2** synced | climate-zones-set: zones |
 | cluster_theme | **1** theme_a<br>**2** theme_b<br>**3** theme_c | USM_CLU_SET_ETC_M_RESP: THEMESTATUSNEW |
 | country | 23 values, below | Variant code: Country; Version info: Micom region |
 | cruise | **0** inactive<br>**2** active | Cruise control: Cruise control |
@@ -469,13 +473,15 @@ Not yet backed by a capture:
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | illumination | **0** night<br>**1** day | Illumination: Illumination; Boot record (full): Illumination; Boot record: Illumination |
+| main_volume | 46 values, below | main-volume: level |
 | maneuver | 42 values, below | tbt-turn: maneuver |
-| off_on_bit | **0** off<br>**1** on | USM_Seat_ETC_M_RESP: CLIMATE_CONTROL_ECO_MODE; climate-auto-defog: state; climate-smart-ventilation: state; extended-rear-view-monitor: state; Smart ventilation: State |
+| off_on_bit | **0** off<br>**1** on | USM_Seat_ETC_M_RESP: CLIMATE_CONTROL_ECO_MODE; climate-auto-defog: state; climate-smart-ventilation: state; climate-ac-set: state; climate-driver-only-set: state; climate-heat-set: state; extended-rear-view-monitor: state; Smart ventilation: State |
 | off_on_bit_inverted | **0** on<br>**1** off | Auto defog: State |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | operation | **0** released<br>**1** operating | nav-operation: status |
 | period | **1** day<br>**2** night | backlight-period-level: period |
 | power_state | **0** rail_off<br>**1** power_off_request<br>**3** bus_sleep<br>**4** acc_off_hold<br>**5** acc_on<br>**6** stop<br>**7** standby | Power state: Power state; Power state (ACC on): Power state |
+| press | **1** press | climate-auto-press: press |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200<br>**5** khz_9_100_am_522<br>**6** khz_10_100_fm_76 | Variant code: Radio region |
 | reset_reason | 20 values, below | Boot record (full): Reset reason; Boot record: Reset reason |
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
@@ -527,6 +533,7 @@ Not yet backed by a capture:
 | usm_userprofile_setting_item | 10 values, below | usm-userprofile-setting: item |
 | utility_mode | **0** none<br>**1** off<br>**2** on | VCU_UTILMODUSMSTA: VCU_UTILMODUSMSTA; ev-utility-mode: mode |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
+| volume_store | **1** not_kept | main-volume: store |
 | warning_flag | **1** warning | C_FOBBatteryStatusInfo: C_FOBBatteryStatusInfo; C_BrakeFluidSw: C_BrakeFluidSw |
 
 ### boot_mode
@@ -580,6 +587,57 @@ Not yet backed by a capture:
 | 20 | vietnam |
 | 21 | philippines |
 | 22 | malaysia |
+
+### main_volume
+
+| Value | Name |
+| --- | --- |
+| 0 | level_0 |
+| 5 | level_1 |
+| 12 | level_2 |
+| 18 | level_3 |
+| 22 | level_4 |
+| 25 | level_5 |
+| 28 | level_6 |
+| 31 | level_7 |
+| 33 | level_8 |
+| 35 | level_9 |
+| 37 | level_10 |
+| 39 | level_11 |
+| 40 | level_12 |
+| 41 | level_13 |
+| 42 | level_14 |
+| 43 | level_15 |
+| 44 | level_16 |
+| 45 | level_17 |
+| 46 | level_18 |
+| 47 | level_19 |
+| 48 | level_20 |
+| 49 | level_21 |
+| 50 | level_22 |
+| 51 | level_23 |
+| 52 | level_24 |
+| 53 | level_25 |
+| 54 | level_26 |
+| 55 | level_27 |
+| 56 | level_28 |
+| 57 | level_29 |
+| 58 | level_30 |
+| 59 | level_31 |
+| 60 | level_32 |
+| 61 | level_33 |
+| 62 | level_34 |
+| 63 | level_35 |
+| 64 | level_36 |
+| 65 | level_37 |
+| 66 | level_38 |
+| 67 | level_39 |
+| 69 | level_40 |
+| 71 | level_41 |
+| 72 | level_42 |
+| 73 | level_43 |
+| 74 | level_44 |
+| 75 | level_45 |
 
 ### maneuver
 
@@ -8384,6 +8442,190 @@ packet-beta
 0-7: "state"
 ```
 
+### audio_tx
+
+`85 02 01 02`: stock micomd strace, source switch
+
+#### main-volume
+
+cmd `0x03`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): a sweep 0 to 45 and back gave the 46 raw values of the main_volume enum, one frame per step, bit 7 clear; Quiet Mode on sent 0x99 (level 5) from level 34 and 0x92 (level 3, unchanged) from level 3, off sent 0xbe (level 34), all with bit 7
+
+| Field | At | Enum |
+| --- | --- | --- |
+| level | byte 0 bits 6:0 | main_volume |
+| store | byte 0 bits 7 | volume_store |
+
+### clock_tx
+
+`c2 43 00 43`
+
+#### climate-driver-temp-step
+
+cmd `0x30`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): up and down, twice; climate-driver-set followed by one step (and climate-passenger-set too while the zones were synced)
+
+| Field | At | Enum |
+| --- | --- | --- |
+| step | byte 0 | climate_step |
+
+```mermaid
+packet-beta
+0-7: "step"
+```
+
+#### climate-passenger-temp-step
+
+cmd `0x2f`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): up then down; climate-passenger-set followed by one step
+
+| Field | At | Enum |
+| --- | --- | --- |
+| step | byte 0 | climate_step |
+
+```mermaid
+packet-beta
+0-7: "step"
+```
+
+#### climate-fan-step
+
+cmd `0x2e`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): up from level 1 to 8 and down to 5; climate-fan followed by one level each time
+
+| Field | At | Enum |
+| --- | --- | --- |
+| step | byte 0 | climate_step |
+
+```mermaid
+packet-beta
+0-7: "step"
+```
+
+#### climate-fan-set
+
+cmd `0x13`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): raw 2 to 9 up, down and out of order; climate-fan answered each with the same raw value, and the first one turned climate-auto off
+
+| Field | At | Offset | Range |
+| --- | --- | --- | --- |
+| level | byte 0 | -1 | 1..8 |
+
+```mermaid
+packet-beta
+0-7: "level"
+```
+
+#### climate-airflow-set
+
+cmd `0x14`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): 4, 1, 2, 3; climate-airflow answered each with the same value, and the first turned climate-auto off
+
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | climate_airflow_set |
+
+```mermaid
+packet-beta
+0-7: "mode"
+```
+
+#### climate-auto-press
+
+cmd `0x15`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): six presses, each answered by climate-auto-level and climate-auto-level-inverse, and climate-auto 1 and the fan to auto (0x0a) when auto had been off
+
+| Field | At | Enum |
+| --- | --- | --- |
+| press | byte 0 | press |
+
+```mermaid
+packet-beta
+0-7: "press"
+```
+
+#### climate-ac-set
+
+cmd `0x16`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): 0 then 1; climate-ac answered each with the same value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-zones-set
+
+cmd `0x29`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): 1 then 2; climate-zones answered 0 (independent) then 1 (synced)
+
+| Field | At | Enum |
+| --- | --- | --- |
+| zones | byte 0 | climate_zones_set |
+
+```mermaid
+packet-beta
+0-7: "zones"
+```
+
+#### climate-driver-only-set
+
+cmd `0x2a`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): 1 then 0; climate-driver-only answered each with the same value, and climate-passenger-set went to 0 while on
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-heat-set
+
+cmd `0x2b`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): 1 then 0; climate-heat answered each with the same value, and 1 turned climate-auto off
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-screen
+
+cmd `0x32`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-09): 1 on opening the climate screen, 0 on closing it, three times; no reply
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | climate_screen |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
 ### camera_tx
 
 `c4 01 01 01`: micom-tap strace on an EV6, 2026-12-08: the camera menu's Extended Rear View Monitor
@@ -8592,7 +8834,6 @@ packet-beta
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |
 | mode-am | `ff 85 02 01 02 01 00 03 01 00 78` |  | 🟢 captured | stock micomd strace, source switch (Radio); AudioMode AM |
 | av-mute-release | `ff 85 02 01 02 38 00 03 02 00 42` |  | 🟢 captured | stock micomd strace, source switch |
-| main-volume |  | `ff 85 02 01 02 03 00 02 [00-23] ..` | 🟢 captured | stock micomd strace, source switch: levels 22-31 |
 | boot-mode-request | `ff 8a 01 01 01 01 00 01 74` |  | 🟡 code | SystemService.requestBootMode: sendPacket(-118, 1, 0x101), again after 2000 ms; EV6 micom firmware: dispatcher cmd 0x01 sets the link flag and answers 0x8101 with its last mode, mute and volume (firmware emulation) |
 | climate-status-request | `ff c2 43 00 43 00 00 02 01 3e` |  | 🟠 inferred | DATCService All_Datc_Req (TE_TX_IL 0x00, [01]) 500 ms after IGN1 on, once more 1.5 s later; answered by All_Datc_Resp (0x00); the EV6 micom firmware answers it in emulation (cmd 0x00, 90 bytes) |
 | bcan-valid-request | `ff 8e 0b 01 0b c7 00 02 c7 72` |  | 🟠 inferred | BCMService B-CAN validity request (0x0bc7 [c7]) at micom ready, every 1 s until 0x8bc7 [1] = 1; the EV6 micom firmware answers it in emulation (cmd 0xc7, 3 bytes) |
