@@ -73,6 +73,9 @@ enums:
   one_touch_turn_signal: { "off": 1, flashes_3: 2, flashes_5: 3, flashes_7: 4 }
   # Driver approach reads 3 while enable-on-door-unlock is off, and the car's menu blanks and disables it; writing 3 gets no reply.
   cluster_theme: { theme_a: 1, theme_b: 2, theme_c: 3 }
+  # 1 is probably off: not tried.
+  auto_lock_mode: { enable_on_speed: 2, enable_on_shift: 3 }
+  auto_unlock_mode: { "off": 1, enable_at_vehicle_off: 2, enable_on_shift_to_p: 3 }
   # 0 off, 1 on: the micom's answers, and some writes, count from 0 where the USM writes count from 1.
   off_on_bit: { "off": 0, "on": 1 }
   setting_off_on_unavailable: { "off": 1, "on": 2, unavailable: 3 }
@@ -1034,9 +1037,9 @@ messages:
       - { name: "TRUNKOPTION", off: 14, invalid: 0xfa }
       - { name: "TRUNKAWAYCLOSE", off: 15, invalid: 0xfa }
       - { name: "SMARTSLIDINGDOOR", off: 16, invalid: 0xfa }
-      - { name: "AUTOLOCKIBU", off: 17, invalid: 0xfa }
-      - { name: "AUTOUNLOCKIBU", off: 18, invalid: 0xfa }
-      - { name: "TWOPRESSUNLOCKIBU", off: 19, invalid: 0xfa }
+      - { name: "AUTOLOCKIBU", off: 17, invalid: 0xfa, enum: auto_lock_mode }
+      - { name: "AUTOUNLOCKIBU", off: 18, invalid: 0xfa, enum: auto_unlock_mode }
+      - { name: "TWOPRESSUNLOCKIBU", off: 19, invalid: 0xfa, enum: setting_off_on }
       - { name: "AUTODOORLOCKOPTIONINFOIBU", off: 20, invalid: 0xfa }
       - { name: "AUTOLOCK2", off: 21, invalid: 0xfa }
     status: code
@@ -1265,7 +1268,7 @@ messages:
     fields:
       - { name: "Item", off: 0 }
       - { name: "ALLPOWERDOOROPEN", off: 1, invalid: 0xfa }
-      - { name: "REMOTEWINDOW", off: 2, invalid: 0xfa }
+      - { name: "REMOTEWINDOW", off: 2, invalid: 0xfa, enum: setting_off_on }
     status: code
     ref: "stock USM$ table DoorETC; the EV6 firmware answers its request (0x1125) in emulation with 3 bytes"
   - name: "USM_SWRC_SET_M_RESP"

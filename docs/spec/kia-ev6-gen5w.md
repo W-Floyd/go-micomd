@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 49 |
-| 🟡 code | 344 |
+| 🟢 captured | 51 |
+| 🟡 code | 342 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -249,7 +249,6 @@ Not yet backed by a capture:
 | usm-driver-assi-set-drassi | `usm_tx` | 0x06 | 🟡 code | stock USMService (USM_Driver_Assi_SET_DrAssi_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-warn | `usm_tx` | 0x07 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Warn_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-safety | `usm_tx` | 0x08 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car |
-| usm-drtk-set | `usm_tx` | 0x09 | 🟡 code | stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-ventilated | `usm_tx` | 0x0e | 🟡 code | stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 8 (Recirculate Air on entering tunnels) was toggled in the stock UI, 2 then 1 (1 off), and got no USM_Convenience_SET_ETC_M_RESP; each 1 was followed by a cluster_tx cmd 0x1a frame (00 00 20, 5 zero bytes), seen only then; replaying item 8 from micom-tap got no reply and no 0x1a frame, and the menu did not move: the micom does not apply it, so the setting is the SoC's |
 | usm-userprofile-setting | `usm_tx` | 0x15 | 🟡 code | stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car |
@@ -259,7 +258,6 @@ Not yet backed by a capture:
 | usm-healthcare | `usm_tx` | 0x20 | 🟡 code | stock USMService (USM_HealthCare_C_REQ); items in the group's enum; not seen from a car |
 | usm-smartims20 | `usm_tx` | 0x21 | 🟡 code | stock USMService (USM_SmartIMS20_C_REQ); items in the group's enum; not seen from a car |
 | usm-hud-set-etc | `usm_tx` | 0x23 | 🟡 code | stock USMService (USM_HUD_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
-| usm-drtk-set-etc | `usm_tx` | 0x25 | 🟡 code | stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-etc | `usm_tx` | 0x26 | 🟡 code | stock USMService (USM_Driver_Assi_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
 | usm-swrc-set | `usm_tx` | 0x27 | 🟡 code | stock USMService (USM_SWRC_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-all-seat-moving-set | `usm_tx` | 0x29 | 🟡 code | stock USMService (USM_All_Seat_Moving_SET_C_REQ); items in the group's enum; not seen from a car |
@@ -449,6 +447,8 @@ Not yet backed by a capture:
 | acc_edge | **1** off<br>**2** on | ACC edge: ACC |
 | adm | **0** off<br>**1** on | Variant code: ADM |
 | auto_adjust | **1** auto<br>**2** manual | backlight-auto-adjust: mode |
+| auto_lock_mode | **2** enable_on_speed<br>**3** enable_on_shift | USM_DrTk_SET_M_RESP: AUTOLOCKIBU |
+| auto_unlock_mode | **1** off<br>**2** enable_at_vehicle_off<br>**3** enable_on_shift_to_p | USM_DrTk_SET_M_RESP: AUTOUNLOCKIBU |
 | batt_cond_failure | **1** range<br>**2** temperature_optimal<br>**3** heat_management | Battery conditioning failure: Battery conditioning failure; HEV status (full): Battery conditioning failure |
 | batt_cond_mode | **0** default<br>**1** off<br>**2** on | Battery conditioning mode: Battery conditioning mode; HEV status (full): Battery conditioning mode; batt-cond-mode: mode |
 | boot_mode | 19 values, below | Boot record (full): Boot mode; Boot record: Boot mode |
@@ -484,7 +484,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State; Rear view guide lines: State; cluster-blue-light-filter: state; climate-ac-auto-dry: state; climate-defog-defrost: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta; DATC_AfterBlowUSMSta: DATC_AfterBlowUSMSta |
+| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State; Rear view guide lines: State; cluster-blue-light-filter: state; climate-ac-auto-dry: state; climate-defog-defrost: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta; DATC_AfterBlowUSMSta: DATC_AfterBlowUSMSta |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -1898,30 +1898,30 @@ cmd `0x09`, length ≥ 22 · 🟡 code
 
 > stock USM\$ table Door; the EV6 firmware answers its request (0x1109) in emulation with 22 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| AUTOLOCK | byte 1 | invalid 250 |
-| AUTOUNLOCK | byte 2 | invalid 250 |
-| POWERTRUNK | byte 3 | invalid 250 |
-| SMARTTRUNK | byte 4 | invalid 250 |
-| POWERTRUNKSPEED | byte 5 | invalid 250 |
-| TWOPRESSUNLOCK | byte 6 | invalid 250 |
-| WALKAWAYLOCK | byte 7 | invalid 250 |
-| APPROACHUNLOCK | byte 8 | invalid 250 |
-| HORNFEEDBACK | byte 9 | invalid 250 |
-| TRUNKOPENINGHEIGHT | byte 10 | invalid 250 |
-| TRUNKOPENINGSPEEDWARNING | byte 11 | invalid 250 |
-| AUTODOORLOCKOPTIONINFO | byte 12 | invalid 250 |
-| TRUNKOPENINGHEIGHTWARNING | byte 13 | invalid 250 |
-| TRUNKOPTION | byte 14 | invalid 250 |
-| TRUNKAWAYCLOSE | byte 15 | invalid 250 |
-| SMARTSLIDINGDOOR | byte 16 | invalid 250 |
-| AUTOLOCKIBU | byte 17 | invalid 250 |
-| AUTOUNLOCKIBU | byte 18 | invalid 250 |
-| TWOPRESSUNLOCKIBU | byte 19 | invalid 250 |
-| AUTODOORLOCKOPTIONINFOIBU | byte 20 | invalid 250 |
-| AUTOLOCK2 | byte 21 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| AUTOLOCK | byte 1 |  | invalid 250 |
+| AUTOUNLOCK | byte 2 |  | invalid 250 |
+| POWERTRUNK | byte 3 |  | invalid 250 |
+| SMARTTRUNK | byte 4 |  | invalid 250 |
+| POWERTRUNKSPEED | byte 5 |  | invalid 250 |
+| TWOPRESSUNLOCK | byte 6 |  | invalid 250 |
+| WALKAWAYLOCK | byte 7 |  | invalid 250 |
+| APPROACHUNLOCK | byte 8 |  | invalid 250 |
+| HORNFEEDBACK | byte 9 |  | invalid 250 |
+| TRUNKOPENINGHEIGHT | byte 10 |  | invalid 250 |
+| TRUNKOPENINGSPEEDWARNING | byte 11 |  | invalid 250 |
+| AUTODOORLOCKOPTIONINFO | byte 12 |  | invalid 250 |
+| TRUNKOPENINGHEIGHTWARNING | byte 13 |  | invalid 250 |
+| TRUNKOPTION | byte 14 |  | invalid 250 |
+| TRUNKAWAYCLOSE | byte 15 |  | invalid 250 |
+| SMARTSLIDINGDOOR | byte 16 |  | invalid 250 |
+| AUTOLOCKIBU | byte 17 | auto_lock_mode | invalid 250 |
+| AUTOUNLOCKIBU | byte 18 | auto_unlock_mode | invalid 250 |
+| TWOPRESSUNLOCKIBU | byte 19 | setting_off_on | invalid 250 |
+| AUTODOORLOCKOPTIONINFOIBU | byte 20 |  | invalid 250 |
+| AUTOLOCK2 | byte 21 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -2357,11 +2357,11 @@ cmd `0x25`, length ≥ 3 · 🟡 code
 
 > stock USM\$ table DoorETC; the EV6 firmware answers its request (0x1125) in emulation with 3 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| ALLPOWERDOOROPEN | byte 1 | invalid 250 |
-| REMOTEWINDOW | byte 2 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| ALLPOWERDOOROPEN | byte 1 |  | invalid 250 |
+| REMOTEWINDOW | byte 2 | setting_off_on | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -7066,9 +7066,9 @@ packet-beta
 
 #### usm-drtk-set
 
-cmd `0x09`, length 2 · 🟡 code
+cmd `0x09`, length 2 · 🟢 captured
 
-> stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 1 (door_auto_lock, the menu's Auto Lock) value 2 (enable on speed) then 3 (enable on shift), each answered by USM_DrTk_SET_M_RESP with item 17 and the value at offset 17 (AUTOLOCKIBU), not offset 1; item 2 (door_auto_unlock, Auto Unlock) values 1 (off), 2 (enable at vehicle off) and 3 (enable on shift to P) were answered with item 18 and the value at offset 18 (AUTOUNLOCKIBU); item 6 (door_two_press_unlock, the menu's Two Press Unlock) values 1 (off) and 2 (on) were answered with item 19 and the value at offset 19 (TWOPRESSUNLOCKIBU)
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -7321,9 +7321,9 @@ packet-beta
 
 #### usm-drtk-set-etc
 
-cmd `0x25`, length 2 · 🟡 code
+cmd `0x25`, length 2 · 🟢 captured
 
-> stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item door_remote_window (the menu's Remote Window Control) values 1 then 2, each answered by USM_DrTk_SET_ETC_M_RESP with the value at offset 2
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -8412,6 +8412,15 @@ packet-beta
 | usm-convenience-tunnel-recirculation-on | `ff 92 11 01 11 0f 00 03 08 02 6a` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, on, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
 | usm-seat-eco-mode-off | `ff 92 11 01 11 22 00 03 01 01 4d` |  | 🟢 captured | climate_control_eco_mode value 1; the menu's Eco Mode went off and the micom answered USM_Seat_ETC_M_RESP with 0 at offset 2 |
 | usm-seat-eco-mode-on | `ff 92 11 01 11 22 00 03 01 02 4e` |  | 🟢 captured | climate_control_eco_mode value 2; the menu's Eco Mode went on and the micom answered USM_Seat_ETC_M_RESP with 1 at offset 2 |
+| usm-door-auto-lock-on-speed | `ff 92 11 01 11 09 00 03 01 02 65` |  | 🟢 captured | door_auto_lock value 2; the menu's Auto Lock showed Enable on Speed and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 17 |
+| usm-door-auto-lock-on-shift | `ff 92 11 01 11 09 00 03 01 03 64` |  | 🟢 captured | door_auto_lock value 3; the menu's Auto Lock showed Enable on Shift and the micom answered USM_DrTk_SET_M_RESP with 3 at offset 17 |
+| usm-door-auto-unlock-off | `ff 92 11 01 11 09 00 03 02 01 65` |  | 🟢 captured | door_auto_unlock value 1; the menu's Auto Unlock showed Off and the micom answered USM_DrTk_SET_M_RESP with 1 at offset 18 |
+| usm-door-auto-unlock-at-vehicle-off | `ff 92 11 01 11 09 00 03 02 02 66` |  | 🟢 captured | door_auto_unlock value 2; the menu's Auto Unlock showed Enable at Vehicle Off and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 18 |
+| usm-door-auto-unlock-on-shift-to-p | `ff 92 11 01 11 09 00 03 02 03 67` |  | 🟢 captured | door_auto_unlock value 3; the menu's Auto Unlock showed Enable on Shift to P and the micom answered USM_DrTk_SET_M_RESP with 3 at offset 18 |
+| usm-door-two-press-unlock-off | `ff 92 11 01 11 09 00 03 06 01 61` |  | 🟢 captured | door_two_press_unlock value 1; the menu's Two Press Unlock went off and the micom answered USM_DrTk_SET_M_RESP with 1 at offset 19 |
+| usm-door-two-press-unlock-on | `ff 92 11 01 11 09 00 03 06 02 62` |  | 🟢 captured | door_two_press_unlock value 2; the menu's Two Press Unlock went on (the end state) and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 19 |
+| usm-door-remote-window-off | `ff 92 11 01 11 25 00 03 01 01 4a` |  | 🟢 captured | door_remote_window value 1; the menu's Remote Window Control went off and the micom answered USM_DrTk_SET_ETC_M_RESP with 1 at offset 2 |
+| usm-door-remote-window-on | `ff 92 11 01 11 25 00 03 01 02 49` |  | 🟢 captured | door_remote_window value 2; the menu's Remote Window Control went on (the end state) and the micom answered USM_DrTk_SET_ETC_M_RESP with 2 at offset 2 |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |

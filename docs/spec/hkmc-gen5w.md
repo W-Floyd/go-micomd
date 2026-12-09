@@ -157,6 +157,8 @@ Not yet backed by a capture:
 | Enum | Values | Used by |
 | --- | --- | --- |
 | adm | **0** off<br>**1** on | Variant code: ADM |
+| auto_lock_mode | **2** enable_on_speed<br>**3** enable_on_shift | USM_DrTk_SET_M_RESP: AUTOLOCKIBU |
+| auto_unlock_mode | **1** off<br>**2** enable_at_vehicle_off<br>**3** enable_on_shift_to_p | USM_DrTk_SET_M_RESP: AUTOUNLOCKIBU |
 | boot_mode | 19 values, below |  |
 | camera | **0** r_cam<br>**1** r_cam_old<br>**2** lvs<br>**3** avm | Variant code: Camera |
 | camera_mode | **0** analog<br>**1** digital | Variant code: Camera mode |
@@ -176,7 +178,7 @@ Not yet backed by a capture:
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
-| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
+| setting_off_on | **1** off<br>**2** on | USM_DrTk_SET_M_RESP: TWOPRESSUNLOCKIBU; USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; USM_DrTk_SET_ETC_M_RESP: REMOTEWINDOW; CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
@@ -1304,30 +1306,30 @@ cmd `0x09`, length ≥ 22 · 🟡 code
 
 > stock USM\$ table Door; the EV6 firmware answers its request (0x1109) in emulation with 22 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| AUTOLOCK | byte 1 | invalid 250 |
-| AUTOUNLOCK | byte 2 | invalid 250 |
-| POWERTRUNK | byte 3 | invalid 250 |
-| SMARTTRUNK | byte 4 | invalid 250 |
-| POWERTRUNKSPEED | byte 5 | invalid 250 |
-| TWOPRESSUNLOCK | byte 6 | invalid 250 |
-| WALKAWAYLOCK | byte 7 | invalid 250 |
-| APPROACHUNLOCK | byte 8 | invalid 250 |
-| HORNFEEDBACK | byte 9 | invalid 250 |
-| TRUNKOPENINGHEIGHT | byte 10 | invalid 250 |
-| TRUNKOPENINGSPEEDWARNING | byte 11 | invalid 250 |
-| AUTODOORLOCKOPTIONINFO | byte 12 | invalid 250 |
-| TRUNKOPENINGHEIGHTWARNING | byte 13 | invalid 250 |
-| TRUNKOPTION | byte 14 | invalid 250 |
-| TRUNKAWAYCLOSE | byte 15 | invalid 250 |
-| SMARTSLIDINGDOOR | byte 16 | invalid 250 |
-| AUTOLOCKIBU | byte 17 | invalid 250 |
-| AUTOUNLOCKIBU | byte 18 | invalid 250 |
-| TWOPRESSUNLOCKIBU | byte 19 | invalid 250 |
-| AUTODOORLOCKOPTIONINFOIBU | byte 20 | invalid 250 |
-| AUTOLOCK2 | byte 21 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| AUTOLOCK | byte 1 |  | invalid 250 |
+| AUTOUNLOCK | byte 2 |  | invalid 250 |
+| POWERTRUNK | byte 3 |  | invalid 250 |
+| SMARTTRUNK | byte 4 |  | invalid 250 |
+| POWERTRUNKSPEED | byte 5 |  | invalid 250 |
+| TWOPRESSUNLOCK | byte 6 |  | invalid 250 |
+| WALKAWAYLOCK | byte 7 |  | invalid 250 |
+| APPROACHUNLOCK | byte 8 |  | invalid 250 |
+| HORNFEEDBACK | byte 9 |  | invalid 250 |
+| TRUNKOPENINGHEIGHT | byte 10 |  | invalid 250 |
+| TRUNKOPENINGSPEEDWARNING | byte 11 |  | invalid 250 |
+| AUTODOORLOCKOPTIONINFO | byte 12 |  | invalid 250 |
+| TRUNKOPENINGHEIGHTWARNING | byte 13 |  | invalid 250 |
+| TRUNKOPTION | byte 14 |  | invalid 250 |
+| TRUNKAWAYCLOSE | byte 15 |  | invalid 250 |
+| SMARTSLIDINGDOOR | byte 16 |  | invalid 250 |
+| AUTOLOCKIBU | byte 17 | auto_lock_mode | invalid 250 |
+| AUTOUNLOCKIBU | byte 18 | auto_unlock_mode | invalid 250 |
+| TWOPRESSUNLOCKIBU | byte 19 | setting_off_on | invalid 250 |
+| AUTODOORLOCKOPTIONINFOIBU | byte 20 |  | invalid 250 |
+| AUTOLOCK2 | byte 21 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -1763,11 +1765,11 @@ cmd `0x25`, length ≥ 3 · 🟡 code
 
 > stock USM\$ table DoorETC; the EV6 firmware answers its request (0x1125) in emulation with 3 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| ALLPOWERDOOROPEN | byte 1 | invalid 250 |
-| REMOTEWINDOW | byte 2 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| ALLPOWERDOOROPEN | byte 1 |  | invalid 250 |
+| REMOTEWINDOW | byte 2 | setting_off_on | invalid 250 |
 
 ```mermaid
 packet-beta

@@ -1213,8 +1213,8 @@ messages:
       - { name: item, off: 0, enum: usm_drtk_set_item }
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 1 (door_auto_lock, the menu's Auto Lock) value 2 (enable on speed) then 3 (enable on shift), each answered by USM_DrTk_SET_M_RESP with item 17 and the value at offset 17 (AUTOLOCKIBU), not offset 1; item 2 (door_auto_unlock, Auto Unlock) values 1 (off), 2 (enable at vehicle off) and 3 (enable on shift to P) were answered with item 18 and the value at offset 18 (AUTOUNLOCKIBU); item 6 (door_two_press_unlock, the menu's Two Press Unlock) values 1 (off) and 2 (on) were answered with item 19 and the value at offset 19 (TWOPRESSUNLOCKIBU)"
   - name: usm-cluster-set-content-vol
     dir: to_micom
     hdr: usm_tx
@@ -1378,8 +1378,8 @@ messages:
       - { name: item, off: 0, enum: usm_drtk_set_etc_item }
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_DrTk_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item door_remote_window (the menu's Remote Window Control) values 1 then 2, each answered by USM_DrTk_SET_ETC_M_RESP with the value at offset 2"
   - name: usm-driver-assi-set-etc
     dir: to_micom
     hdr: usm_tx
@@ -1611,6 +1611,15 @@ send:
   - { name: usm-convenience-tunnel-recirculation-on, msg: usm-convenience-set-etc, set: { item: convenience_automatic_controlbefore_tunnel, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "the menu's Recirculate Air: Activate Upon Entering Tunnels, on, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off" }
   - { name: usm-seat-eco-mode-off, msg: usm-seat-etc, set: { item: climate_control_eco_mode, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "climate_control_eco_mode value 1; the menu's Eco Mode went off and the micom answered USM_Seat_ETC_M_RESP with 0 at offset 2" }
   - { name: usm-seat-eco-mode-on, msg: usm-seat-etc, set: { item: climate_control_eco_mode, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "climate_control_eco_mode value 2; the menu's Eco Mode went on and the micom answered USM_Seat_ETC_M_RESP with 1 at offset 2" }
+  - { name: usm-door-auto-lock-on-speed, msg: usm-drtk-set, set: { item: door_auto_lock, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_auto_lock value 2; the menu's Auto Lock showed Enable on Speed and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 17" }
+  - { name: usm-door-auto-lock-on-shift, msg: usm-drtk-set, set: { item: door_auto_lock, value: 3 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_auto_lock value 3; the menu's Auto Lock showed Enable on Shift and the micom answered USM_DrTk_SET_M_RESP with 3 at offset 17" }
+  - { name: usm-door-auto-unlock-off, msg: usm-drtk-set, set: { item: door_auto_unlock, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_auto_unlock value 1; the menu's Auto Unlock showed Off and the micom answered USM_DrTk_SET_M_RESP with 1 at offset 18" }
+  - { name: usm-door-auto-unlock-at-vehicle-off, msg: usm-drtk-set, set: { item: door_auto_unlock, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_auto_unlock value 2; the menu's Auto Unlock showed Enable at Vehicle Off and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 18" }
+  - { name: usm-door-auto-unlock-on-shift-to-p, msg: usm-drtk-set, set: { item: door_auto_unlock, value: 3 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_auto_unlock value 3; the menu's Auto Unlock showed Enable on Shift to P and the micom answered USM_DrTk_SET_M_RESP with 3 at offset 18" }
+  - { name: usm-door-two-press-unlock-off, msg: usm-drtk-set, set: { item: door_two_press_unlock, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_two_press_unlock value 1; the menu's Two Press Unlock went off and the micom answered USM_DrTk_SET_M_RESP with 1 at offset 19" }
+  - { name: usm-door-two-press-unlock-on, msg: usm-drtk-set, set: { item: door_two_press_unlock, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_two_press_unlock value 2; the menu's Two Press Unlock went on (the end state) and the micom answered USM_DrTk_SET_M_RESP with 2 at offset 19" }
+  - { name: usm-door-remote-window-off, msg: usm-drtk-set-etc, set: { item: door_remote_window, value: 1 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_remote_window value 1; the menu's Remote Window Control went off and the micom answered USM_DrTk_SET_ETC_M_RESP with 1 at offset 2" }
+  - { name: usm-door-remote-window-on, msg: usm-drtk-set-etc, set: { item: door_remote_window, value: 2 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "door_remote_window value 2; the menu's Remote Window Control went on (the end state) and the micom answered USM_DrTk_SET_ETC_M_RESP with 2 at offset 2" }
   - { name: usm-convenience-driver-seat-easy-access-extended, msg: usm-convenience-set-etc, set: { item: convenience_seat_easy_access, value: 3 }, status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP" }
 
 enums:
