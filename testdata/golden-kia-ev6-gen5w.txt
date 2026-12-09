@@ -50,12 +50,12 @@
 0c88018c 01 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7fffffffffffffffffffff	HEV status (full)	HEV status (full): Range, climate on=65535 km Range added, climate off=255 km Average efficiency=6553.5 Charge time estimate, DC=65535 min Charge time estimate, AC=65535 min Charge time to full=65535 min Range at charge limit, AC=65535 km Range at charge limit, DC=65535 km Charge limit, AC=127.5 % Charge limit, DC=127.5 % Battery conditioning mode=255 Battery conditioning failure=255
 0c88018c 53 0000000000000000	Schedule settings	Schedule settings: Departure 2 enabled=0 Departure 2 Friday=0 Departure 2 Saturday=0 Departure 2 Sunday=0 Off-peak start hour=0 Off-peak start minute bits=0 Off-peak end hour=0 Off-peak end minute bits=0 Scheduled charging mode=off Scheduled climate=0 Scheduled climate temperature=0
 0c88018c 54 00000000ffffff0f	Scheduled charge window	Scheduled charge window: Scheduled climate defrost=0 Temperature unit=0 Scheduled charge start day=7 Scheduled charge start hour=31 Scheduled charge start minute=63 Scheduled charge end hour=31
-11920191 11 fa0000000003fafa	Units (USM)	Units (USM): Distance unit code=0 Temperature unit code=0 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
+11920191 11 fa0000000003fafa	Units (USM)	Units (USM): Distance unit code=0 Temperature unit code=celsius Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
 11920191 11 fa00030000030000	Units (USM)	Units (USM): Distance unit code=0 Temperature unit code=3 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
 11920191 11 fa0003000003fafa	Units (USM)	Units (USM): Distance unit code=0 Temperature unit code=3 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
-11920191 11 fa0100000003fafa	Units (USM)	Units (USM): Distance unit code=1 Temperature unit code=0 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
-11920191 11 fa01030000030000	Units (USM)	Units (USM): Distance unit code=1 Temperature unit code=3 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
-11920191 11 fa0103000003fafa	Units (USM)	Units (USM): Distance unit code=1 Temperature unit code=3 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
+11920191 11 fa0100000003fafa	Units (USM)	Units (USM): Distance unit code=miles Temperature unit code=celsius Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
+11920191 11 fa01030000030000	Units (USM)	Units (USM): Distance unit code=miles Temperature unit code=3 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
+11920191 11 fa0103000003fafa	Units (USM)	Units (USM): Distance unit code=miles Temperature unit code=3 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=3
 43c200c3 00 000000ff00ff00ff00ff000000000000ff0000000000ff000300ffff00ffff00ffffffff00ffffffff0203ffff00000003ffffffffffff00030300ffffffffffff0000000000ffffff0000ffff0000ffff00ff0000ffffffffff	Climate snapshot	Climate snapshot: Snapshot climate on (OpSts)=0 Snapshot driver set point (C raw)=0 Snapshot fan (raw)=0
 43c200c3 00 ffffffffffffffffffff0f030303030703030f0f0303ffff0303ffff03ffffff03ffffffffffffffff0303ffffffff00ffffffffffffffff000000ffffffffffff00ff000000ffffffffffffffffffffffffffffffffffffffff	Climate snapshot	Climate snapshot: Snapshot climate on (OpSts)=7 Snapshot driver set point (C raw)=255 Snapshot fan (raw)=15
 43c200c3 00 ffffffffffffffffffff0f030303030703030fffffffff030303ffff03ffffffffffffffffffffffff03ffffffffff0003ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff	Climate snapshot	Climate snapshot: Snapshot climate on (OpSts)=7 Snapshot driver set point (C raw)=255 Snapshot fan (raw)=15
@@ -289,7 +289,9 @@
 43c200c3 00 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000	Climate snapshot	Climate snapshot: Snapshot climate on (OpSts)=0 Snapshot driver set point (C raw)=0 Snapshot fan (raw)=0
 0b8e018b c7 000000	B-CAN validity	B-CAN validity: B-CAN valid=0 MM-CAN=0
 44c100c4 0c 00000000000000000000000000000000000000000000000000000000000000000000000000	Body snapshot	Body snapshot: Snapshot driver door open=0 Snapshot driver door lock=0 Snapshot 12 V charge=0 %
-11920191 11 fa00000000000000	Units (USM)	Units (USM): Distance unit code=0 Temperature unit code=0 Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=0
+11920191 11 fa00000000000000	Units (USM)	Units (USM): Distance unit code=0 Temperature unit code=celsius Efficiency unit code (km)=0 Efficiency unit code (mi)=0 Tire pressure unit code=0
+11920191 11 0100000000000000	Units (USM)	Units (USM) distance delta: Distance unit code=0
+11920191 11 0200000000000000	Units (USM)	Units (USM) temperature delta: Temperature unit code=celsius
 43c200c3 0e 00	DATC_TempUnit	DATC_TempUnit: DATC_TempUnit=0
 43c200c3 31 00	CF_DATC_Option2	CF_DATC_Option2: CF_DATC_Option2=0
 43c200c3 3c 00	DATC_WshFldUSMSta	DATC_WshFldUSMSta: DATC_WshFldUSMSta=0
