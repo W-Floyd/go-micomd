@@ -1984,6 +1984,24 @@ messages:
       - { name: "Mode", off: 0, enum: svm_mode }
     status: inferred
     ref: "stock HKMC_EngineerMode camera.SVM$d.onEvent: data[0] == 2 selects 97.5 MHz, anything else 111.8; the reply to svm-mode-request"
+  # Engineering mode's "Save" on its CPU variant screen: SystemService.saveCpuVariantCodeToMicom sends the four options
+  # the screen holds, [MTC/ATC, BT name, doors, voice memo], as func 0x0194. The screen's rear-camera and region-code
+  # options are not in it. Which bytes of the micom's variant coding it lands in (the "CPU variant 9-11" bytes?) is not
+  # known. It writes the car's stored coding, so it is dangerous.
+  - name: cpu-variant-save
+    dir: to_micom
+    hdr: system_tx
+    cmd: 0x94
+    length: 4
+    fields:
+      - { name: mtc_atc, off: 0 }
+      - { name: bt_name, off: 1 } # 0-5
+      - { name: doors, off: 2 } # default, 2, 4, 5, sedan, wagon
+      - { name: voice_memo, off: 3 }
+    on_change: false
+    status: inferred
+    dangerous: "func 0x0194: rewrites the micom's stored CPU variant options; effect on a car is not known"
+    ref: "stock HKMC_EngineerMode EM_VariantCpuFirst.nv -> EngineeringMode.saveCpuVariantCodeToMicom -> SystemService: sendPacket(0x8a, 1, 0x194, [VE, VF, VG, VI]) (V015.011); VI is setVariantVMemo's value"
   - name: sys-sleep-boot-control
     dir: to_micom
     hdr: system_tx

@@ -44,7 +44,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | --- | --- |
 | 🟢 captured | 66 |
 | 🟡 code | 331 |
-| 🟠 inferred | 7 |
+| 🟠 inferred | 8 |
 
 Not yet backed by a capture:
 
@@ -297,6 +297,7 @@ Not yet backed by a capture:
 | svm-mode-request | `system_tx` | 0xfb | 🟠 inferred | stock HKMC_EngineerMode camera.SVM.onCreate: sendMicomData(0x8a, 1, 1, 1, 0xfb, [0]) right after registering its callback |
 | vehicle-interface-on | `system_tx` | 0x3c | 🟠 inferred | stock HKMC_EngineerMode dealermode.VehicleInterface (V015.011): SystemService.setVehicleInterfaceOnOff -> sendPacket(0x8a, 1, 0x013c, [onoff]); reply func 0x813d to onVehicleInterfaceStatus |
 | SVM mode | `system_rx` | 0xfb | 🟠 inferred | stock HKMC_EngineerMode camera.SVM\$d.onEvent: data[0] == 2 selects 97.5 MHz, anything else 111.8; the reply to svm-mode-request |
+| cpu-variant-save | `system_tx` | 0x94 | 🟠 inferred | stock HKMC_EngineerMode EM_VariantCpuFirst.nv -> EngineeringMode.saveCpuVariantCodeToMicom -> SystemService: sendPacket(0x8a, 1, 0x194, [VE, VF, VG, VI]) (V015.011); VI is setVariantVMemo's value |
 | sys-sleep-boot-control | `system_tx` | 0x67 | 🟠 inferred | micom dispatcher cmd 0x67; name tentative (strings in the event consumers). Stock's only sender is the micom serial-log switch (intent seriallog.enable, and at micom ready if persist.sys.seriallog): [00, on] |
 | 12 V battery | `body` | 0x14 | 🟡 code | stock BODY Batt_SoC |
 | Display 0x880C | `display_rx` | 0x0c | 🟡 code | firmware emulation: 0x080C [00] answered ff 08 8c 01 88 0c 00 02 02 fe |
@@ -8108,6 +8109,27 @@ cmd `0x3c`, length 1 · 🟠 inferred
 ```mermaid
 packet-beta
 0-7: "enable"
+```
+
+#### cpu-variant-save
+
+cmd `0x94`, length 4 · 🟠 inferred
+
+> stock HKMC_EngineerMode EM_VariantCpuFirst.nv -> EngineeringMode.saveCpuVariantCodeToMicom -> SystemService: sendPacket(0x8a, 1, 0x194, [VE, VF, VG, VI]) (V015.011); VI is setVariantVMemo's value
+
+| Field | At |
+| --- | --- |
+| mtc_atc | byte 0 |
+| bt_name | byte 1 |
+| doors | byte 2 |
+| voice_memo | byte 3 |
+
+```mermaid
+packet-beta
+0-7: "mtc_atc"
+8-15: "bt_name"
+16-23: "doors"
+24-31: "voice_memo"
 ```
 
 #### sys-sleep-boot-control

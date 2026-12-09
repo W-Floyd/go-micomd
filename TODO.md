@@ -42,9 +42,10 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
   changes the cluster's roundabout drawing, by sending 103 and 106 with each set; with RHD on and off, check that the
   cluster draws 104/107 as the remap assumes.
 - CPU variant bytes 9-11: the engineering mode's options are MTC/ATC, BT name 0-5, doors (default, 2, 4, 5, sedan,
-  wagon), RRCAM, RHD, LGROUP, LCODE, RCODE (none, MX, HK) and voice memo on/off (VehicleOptionManager 0-8). How they
-  pack into the three bytes was not found (VehicleOptionService never fills its list on this build); read
-  EM_VariantCpuFirst's writer or compare the bytes of two cars.
+  wagon), RRCAM, RHD, LGROUP, LCODE, RCODE (none, MX, HK) and voice memo on/off (VehicleOptionManager 0-8). The
+  screen's Save sends only MTC/ATC, BT name, doors and voice memo (`cpu-variant-save`, cmd 0x94, 4 bytes); RRCAM and
+  RCODE are not in it. Where those land in the micom's variant bytes 9-11 is not known: send it to the emulated
+  firmware (a car's coding is not to be rewritten to find out) and read the variant coding back.
 - Engineering mode's micom clients (HKMC_EngineerMode a/i, names MDSVM_*, all sending as 0x8a): MD_Ver, Amp and
   TouchVersion to node 1, RxsWin ("TEST_RXSWIN", intent `com.android.engmode.action.TEST_RXSWIN`) to node 0x0a, which no
   variant has a header for (it writes the SoC's RXSWIN version to the micom: cmd 0x0c [0xfa], then cmd 0x09 with the
