@@ -47,11 +47,13 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
   EM_VariantCpuFirst's writer or compare the bytes of two cars.
 - Engineering mode's micom clients (HKMC_EngineerMode a/i, names MDSVM_*, all sending as 0x8a): MD_Ver, Amp and
   TouchVersion to node 1, RxsWin ("TEST_RXSWIN", intent `com.android.engmode.action.TEST_RXSWIN`) to node 0x0a, which no
-  variant has a header for; the reply to 0x96 is the touch-IC version strings (TouchVersionInfo; `touch-version-request` is modelled,
+  variant has a header for (it writes the SoC's RXSWIN version to the micom: cmd 0x0c [0xfa], then cmd 0x09 with the
+  HW version as ASCII ("000" if unset), then cmd 0x0c with [len, ascii] per comma-separated part of
+  `ro.product.rxswin`, `_` read as space; a write, so not modelled); the reply to 0x96 is the touch-IC version strings (TouchVersionInfo; `touch-version-request` is modelled,
   the reply's byte offsets are not trusted) and 0x74 is the module versions; the EM passes 0x00 and 0x0d on. FactoryService is not one of them: it answers the factory-test intents
   (FACTORY_TEST, CPU_FACTORY_TEST, DTC_REQUEST) through MiscManager, SXM and DAB, and sends no micom frame. Still open:
-  the 0x96 reply's layout, node 0x0a's frames, the DTC/vehicle-check path (a candidate for the VIN and `19 02 0c` reads seen
-  at 00:19) and the SVM test's 0xfb frame.
+  the 0x96 reply's layout, the DTC/vehicle-check path (a candidate for the VIN and `19 02 0c` reads seen
+  at 00:19); the SVM test's 0xfb is now the mode query.
 
 ## Fix
 

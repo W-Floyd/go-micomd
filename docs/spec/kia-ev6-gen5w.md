@@ -44,7 +44,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | --- | --- |
 | 🟢 captured | 66 |
 | 🟡 code | 331 |
-| 🟠 inferred | 5 |
+| 🟠 inferred | 7 |
 
 Not yet backed by a capture:
 
@@ -293,8 +293,10 @@ Not yet backed by a capture:
 | hu-theme | `system_tx` | 0x8f | 🟡 code | stock SystemService.sendGuiThemeType (sendPacket 0x8a, 1, func 0x018f) from VideoSetupService.sendThemeType (USE_ECOGUI_COMMON: uiMode night 4, else 3); micom firmware dispatcher 0x774a2 case 0x8f -> FUN_000d6568; stock under QEMU (micom-fake, 2026-11-12): 04 at micom ready, 03 and 04 as the UI mode went day and night |
 | sys-update-reservation | `system_tx` | 0x57 | 🟠 inferred | micom dispatcher cmd 0x57 -> event 0x125; emulated firmware console 2026-11-10 ('SYS_UPDATE_RESERVATION_C : 0x1, 0x20'); stock SystemService.setUpdateReservation sends [on, hours 0..12] |
 | sys-download-reservation | `system_tx` | 0x8d | 🟠 inferred | micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length) |
-| svm-mode | `system_tx` | 0xfa | 🟠 inferred | stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action |
+| svm-mode | `system_tx` | 0xfa | 🟠 inferred | stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list |
+| svm-mode-request | `system_tx` | 0xfb | 🟠 inferred | stock HKMC_EngineerMode camera.SVM.onCreate: sendMicomData(0x8a, 1, 1, 1, 0xfb, [0]) right after registering its callback |
 | vehicle-interface-on | `system_tx` | 0x3c | 🟠 inferred | stock HKMC_EngineerMode dealermode.VehicleInterface (V015.011): SystemService.setVehicleInterfaceOnOff -> sendPacket(0x8a, 1, 0x013c, [onoff]); reply func 0x813d to onVehicleInterfaceStatus |
+| SVM mode | `system_rx` | 0xfb | 🟠 inferred | stock HKMC_EngineerMode camera.SVM\$d.onEvent: data[0] == 2 selects 97.5 MHz, anything else 111.8; the reply to svm-mode-request |
 | sys-sleep-boot-control | `system_tx` | 0x67 | 🟠 inferred | micom dispatcher cmd 0x67; name tentative (strings in the event consumers). Stock's only sender is the micom serial-log switch (intent seriallog.enable, and at micom ready if persist.sys.seriallog): [00, on] |
 | 12 V battery | `body` | 0x14 | 🟡 code | stock BODY Batt_SoC |
 | Display 0x880C | `display_rx` | 0x0c | 🟡 code | firmware emulation: 0x080C [00] answered ff 08 8c 01 88 0c 00 02 02 fe |
@@ -483,6 +485,7 @@ Not yet backed by a capture:
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
 | sub_tuner | **1** sub | radio-sub-tune: tuner |
+| svm_mode | **1** mhz_111_8<br>**2** mhz_97_5 | svm-mode: mode; SVM mode: Mode |
 | temperature_unit_code | **0** celsius<br>**1** fahrenheit | Units (USM): Temperature unit code; Units (USM) temperature delta: Temperature unit code |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
@@ -5094,6 +5097,25 @@ packet-beta
 0-7: "Button"
 ```
 
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
+
+#### SVM mode
+
+cmd `0xfb`, length 1 · 🟠 inferred
+
+> stock HKMC_EngineerMode camera.SVM\$d.onEvent: data[0] == 2 selects 97.5 MHz, anything else 111.8; the reply to svm-mode-request
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Mode | byte 0 | svm_mode |
+
+```mermaid
+packet-beta
+0-7: "Mode"
+```
+
 ### body
 
 `44 c1 00 c4`: doors; repeats seat heat and windows
@@ -8047,15 +8069,30 @@ packet-beta
 
 cmd `0xfa`, length 1 · 🟠 inferred
 
-> stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action
+> stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list
 
-| Field | At |
-| --- | --- |
-| mode | byte 0 |
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | svm_mode |
 
 ```mermaid
 packet-beta
 0-7: "mode"
+```
+
+#### svm-mode-request
+
+cmd `0xfb`, length 1 · 🟠 inferred
+
+> stock HKMC_EngineerMode camera.SVM.onCreate: sendMicomData(0x8a, 1, 1, 1, 0xfb, [0]) right after registering its callback
+
+| Field | At |
+| --- | --- |
+| query | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "query"
 ```
 
 #### vehicle-interface-on

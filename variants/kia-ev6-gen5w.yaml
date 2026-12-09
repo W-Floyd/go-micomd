@@ -1934,21 +1934,31 @@ messages:
     status: inferred
     dangerous: "func 0x018d SYS_DOWNLOAD_RESERVATION_C: arms a download boot on the next cycle"
     ref: "micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length)"
-  # The engineering mode's camera menu (SVM, "svm_mode") sends the chosen entry of a two-item list, "111.8 MHz" or "97.5 MHz",
-  # as a mode byte, and a second command, 0xfb with 0, from its other action. Neither frame was captured, which byte
-  # value is which entry is not read, and what 0xfb does is unknown, so only 0xfa is modelled. A surround-view monitor
-  # test, so it is dangerous; whether an EV6 without that camera answers is not known.
+  # The engineering mode's camera menu (SVM, "svm_mode") picks one of two frequencies and sends it as 0xfa: 1 for
+  # "111.8 MHz", 2 for "97.5 MHz". On opening, it sends 0xfb [0] to ask for the current one and shows the reply (cmd
+  # 0xfb: 2 reads as 97.5, anything else as 111.8). Neither was captured; whether an EV6 without that camera answers is
+  # not known. Setting it is a surround-view monitor test, so it is dangerous; asking is not.
   - name: svm-mode
     dir: to_micom
     hdr: system_tx
     cmd: 0xfa
     length: 1
     fields:
-      - { name: mode, off: 0 }
+      - { name: mode, off: 0, enum: svm_mode }
     on_change: false
     status: inferred
     dangerous: "func 0x01fa: the engineering mode's SVM test (frequency 111.8 or 97.5 MHz); its effect on a car is not known"
-    ref: "stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action"
+    ref: "stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list"
+  - name: svm-mode-request
+    dir: to_micom
+    hdr: system_tx
+    cmd: 0xfb
+    length: 1
+    fields:
+      - { name: query, off: 0 }
+    on_change: false
+    status: inferred
+    ref: "stock HKMC_EngineerMode camera.SVM.onCreate: sendMicomData(0x8a, 1, 1, 1, 0xfb, [0]) right after registering its callback"
   # Dealer mode's Vehicle Interface screen: setVehicleInterfaceOnOff sends one on/off byte, and the micom answers on
   # func 0x813d (onVehicleInterfaceStatus; shorter than 21 bytes is refused, the screen reads up to byte 24). Bytes as
   # the screen shows them: 0 ACC, 1 ALT, 2 ILL, 3-4 ILL PWM (u16), 5 Parking, 6-7 Speed (u16), 8 Rear gear, 9 Auto
@@ -1965,6 +1975,15 @@ messages:
     on_change: false
     status: inferred
     ref: "stock HKMC_EngineerMode dealermode.VehicleInterface (V015.011): SystemService.setVehicleInterfaceOnOff -> sendPacket(0x8a, 1, 0x013c, [onoff]); reply func 0x813d to onVehicleInterfaceStatus"
+  - name: "SVM mode"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0xfb
+    length: 1
+    fields:
+      - { name: "Mode", off: 0, enum: svm_mode }
+    status: inferred
+    ref: "stock HKMC_EngineerMode camera.SVM$d.onEvent: data[0] == 2 selects 97.5 MHz, anything else 111.8; the reply to svm-mode-request"
   - name: sys-sleep-boot-control
     dir: to_micom
     hdr: system_tx
@@ -3332,6 +3351,8 @@ messages:
 enums:
   auto_adjust: { auto: 1, manual: 2 }
   sub_tuner: { sub: 1 }
+  # The SVM test's frequency, as the engineering mode sends and reads it.
+  svm_mode: { mhz_111_8: 1, mhz_97_5: 2 }
   # The reverse of off_on_bit: the micom's answer to climate-auto-defog.
   off_on_bit_inverted: { "on": 0, "off": 1 }
   brightness_button: { released: 0, up: 1, down: 2 }
