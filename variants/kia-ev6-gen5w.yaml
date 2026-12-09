@@ -173,7 +173,187 @@ keys:
         down: KEY_VOLUMEDOWN,
       }
 
-signals:
+
+profile:
+  - name: poll # answered by the 31-byte EV power block
+    every: 1s
+    frame: "ff 88 0c 01 0c 5c 00 01 2b"
+    status: captured
+    ref: "logcat MicomD 2026-10-16; strace 2026-11-07 identical"
+  # Not an ack: the cluster's TBTSubInfo, func 0x0D03. Remaining distance and
+  # ETA (invalid: no route), then the compass, byte 3 = heading / 7.5 degrees.
+  # The capture's 0e (105 degrees; 1d in the 2026-11-07 strace) was the car's
+  # heading then, so replaying it shows a wrong compass. With -input, the
+  # cluster-sub-info message replaces it while a client feeds it.
+  - name: ack
+    every: 600ms
+    frame: "ff 8f 0d 01 0d 03 00 0a ff ff ff 0e 03 ff ff 03 ff 76"
+    status: captured
+    ref: "logcat MicomD 2026-10-16"
+  # The same with the compass as 3f, "no heading", as stock sends when its
+  # route ends. Not captured yet: only with -code-profile.
+  - name: tbt-sub-info
+    every: 600ms
+    frame: "ff 8f 0d 01 0d 03 00 0a ff ff ff 3f 03 ff ff 03 ff 47"
+    opt_in: code
+    replaces: ack
+    status: code
+    ref: "stock GpmNaviTBTManager / ClusterService$NaviCluster TBTSubInfo packer (hmg_nemesis projection-tbt, stock automotive-service smali)"
+  # The two frames whose payload follows the wall clock: only with -clock,
+  # as a wrong time may be stored by the car.
+  # clock-sec is HEVService's HU clock for the car's charge scheduling:
+  # weekday bit, hour << 3, minute, second, 80. The first capture
+  # (Friday 20:01) had 04 a0 01, the 2026-11-07 strace (Saturday 20:20:50)
+  # 02 a0 14 32 80.
+  - name: clock-sec
+    every: 1s
+    opt_in: clock
+    template: "ff 88 0c 01 0c 09 00 06 {weekday_bit} {hour_shl3} {minute} {second} 80 .."
+    status: captured
+    ref: "logcat MicomD 2026-10-16 20:01:16-17; stock micomd strace 2026-11-07; stock HEVService clock (0x0C09, CAN DB generation 2)"
+  - name: clock
+    every: 1s
+    opt_in: clock
+    template: "ff c2 43 00 43 33 00 0c 02 02 {hour} {minute} {second} {month} 01 {year2} {day} 00 02 .."
+    status: captured
+    ref: "logcat MicomD 2026-10-16 20:01; strace 2026-11-07 matches the unit's clock"
+
+# What the control socket may send when asked, with -allow-variant (inferred
+# ones also need -allow-inferred). Captured from the stock micomd (strace on
+# its UART) on a source switch: 0x020B AV mute set, 0x0201 mode (0e Media,
+# 01 Radio), 0x0203 volume, then 0.2-1.3 s later 0x0238 AV mute release,
+# which the micom answers with 0x820B. The 0x0201 modes are stock's
+# AudioMode: 01 AM, 0e Bluetooth streaming, 09 USB, 12 MUSIC.
+send:
+  - {
+      name: av-mute-set,
+      frame: "ff 85 02 01 02 0b 00 03 02 01 70",
+      status: captured,
+      ref: "stock micomd strace, source switch",
+    }
+  - {
+      name: mode-bt-stream,
+      frame: "ff 85 02 01 02 01 00 03 0e 00 77",
+      status: captured,
+      ref: "stock micomd strace, source switch (Media); AudioMode BT_STREAM",
+    }
+  - {
+      name: mode-am,
+      frame: "ff 85 02 01 02 01 00 03 01 00 78",
+      status: captured,
+      ref: "stock micomd strace, source switch (Radio); AudioMode AM",
+    }
+  - {
+      name: av-mute-release,
+      frame: "ff 85 02 01 02 38 00 03 02 00 42",
+      status: captured,
+      ref: "stock micomd strace, source switch",
+    }
+  # The link-up: until a SoC sends it after the micom's own reset, the micom
+  # sends the SoC nothing (-boot-mode-request sends it without waiting).
+  - {
+      name: boot-mode-request,
+      frame: "ff 8a 01 01 01 01 00 01 74",
+      status: code,
+      ref: "SystemService.requestBootMode: sendPacket(-118, 1, 0x101), again after 2000 ms; EV6 micom firmware: dispatcher cmd 0x01 sets the link flag and answers 0x8101 with its last mode, mute and volume (firmware emulation)",
+    }
+  # Stock's start-up reads (status only; each sent by its own micomd flag):
+  # the climate's All_Datc_Req, the body's B-CAN validity check then its
+  # All_B_CAN_Req, and the settings' read-all of the units group.
+  - {
+      name: climate-status-request,
+      frame: "ff c2 43 00 43 00 00 02 01 3e",
+      status: inferred,
+      ref: "DATCService All_Datc_Req (TE_TX_IL 0x00, [01]) 500 ms after IGN1 on, once more 1.5 s later; answered by All_Datc_Resp (0x00); the EV6 micom firmware answers it in emulation (cmd 0x00, 90 bytes)",
+    }
+  - {
+      name: bcan-valid-request,
+      frame: "ff 8e 0b 01 0b c7 00 02 c7 72",
+      status: inferred,
+      ref: "BCMService B-CAN validity request (0x0bc7 [c7]) at micom ready, every 1 s until 0x8bc7 [1] = 1; the EV6 micom firmware answers it in emulation (cmd 0xc7, 3 bytes)",
+    }
+  - {
+      name: body-status-request,
+      frame: "ff c1 44 00 44 05 00 01 3a",
+      status: inferred,
+      ref: "BCMService All_B_CAN_Req (TE_TX_IL 0x05, empty) once B-CAN is valid; answered by ALL_BCM_Resp (0xc40c); the EV6 micom firmware answers it in emulation (cmd 0x0c, 102 bytes)",
+    }
+  - {
+      name: usm-units-request,
+      frame: "ff 92 11 01 11 11 00 03 fa fa 7e",
+      status: inferred,
+      ref: "USMService read-all (0x1111 Unit_SET_C_REQ [fa fa]) 2 s after IGN on; answered by 0x9111 with [0] = fa; the EV6 micom firmware answers it in emulation (cmd 0x11, 8 bytes)",
+    }
+  # Two of HEVService's CAN DB generation > 0 reads (it also reads 0x0c4a-
+  # 0x0c52 and 0x0c55): the schedules, otherwise sent only on change.
+  - {
+      name: ev-schedule-settings-request,
+      frame: "ff 88 0c 01 0c 53 00 01 24",
+      status: inferred,
+      ref: "HEVService requestInitG3Messages (CAN DB generation > 0, at micom ready): func 0x0c53, empty payload; answered by 0x8c53; the EV6 micom firmware answers it in emulation (cmd 0x53, 8 bytes)",
+    }
+  - {
+      name: ev-charge-window-request,
+      frame: "ff 88 0c 01 0c 54 00 01 23",
+      status: inferred,
+      ref: "HEVService requestInitG3Messages (CAN DB generation > 0, at micom ready): func 0x0c54, empty payload; answered by 0x8c54; the EV6 micom firmware answers it in emulation (cmd 0x54, 8 bytes)",
+    }
+  - {
+      name: mode-usb,
+      frame: "ff 85 02 01 02 01 00 03 09 00 70",
+      status: inferred,
+      ref: "MicomAudioService audio mode USB",
+    }
+  - {
+      name: mode-music,
+      frame: "ff 85 02 01 02 01 00 03 12 00 6b",
+      status: inferred,
+      ref: "MicomAudioService audio mode MUSIC",
+    }
+  - {
+      name: av-mute-release-0b,
+      frame: "ff 85 02 01 02 0b 00 03 02 00 71",
+      status: inferred,
+      ref: "0x020B mute control: AV, RELEASE",
+    }
+  - {
+      name: amp-mute-release,
+      frame: "ff 85 02 01 02 0b 00 03 01 00 72",
+      status: inferred,
+      ref: "0x020B mute control: AMP, RELEASE",
+    }
+  - {
+      name: amp-mute-set,
+      frame: "ff 85 02 01 02 0b 00 03 01 01 73",
+      status: inferred,
+      ref: "0x020B mute control: AMP, SET",
+    }
+
+# The cluster's turn-by-turn guidance and compass, filled in from -input
+# (docs/messages.md). Layouts are the stock packers', never captured, so
+# status code: they also need -allow-inferred. The 16-bit integers are big
+# endian: the micom firmware reads them so (in emulation) before repacking
+# them onto CAN.
+# Here rather than in the family base because cluster-sub-info owns this
+# car's ack profile entry, and tbt-turn's end names it.
+messages:
+  # The family's DATC dumps of the climate panel frames these signals read; their refs are in the signals'.
+  - { name: DATC_AcDisp, remove: true } # read by climate-ac
+  - { name: DATC_ModeDisp, remove: true } # read by climate-airflow
+  - { name: DATC_AutoDisp, remove: true } # read by climate-auto
+  - { name: DATC_MltAutoBlrTxt, remove: true } # read by climate-auto-level
+  - { name: DATC_AutoStep, remove: true } # read by climate-auto-level-inverse
+  - { name: DATC_DrTempDispF, remove: true } # read by climate-driver-set
+  - { name: DATC_DrTempDispC, remove: true } # read by climate-driver-set-c
+  - { name: DATC_MainBlowerDisp, remove: true } # read by climate-fan
+  - { name: DATC_HeatDisp, remove: true } # read by climate-heat
+  - { name: DATC_OpSts, remove: true } # read by climate-on
+  - { name: DATC_PsTempDispF, remove: true } # read by climate-passenger-set
+  - { name: DATC_PsTempDispC, remove: true } # read by climate-passenger-set-c
+  - { name: DATC_SyncDisp, remove: true } # read by climate-zones
+  # Signals: one-byte state frames written with a kind (flag, enum, number, fan, bits, burst) instead of fields. Each
+  # reads as a line of text, may set a CarClimate field (state:), and is one field, named as the message, that
+  # requires and from: can name.
   # The climate panel. One change arrives as a burst of fields, 1b 01 ... 1b 00.
   - name: climate-burst
     hdr: climate_panel
@@ -196,7 +376,7 @@ signals:
         0xfe: { text: "HI", state: -2 },
       }
     state: driver_set_half_c
-    ref: "DATCService DrTempDispC / PsTempDispC (C = raw * 0.5 + 14; 1 LO, 254 HI)"
+    ref: "DATCService DrTempDispC / PsTempDispC (C = raw * 0.5 + 14; 1 LO, 254 HI); DATC_DrTempDispC: stock UNIDatcProtocol TE_RX_IL ordinal 5 (func 0xc305); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 0 bits 0..7 changes; same source in TM_PE_H, SK3_22_E"
   - name: climate-driver-set
     hdr: climate_panel
     cmd: 0x07
@@ -204,6 +384,7 @@ signals:
     number: { add: 56, range: [2, 36], format: "%d F" }
     values: *setc
     state: driver_set_f
+    ref: "DATC_DrTempDispF: stock UNIDatcProtocol TE_RX_IL ordinal 7 (func 0xc307); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 2 bits 0..7 changes; same source in TM_PE_H, SK3_22_E"
   - name: climate-passenger-set-c
     hdr: climate_panel
     cmd: 0x09
@@ -211,6 +392,7 @@ signals:
     number: { add: 28, div: 2, range: [2, 36], format: "%g C" }
     values: *setc
     state: passenger_set_half_c
+    ref: "DATC_PsTempDispC: stock UNIDatcProtocol TE_RX_IL ordinal 9 (func 0xc309); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 4 bits 0..7 changes"
   - name: climate-passenger-set
     hdr: climate_panel
     cmd: 0x0b
@@ -218,6 +400,7 @@ signals:
     number: { add: 56, range: [2, 36], format: "%d F" }
     values: *setc
     state: passenger_set_f
+    ref: "DATC_PsTempDispF: stock UNIDatcProtocol TE_RX_IL ordinal 11 (func 0xc30b); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 6 bits 0..7 changes"
   - name: climate-airflow
     hdr: climate_panel
     cmd: 0x0d
@@ -233,6 +416,7 @@ signals:
         8: "auto",
       }
     state: airflow
+    ref: "DATC_ModeDisp: stock UNIDatcProtocol TE_RX_IL ordinal 13 (func 0xc30d); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 0 bits 0..3 changes; same source in TM_PE_H, SK3_22_E"
   - {
       name: climate-auto,
       hdr: climate_panel,
@@ -240,6 +424,7 @@ signals:
       label: "Climate auto",
       flag: { on: 1, off: 0 },
       state: auto,
+      ref: "DATC_AutoDisp: stock UNIDatcProtocol TE_RX_IL ordinal 15 (func 0xc30f); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 1 bits 0..1 changes; same source in TM_PE_H, SK3_22_E",
     }
   - {
       name: climate-ac,
@@ -248,6 +433,7 @@ signals:
       label: "Climate A/C",
       flag: { on: 1, off: 0 },
       state: ac,
+      ref: "DATC_AcDisp: stock UNIDatcProtocol TE_RX_IL ordinal 17 (func 0xc311); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 2 bits 0..1 changes; same source in TM_PE_H, SK3_22_E",
     }
   - name: climate-fan
     hdr: climate_panel
@@ -255,6 +441,7 @@ signals:
     label: "Climate fan"
     fan: { off: 0x00, auto: 0x0a, levels: [2, 9] } # levels 1 to 8
     state: fan
+    ref: "DATC_MainBlowerDisp: stock UNIDatcProtocol TE_RX_IL ordinal 21 (func 0xc315); the EV6 firmware sends it in emulation when CAN 0x384 byte 3 bits 0..3 changes; other builds: DE_22_E CAN 0x132 byte 7 bits 0..3; TM_PE_H CAN 0x132 byte 7 bits 0..3; SK3_22_E CAN 0x132 byte 7 bits 0..3"
   - {
       name: climate-driver-only,
       hdr: climate_panel,
@@ -278,12 +465,14 @@ signals:
     label: "Climate zones"
     flag: { on: 1, off: "*", on_text: "synced", off_text: "independent" }
     state: zones_synced
+    ref: "DATC_SyncDisp: stock UNIDatcProtocol TE_RX_IL ordinal 39 (func 0xc327); the TM_PE_H firmware sends it in emulation when CAN 0x134 byte 3 bits 0..3 changes"
   - {
       name: climate-heat,
       hdr: climate_panel,
       cmd: 0x33,
       label: "Climate heat",
       flag: { on: 1, off: 0 },
+      ref: "DATC_HeatDisp: stock UNIDatcProtocol TE_RX_IL ordinal 51 (func 0xc333); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 0..1 changes",
     }
   # The climate system on or off (stock DATC_OpSts: 0 power off, 1 on,
   # 2 off), and the panel's climate key asking the HU for its climate
@@ -295,7 +484,7 @@ signals:
       label: "Climate",
       flag: { on: 1, off: "*" },
       state: "on",
-      ref: "stock DATCService DATC_OpSts; 00 and 01 seen",
+      ref: "stock DATCService DATC_OpSts; 00 and 01 seen; DATC_OpSts: stock UNIDatcProtocol TE_RX_IL ordinal 18 (func 0xc312); the EV6 firmware sends it in emulation when CAN 0x383 byte 4 bits 0..2 changes; same source in NE1_E (Ioniq 5)",
     }
   - {
       name: climate-key,
@@ -312,12 +501,14 @@ signals:
     label: "Climate auto level"
     number: { add: -1, format: "%d", wrap: true } # 00 reads as 255, as it always did
     values: { 0x01: "off" }
+    ref: "DATC_MltAutoBlrTxt: stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5)"
   - name: climate-auto-level-inverse
     hdr: climate_panel
     cmd: 0x50
     label: "Climate auto level (inverse)"
     number: { mul: -1, add: 5, format: "%d" }
     values: { 0x01: "off" }
+    ref: "DATC_AutoStep: stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5)"
 
   # Seat heat: 02 off, 06 to 08 levels 1 to 3; repeated on the body node.
   # 03 to 05 are ventilation levels 1 to 3: from Gen5W Basic Seat Comfort
@@ -735,169 +926,7 @@ signals:
 # ack payload is not constant: a strace of 2026-11-07 has ack byte 3 = 1d, so
 # it carries state. The 1 s status frame Android sent beside them is the
 # cluster's position (cluster-position, below): not routine, never replayed.
-profile:
-  - name: poll # answered by the 31-byte EV power block
-    every: 1s
-    frame: "ff 88 0c 01 0c 5c 00 01 2b"
-    status: captured
-    ref: "logcat MicomD 2026-10-16; strace 2026-11-07 identical"
-  # Not an ack: the cluster's TBTSubInfo, func 0x0D03. Remaining distance and
-  # ETA (invalid: no route), then the compass, byte 3 = heading / 7.5 degrees.
-  # The capture's 0e (105 degrees; 1d in the 2026-11-07 strace) was the car's
-  # heading then, so replaying it shows a wrong compass. With -input, the
-  # cluster-sub-info message replaces it while a client feeds it.
-  - name: ack
-    every: 600ms
-    frame: "ff 8f 0d 01 0d 03 00 0a ff ff ff 0e 03 ff ff 03 ff 76"
-    status: captured
-    ref: "logcat MicomD 2026-10-16"
-  # The same with the compass as 3f, "no heading", as stock sends when its
-  # route ends. Not captured yet: only with -code-profile.
-  - name: tbt-sub-info
-    every: 600ms
-    frame: "ff 8f 0d 01 0d 03 00 0a ff ff ff 3f 03 ff ff 03 ff 47"
-    opt_in: code
-    replaces: ack
-    status: code
-    ref: "stock GpmNaviTBTManager / ClusterService$NaviCluster TBTSubInfo packer (hmg_nemesis projection-tbt, stock automotive-service smali)"
-  # The two frames whose payload follows the wall clock: only with -clock,
-  # as a wrong time may be stored by the car.
-  # clock-sec is HEVService's HU clock for the car's charge scheduling:
-  # weekday bit, hour << 3, minute, second, 80. The first capture
-  # (Friday 20:01) had 04 a0 01, the 2026-11-07 strace (Saturday 20:20:50)
-  # 02 a0 14 32 80.
-  - name: clock-sec
-    every: 1s
-    opt_in: clock
-    template: "ff 88 0c 01 0c 09 00 06 {weekday_bit} {hour_shl3} {minute} {second} 80 .."
-    status: captured
-    ref: "logcat MicomD 2026-10-16 20:01:16-17; stock micomd strace 2026-11-07; stock HEVService clock (0x0C09, CAN DB generation 2)"
-  - name: clock
-    every: 1s
-    opt_in: clock
-    template: "ff c2 43 00 43 33 00 0c 02 02 {hour} {minute} {second} {month} 01 {year2} {day} 00 02 .."
-    status: captured
-    ref: "logcat MicomD 2026-10-16 20:01; strace 2026-11-07 matches the unit's clock"
 
-# What the control socket may send when asked, with -allow-variant (inferred
-# ones also need -allow-inferred). Captured from the stock micomd (strace on
-# its UART) on a source switch: 0x020B AV mute set, 0x0201 mode (0e Media,
-# 01 Radio), 0x0203 volume, then 0.2-1.3 s later 0x0238 AV mute release,
-# which the micom answers with 0x820B. The 0x0201 modes are stock's
-# AudioMode: 01 AM, 0e Bluetooth streaming, 09 USB, 12 MUSIC.
-send:
-  - {
-      name: av-mute-set,
-      frame: "ff 85 02 01 02 0b 00 03 02 01 70",
-      status: captured,
-      ref: "stock micomd strace, source switch",
-    }
-  - {
-      name: mode-bt-stream,
-      frame: "ff 85 02 01 02 01 00 03 0e 00 77",
-      status: captured,
-      ref: "stock micomd strace, source switch (Media); AudioMode BT_STREAM",
-    }
-  - {
-      name: mode-am,
-      frame: "ff 85 02 01 02 01 00 03 01 00 78",
-      status: captured,
-      ref: "stock micomd strace, source switch (Radio); AudioMode AM",
-    }
-  - {
-      name: av-mute-release,
-      frame: "ff 85 02 01 02 38 00 03 02 00 42",
-      status: captured,
-      ref: "stock micomd strace, source switch",
-    }
-  # The link-up: until a SoC sends it after the micom's own reset, the micom
-  # sends the SoC nothing (-boot-mode-request sends it without waiting).
-  - {
-      name: boot-mode-request,
-      frame: "ff 8a 01 01 01 01 00 01 74",
-      status: code,
-      ref: "SystemService.requestBootMode: sendPacket(-118, 1, 0x101), again after 2000 ms; EV6 micom firmware: dispatcher cmd 0x01 sets the link flag and answers 0x8101 with its last mode, mute and volume (firmware emulation)",
-    }
-  # Stock's start-up reads (status only; each sent by its own micomd flag):
-  # the climate's All_Datc_Req, the body's B-CAN validity check then its
-  # All_B_CAN_Req, and the settings' read-all of the units group.
-  - {
-      name: climate-status-request,
-      frame: "ff c2 43 00 43 00 00 02 01 3e",
-      status: inferred,
-      ref: "DATCService All_Datc_Req (TE_TX_IL 0x00, [01]) 500 ms after IGN1 on, once more 1.5 s later; answered by All_Datc_Resp (0x00); the EV6 micom firmware answers it in emulation (cmd 0x00, 90 bytes)",
-    }
-  - {
-      name: bcan-valid-request,
-      frame: "ff 8e 0b 01 0b c7 00 02 c7 72",
-      status: inferred,
-      ref: "BCMService B-CAN validity request (0x0bc7 [c7]) at micom ready, every 1 s until 0x8bc7 [1] = 1; the EV6 micom firmware answers it in emulation (cmd 0xc7, 3 bytes)",
-    }
-  - {
-      name: body-status-request,
-      frame: "ff c1 44 00 44 05 00 01 3a",
-      status: inferred,
-      ref: "BCMService All_B_CAN_Req (TE_TX_IL 0x05, empty) once B-CAN is valid; answered by ALL_BCM_Resp (0xc40c); the EV6 micom firmware answers it in emulation (cmd 0x0c, 102 bytes)",
-    }
-  - {
-      name: usm-units-request,
-      frame: "ff 92 11 01 11 11 00 03 fa fa 7e",
-      status: inferred,
-      ref: "USMService read-all (0x1111 Unit_SET_C_REQ [fa fa]) 2 s after IGN on; answered by 0x9111 with [0] = fa; the EV6 micom firmware answers it in emulation (cmd 0x11, 8 bytes)",
-    }
-  # Two of HEVService's CAN DB generation > 0 reads (it also reads 0x0c4a-
-  # 0x0c52 and 0x0c55): the schedules, otherwise sent only on change.
-  - {
-      name: ev-schedule-settings-request,
-      frame: "ff 88 0c 01 0c 53 00 01 24",
-      status: inferred,
-      ref: "HEVService requestInitG3Messages (CAN DB generation > 0, at micom ready): func 0x0c53, empty payload; answered by 0x8c53; the EV6 micom firmware answers it in emulation (cmd 0x53, 8 bytes)",
-    }
-  - {
-      name: ev-charge-window-request,
-      frame: "ff 88 0c 01 0c 54 00 01 23",
-      status: inferred,
-      ref: "HEVService requestInitG3Messages (CAN DB generation > 0, at micom ready): func 0x0c54, empty payload; answered by 0x8c54; the EV6 micom firmware answers it in emulation (cmd 0x54, 8 bytes)",
-    }
-  - {
-      name: mode-usb,
-      frame: "ff 85 02 01 02 01 00 03 09 00 70",
-      status: inferred,
-      ref: "MicomAudioService audio mode USB",
-    }
-  - {
-      name: mode-music,
-      frame: "ff 85 02 01 02 01 00 03 12 00 6b",
-      status: inferred,
-      ref: "MicomAudioService audio mode MUSIC",
-    }
-  - {
-      name: av-mute-release-0b,
-      frame: "ff 85 02 01 02 0b 00 03 02 00 71",
-      status: inferred,
-      ref: "0x020B mute control: AV, RELEASE",
-    }
-  - {
-      name: amp-mute-release,
-      frame: "ff 85 02 01 02 0b 00 03 01 00 72",
-      status: inferred,
-      ref: "0x020B mute control: AMP, RELEASE",
-    }
-  - {
-      name: amp-mute-set,
-      frame: "ff 85 02 01 02 0b 00 03 01 01 73",
-      status: inferred,
-      ref: "0x020B mute control: AMP, SET",
-    }
-
-# The cluster's turn-by-turn guidance and compass, filled in from -input
-# (docs/messages.md). Layouts are the stock packers', never captured, so
-# status code: they also need -allow-inferred. The 16-bit integers are big
-# endian: the micom firmware reads them so (in emulation) before repacking
-# them onto CAN.
-# Here rather than in the family base because cluster-sub-info owns this
-# car's ack profile entry, and tbt-turn's end names it.
-messages:
   # TBTInfo, func 0x0D04: the next maneuver.
   - name: tbt-turn
     dir: to_micom
@@ -1723,19 +1752,6 @@ messages:
   # SYSTEM_STATE_IGN1/ALTL/FUELWANING). IGN1 went 00 at ACC off and 01 at
   # ACC on in the captures; ALT-L is the DC-DC on an EV, so the car READY.
   # (The micom firmware also feeds 0x810a into its CAN rheostat selection.)
-  # The gear (also the gear signal), so a to_micom message can require it.
-  - name: "Gear"
-    dir: from_micom
-    hdr: gear_node
-    cmd: 0x4a
-    length: 1
-    fields:
-      - { name: "Gear", off: 0, enum: gear }
-    status: captured
-    ref: "every shift among P/D/N/R live on an EV6, 2026-11-10, each more than once"
-    examples:
-      - { payload: "00", expect: { "Gear": "park" } }
-      - { payload: "07", expect: { "Gear": "reverse" } }
   - name: "IGN1"
     dir: from_micom
     hdr: system_rx
@@ -2635,7 +2651,7 @@ messages:
       - { name: action, off: 0, enum: charge_door }
     on_change: false
     min_interval: 5s
-    requires: [{ field: Gear, in: [park] }]
+    requires: [{ field: gear, in: [park] }]
     dangerous: "opens or closes the charge port door"
     status: captured
     ref: "service call com.hkmc.micom.bcm 84 on an EV6 in P (2026-12-09): i32 0 sent 1 and the door opened, charge-port 1 after 0.6 s; i32 1 sent 2 and it closed, charge-port 2 after 2 s"
@@ -3552,7 +3568,6 @@ enums:
   charge_door: { open: 1, close: 2 }
   # As the window switch reports them (window-driver-switch).
   window_cmd: { step_down: 1, step_up: 2, auto_down: 5, auto_up: 6 }
-  gear: { park: 0x00, drive: 0x05, neutral: 0x06, reverse: 0x07 }
   climate_step: { up: 1, down: 2 }
   # As climate-airflow decodes them; the screen offers no off, defrost or auto here.
   climate_airflow_set: { face: 1, face_and_feet: 2, feet: 3, feet_and_defrost: 4 }

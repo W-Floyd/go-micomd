@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 83 |
-| 🟡 code | 330 |
+| 🟢 captured | 82 |
+| 🟡 code | 317 |
 | 🟠 inferred | 8 |
 
 Not yet backed by a capture:
@@ -128,26 +128,13 @@ Not yet backed by a capture:
 | USM_DigitalKey_Info_M_RESP | `11 92 ?? 91` | 0x1e | 🟡 code | stock USMService.onEvent: Item 1-6 (or 0xfa for all) says which of Manufacturer (byte 1), VendorCode (bytes 2-4), Serial (bytes 5-8), Year, Month, Date the reply carries, each big-endian at its own offset; the string fields are the stock hex of those bytes; the field per offset is from the odex iput-quick offsets resolved against USMService's field layout (VendorCode precedes Serial); the EV6 firmware answers request 0x111e in emulation with 14 bytes |
 | USM_UserProfile_Rx_NFC_2_M_RESP | `11 92 ?? 91` | 0x1f | 🟡 code | stock USMService.onEvent: all 8 bytes are UserProfile PhoneNumber, little-endian, which the SoC formats as hex (%08X of bytes 0-3, then %X of bytes 4-7), shown as two halves; the stock's %X drops leading zeros, these halves keep them; the EV6 firmware answers request 0x111f in emulation with 8 bytes |
 | DATC_Clu_OutTempC | `43 c2 00 c3` | 0x01 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 1 (func 0xc301); the EV6 firmware sends it in emulation when CAN 0x226 byte 3 bits 0..7 changes; other builds: DE_22_E CAN 0x1DF byte 0 bits 0..7; TM_PE_H CAN 0x1DF byte 0 bits 0..7; MQ4_22_P CAN 0x1DF byte 0 bits 0..7; SK3_22_E CAN 0x1DF byte 0 bits 0..7 |
-| DATC_DrTempDispC | `43 c2 00 c3` | 0x05 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 5 (func 0xc305); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 0 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_DrTempDispF | `43 c2 00 c3` | 0x07 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 7 (func 0xc307); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 2 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_PsTempDispC | `43 c2 00 c3` | 0x09 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 9 (func 0xc309); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 4 bits 0..7 changes |
-| DATC_PsTempDispF | `43 c2 00 c3` | 0x0b | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 11 (func 0xc30b); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 6 bits 0..7 changes |
-| DATC_ModeDisp | `43 c2 00 c3` | 0x0d | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 13 (func 0xc30d); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 0 bits 0..3 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_AutoDisp | `43 c2 00 c3` | 0x0f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 15 (func 0xc30f); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 1 bits 0..1 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_AcDisp | `43 c2 00 c3` | 0x11 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 17 (func 0xc311); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 2 bits 0..1 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_OpSts | `43 c2 00 c3` | 0x12 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 18 (func 0xc312); the EV6 firmware sends it in emulation when CAN 0x383 byte 4 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
 | DATC_AutoDefogBlink | `43 c2 00 c3` | 0x14 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 20 (func 0xc314); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 5 bits 0..1 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_MainBlowerDisp | `43 c2 00 c3` | 0x15 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 21 (func 0xc315); the EV6 firmware sends it in emulation when CAN 0x384 byte 3 bits 0..3 changes; other builds: DE_22_E CAN 0x132 byte 7 bits 0..3; TM_PE_H CAN 0x132 byte 7 bits 0..3; SK3_22_E CAN 0x132 byte 7 bits 0..3 |
 | DATC_AirCleaningSystemStatus | `43 c2 00 c3` | 0x1a | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 26 (func 0xc31a); the MQ4_22_P firmware sends it in emulation when CAN 0x32D byte 3 bits 0..1 changes |
 | DATC_SelfDiagDisp | `43 c2 00 c3` | 0x21 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 33 (func 0xc321); the EV6 firmware sends it in emulation when CAN 0x384 byte 5 bits 0..7 changes; other builds: DE_22_E CAN 0x133 byte 1 bits 0..7; TM_PE_H CAN 0x133 byte 1 bits 0..7; SK3_22_E CAN 0x133 byte 1 bits 0..7 |
 | DATC_DiagMode | `43 c2 00 c3` | 0x22 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 34 (func 0xc322); the DE_22_E firmware sends it in emulation when CAN 0x133 byte 0 bits 0..1 changes; same source in TM_PE_H, SK3_22_E |
 | DATC_Variant | `43 c2 00 c3` | 0x26 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 38 (func 0xc326); the DE_22_E firmware sends it in emulation when CAN 0x133 byte 7 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_SyncDisp | `43 c2 00 c3` | 0x27 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 39 (func 0xc327); the TM_PE_H firmware sends it in emulation when CAN 0x134 byte 3 bits 0..3 changes |
 | CF_DATC_Option1 | `43 c2 00 c3` | 0x30 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 48 (func 0xc330); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 4 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
-| DATC_HeatDisp | `43 c2 00 c3` | 0x33 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 51 (func 0xc333); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 0..1 changes |
 | CF_DATC_Option3 | `43 c2 00 c3` | 0x39 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 57 (func 0xc339); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 6 bits 0..7 changes; same source in TM_PE_H |
-| DATC_MltAutoBlrTxt | `43 c2 00 c3` | 0x4f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
-| DATC_AutoStep | `43 c2 00 c3` | 0x50 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5) |
 | Status flag | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService status-flag setter; seen live as 57 00 NN |
 | Charge time estimate, DC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x0e QC_REM_TIME: a DC fast charge's time to full, while not charging; 10-41 seen |
 | Charge time estimate, AC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x13 SC_REM_TIME_EVSE_PHEV, an EV's NOT_CHAR_EVSE_REM_TIME (CAN DB generation > 0): a wallbox's time to full, while not charging; 20-220 seen, rising as the charge fell |
@@ -468,7 +455,6 @@ Not yet backed by a capture:
 | dvd_region | **0** worldwide<br>**1** us<br>**2** eur<br>**3** kor<br>**4** c_s_america<br>**5** rus<br>**6** chn | Variant code: DVD region |
 | external_amp | **0** actune<br>**1** lexicon | Variant code: External amp |
 | fuel_type | **0** none<br>**1** gas<br>**2** lpg<br>**3** diesel<br>**4** ffv | Fuel type: Type |
-| gear | **0** park<br>**5** drive<br>**6** neutral<br>**7** reverse | Gear: Gear |
 | gui_theme | **0** default<br>**1** hyundai<br>**2** kia<br>**3** white<br>**4** black<br>**5** genesis | hu-theme: theme |
 | heater_cmd | **0** off<br>**1** on | vr-wheel-heat: value |
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
@@ -3106,126 +3092,6 @@ packet-beta
 0-7: "DATC_Clu_OutTempC"
 ```
 
-#### DATC_DrTempDispC
-
-cmd `0x05`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 5 (func 0xc305); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 0 bits 0..7 changes; same source in TM_PE_H, SK3_22_E
-
-| Field | At |
-| --- | --- |
-| DATC_DrTempDispC | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_DrTempDispC"
-```
-
-#### DATC_DrTempDispF
-
-cmd `0x07`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 7 (func 0xc307); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 2 bits 0..7 changes; same source in TM_PE_H, SK3_22_E
-
-| Field | At |
-| --- | --- |
-| DATC_DrTempDispF | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_DrTempDispF"
-```
-
-#### DATC_PsTempDispC
-
-cmd `0x09`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 9 (func 0xc309); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 4 bits 0..7 changes
-
-| Field | At |
-| --- | --- |
-| DATC_PsTempDispC | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_PsTempDispC"
-```
-
-#### DATC_PsTempDispF
-
-cmd `0x0b`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 11 (func 0xc30b); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 6 bits 0..7 changes
-
-| Field | At |
-| --- | --- |
-| DATC_PsTempDispF | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_PsTempDispF"
-```
-
-#### DATC_ModeDisp
-
-cmd `0x0d`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 13 (func 0xc30d); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 0 bits 0..3 changes; same source in TM_PE_H, SK3_22_E
-
-| Field | At |
-| --- | --- |
-| DATC_ModeDisp | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_ModeDisp"
-```
-
-#### DATC_AutoDisp
-
-cmd `0x0f`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 15 (func 0xc30f); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 1 bits 0..1 changes; same source in TM_PE_H, SK3_22_E
-
-| Field | At |
-| --- | --- |
-| DATC_AutoDisp | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_AutoDisp"
-```
-
-#### DATC_AcDisp
-
-cmd `0x11`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 17 (func 0xc311); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 2 bits 0..1 changes; same source in TM_PE_H, SK3_22_E
-
-| Field | At |
-| --- | --- |
-| DATC_AcDisp | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_AcDisp"
-```
-
-#### DATC_OpSts
-
-cmd `0x12`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 18 (func 0xc312); the EV6 firmware sends it in emulation when CAN 0x383 byte 4 bits 0..2 changes; same source in NE1_E (Ioniq 5)
-
-| Field | At |
-| --- | --- |
-| DATC_OpSts | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_OpSts"
-```
-
 #### DATC_AutoDefogBlink
 
 cmd `0x14`, length 1 · 🟡 code
@@ -3239,21 +3105,6 @@ cmd `0x14`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "DATC_AutoDefogBlink"
-```
-
-#### DATC_MainBlowerDisp
-
-cmd `0x15`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 21 (func 0xc315); the EV6 firmware sends it in emulation when CAN 0x384 byte 3 bits 0..3 changes; other builds: DE_22_E CAN 0x132 byte 7 bits 0..3; TM_PE_H CAN 0x132 byte 7 bits 0..3; SK3_22_E CAN 0x132 byte 7 bits 0..3
-
-| Field | At |
-| --- | --- |
-| DATC_MainBlowerDisp | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_MainBlowerDisp"
 ```
 
 #### DATC_AirCleaningSystemStatus
@@ -3316,21 +3167,6 @@ packet-beta
 0-7: "DATC_Variant"
 ```
 
-#### DATC_SyncDisp
-
-cmd `0x27`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 39 (func 0xc327); the TM_PE_H firmware sends it in emulation when CAN 0x134 byte 3 bits 0..3 changes
-
-| Field | At |
-| --- | --- |
-| DATC_SyncDisp | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_SyncDisp"
-```
-
 #### CF_DATC_Option1
 
 cmd `0x30`, length 1 · 🟡 code
@@ -3344,21 +3180,6 @@ cmd `0x30`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "CF_DATC_Option1"
-```
-
-#### DATC_HeatDisp
-
-cmd `0x33`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 51 (func 0xc333); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 0..1 changes
-
-| Field | At |
-| --- | --- |
-| DATC_HeatDisp | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_HeatDisp"
 ```
 
 #### CF_DATC_Option3
@@ -3389,36 +3210,6 @@ cmd `0x3b`, length 1 · 🟢 captured
 ```mermaid
 packet-beta
 0-7: "CF_Datc_DefLogic_USM_State"
-```
-
-#### DATC_MltAutoBlrTxt
-
-cmd `0x4f`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5)
-
-| Field | At |
-| --- | --- |
-| DATC_MltAutoBlrTxt | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_MltAutoBlrTxt"
-```
-
-#### DATC_AutoStep
-
-cmd `0x50`, length 1 · 🟡 code
-
-> stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5)
-
-| Field | At |
-| --- | --- |
-| DATC_AutoStep | byte 0 |
-
-```mermaid
-packet-beta
-0-7: "DATC_AutoStep"
 ```
 
 ### 0c 88 ?? 8c
@@ -4963,29 +4754,6 @@ cmd `0x33`, length 1 · 🟡 code
 packet-beta
 0-7: "ACC"
 ```
-
-### gear_node
-
-`50 c4 00 d0`: micomd capture, 2026-11-10, P/D/N/R shifts
-
-#### Gear
-
-cmd `0x4a`, length 1 · 🟢 captured
-
-> every shift among P/D/N/R live on an EV6, 2026-11-10, each more than once
-
-| Field | At | Enum |
-| --- | --- | --- |
-| Gear | byte 0 | gear |
-
-```mermaid
-packet-beta
-0-7: "Gear"
-```
-
-### system_rx
-
-`01 8a 01 81`: the CPU-alive request
 
 #### IGN1
 
@@ -8747,22 +8515,22 @@ packet-beta
 | Name | Header | Cmd | Kind | Label | State | Status | Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | climate-burst | `43 c2 00 c3` (climate_panel) | 0x1b | burst lines |  |  |  |  |
-| climate-driver-set-c | `43 c2 00 c3` (climate_panel) | 0x05 | number values | Climate driver set point | driver_set_half_c |  | DATCService DrTempDispC / PsTempDispC (C = raw * 0.5 + 14; 1 LO, 254 HI) |
-| climate-driver-set | `43 c2 00 c3` (climate_panel) | 0x07 | number values | Climate driver set point | driver_set_f |  |  |
-| climate-passenger-set-c | `43 c2 00 c3` (climate_panel) | 0x09 | number values | Climate passenger set point | passenger_set_half_c |  |  |
-| climate-passenger-set | `43 c2 00 c3` (climate_panel) | 0x0b | number values | Climate passenger set point | passenger_set_f |  |  |
-| climate-airflow | `43 c2 00 c3` (climate_panel) | 0x0d | enum | Climate airflow | airflow |  |  |
-| climate-auto | `43 c2 00 c3` (climate_panel) | 0x0f | flag | Climate auto | auto |  |  |
-| climate-ac | `43 c2 00 c3` (climate_panel) | 0x11 | flag | Climate A/C | ac |  |  |
-| climate-fan | `43 c2 00 c3` (climate_panel) | 0x15 | fan | Climate fan | fan |  |  |
+| climate-driver-set-c | `43 c2 00 c3` (climate_panel) | 0x05 | number values | Climate driver set point | driver_set_half_c |  | DATCService DrTempDispC / PsTempDispC (C = raw * 0.5 + 14; 1 LO, 254 HI); DATC_DrTempDispC: stock UNIDatcProtocol TE_RX_IL ordinal 5 (func 0xc305); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 0 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
+| climate-driver-set | `43 c2 00 c3` (climate_panel) | 0x07 | number values | Climate driver set point | driver_set_f |  | DATC_DrTempDispF: stock UNIDatcProtocol TE_RX_IL ordinal 7 (func 0xc307); the DE_22_E firmware sends it in emulation when CAN 0x131 byte 2 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
+| climate-passenger-set-c | `43 c2 00 c3` (climate_panel) | 0x09 | number values | Climate passenger set point | passenger_set_half_c |  | DATC_PsTempDispC: stock UNIDatcProtocol TE_RX_IL ordinal 9 (func 0xc309); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 4 bits 0..7 changes |
+| climate-passenger-set | `43 c2 00 c3` (climate_panel) | 0x0b | number values | Climate passenger set point | passenger_set_f |  | DATC_PsTempDispF: stock UNIDatcProtocol TE_RX_IL ordinal 11 (func 0xc30b); the TM_PE_H firmware sends it in emulation when CAN 0x131 byte 6 bits 0..7 changes |
+| climate-airflow | `43 c2 00 c3` (climate_panel) | 0x0d | enum | Climate airflow | airflow |  | DATC_ModeDisp: stock UNIDatcProtocol TE_RX_IL ordinal 13 (func 0xc30d); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 0 bits 0..3 changes; same source in TM_PE_H, SK3_22_E |
+| climate-auto | `43 c2 00 c3` (climate_panel) | 0x0f | flag | Climate auto | auto |  | DATC_AutoDisp: stock UNIDatcProtocol TE_RX_IL ordinal 15 (func 0xc30f); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 1 bits 0..1 changes; same source in TM_PE_H, SK3_22_E |
+| climate-ac | `43 c2 00 c3` (climate_panel) | 0x11 | flag | Climate A/C | ac |  | DATC_AcDisp: stock UNIDatcProtocol TE_RX_IL ordinal 17 (func 0xc311); the DE_22_E firmware sends it in emulation when CAN 0x132 byte 2 bits 0..1 changes; same source in TM_PE_H, SK3_22_E |
+| climate-fan | `43 c2 00 c3` (climate_panel) | 0x15 | fan | Climate fan | fan |  | DATC_MainBlowerDisp: stock UNIDatcProtocol TE_RX_IL ordinal 21 (func 0xc315); the EV6 firmware sends it in emulation when CAN 0x384 byte 3 bits 0..3 changes; other builds: DE_22_E CAN 0x132 byte 7 bits 0..3; TM_PE_H CAN 0x132 byte 7 bits 0..3; SK3_22_E CAN 0x132 byte 7 bits 0..3 |
 | climate-driver-only | `43 c2 00 c3` (climate_panel) | 0x19 | flag | Climate driver only | driver_only |  |  |
 | climate-recirculation | `43 c2 00 c3` (climate_panel) | 0x1e, 0x43 | flag | Climate recirculation | recirculation |  |  |
-| climate-zones | `43 c2 00 c3` (climate_panel) | 0x27 | flag | Climate zones | zones_synced |  |  |
-| climate-heat | `43 c2 00 c3` (climate_panel) | 0x33 | flag | Climate heat |  |  |  |
-| climate-on | `43 c2 00 c3` (climate_panel) | 0x12 | flag | Climate | on |  | stock DATCService DATC_OpSts; 00 and 01 seen |
+| climate-zones | `43 c2 00 c3` (climate_panel) | 0x27 | flag | Climate zones | zones_synced |  | DATC_SyncDisp: stock UNIDatcProtocol TE_RX_IL ordinal 39 (func 0xc327); the TM_PE_H firmware sends it in emulation when CAN 0x134 byte 3 bits 0..3 changes |
+| climate-heat | `43 c2 00 c3` (climate_panel) | 0x33 | flag | Climate heat |  |  | DATC_HeatDisp: stock UNIDatcProtocol TE_RX_IL ordinal 51 (func 0xc333); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 0..1 changes |
+| climate-on | `43 c2 00 c3` (climate_panel) | 0x12 | flag | Climate | on |  | stock DATCService DATC_OpSts; 00 and 01 seen; DATC_OpSts: stock UNIDatcProtocol TE_RX_IL ordinal 18 (func 0xc312); the EV6 firmware sends it in emulation when CAN 0x383 byte 4 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
 | climate-key | `43 c2 00 c3` (climate_panel) | 0x16 | flag | Climate key |  | 🟡 code | stock DATCService DATC_ClimateScnDisp -> the climate screen |
-| climate-auto-level | `43 c2 00 c3` (climate_panel) | 0x4f | number values | Climate auto level |  |  |  |
-| climate-auto-level-inverse | `43 c2 00 c3` (climate_panel) | 0x50 | number values | Climate auto level (inverse) |  |  |  |
+| climate-auto-level | `43 c2 00 c3` (climate_panel) | 0x4f | number values | Climate auto level |  |  | DATC_MltAutoBlrTxt: stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
+| climate-auto-level-inverse | `43 c2 00 c3` (climate_panel) | 0x50 | number values | Climate auto level (inverse) |  |  | DATC_AutoStep: stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5) |
 | seat-heat-driver | `55 ca 00 d5` (seat_node) | 0x20 | number values | Seat heat, driver | driver_seat_heat |  |  |
 | seat-heat-passenger | `55 ca 00 d5` (seat_node) | 0x21 | number values | Seat heat, passenger | passenger_seat_heat |  |  |
 | seat-heat-driver-repeat | `44 c1 00 c4` (body) | 0x19 | number values | Seat heat, driver (repeat) | driver_seat_heat |  |  |

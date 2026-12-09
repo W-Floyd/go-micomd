@@ -50,6 +50,31 @@ type sigSpec struct {
 	unknownLin string
 	suffix     string
 	state      string
+	// field is the signal as one from_micom field named as it, for requires
+	// and from: its value names (flag, enum, fan) or the raw byte (number,
+	// bits); nil for a burst.
+	field *field
+}
+
+// sigField builds s.field from its kind.
+func sigField(s *sigSpec) *field {
+	if s.kind == kindBurst {
+		return nil
+	}
+	f := &field{name: s.name, typ: "int", pos: []int{7, 6, 5, 4, 3, 2, 1, 0}, scale: 1}
+	switch s.kind {
+	case kindFlag, kindEnum, kindFan:
+		f.enum, f.names, f.codes = "signal "+s.name, map[int64]string{}, map[string]int64{}
+		for b := 0; b < 256; b++ {
+			if t, ok := s.text(byte(b)); ok {
+				f.names[int64(b)] = t
+				if _, dup := f.codes[t]; !dup {
+					f.codes[t] = int64(b)
+				}
+			}
+		}
+	}
+	return f
 }
 
 // describe is the line for value v, "" when there is none.

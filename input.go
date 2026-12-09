@@ -268,6 +268,14 @@ func (e *inputEngine) observe(f Frame) {
 	if len(e.v.required) == 0 {
 		return
 	}
+	if s := e.v.signals[hdrCmd{f.Hdr, f.Cmd}]; s != nil && s.field != nil && e.v.required[s.name] &&
+		len(f.Payload) > 0 && (s.length == 0 || len(f.Payload) == s.length) {
+		fs := s.field
+		raw := fs.load(f.Payload)
+		e.seenMu.Lock()
+		e.seen[fs.name] = seenValue{valid: true, code: fs.signedRaw(raw), val: fs.value(f.Payload)}
+		e.seenMu.Unlock()
+	}
 	for _, d := range e.v.decoders[f.Cmd] {
 		if !d.matches(f.Hdr) || !d.match(f.Payload) {
 			continue

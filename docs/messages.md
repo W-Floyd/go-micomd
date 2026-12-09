@@ -66,7 +66,8 @@ messages:                    # a named list: merged by name, remove: true delete
 ```
 
 `decode:` is gone: its entries are `messages:` with `dir: from_micom` (see
-Migration). `signals`, `profile`, `send`, `keys` and `identify` are unchanged.
+Migration). `signals:` is gone too: a signal is a `from_micom` message written with a kind
+(docs/variants.md). `profile`, `send`, `keys` and `identify` are unchanged.
 
 ## Field codecs
 
@@ -597,11 +598,15 @@ entry, and `tbt-turn`'s end names it. The enums are in the base.
   that still has it is refused with "decode: moved to messages: (dir:
   from_micom), docs/messages.md". All such files are in this repository;
   `-variant-file` is for development. `schema` stays 1: nothing else changed.
-- `signals`, `profile`, `send` stay. Signals print lines and fold into
-  CarClimate; the profile is sent unasked under a stricter gate; send entries
-  are exact frames for the control socket. Each could be a message one day,
-  but none needs a field codec now, and moving them risks the EV6's pinned
-  bytes for no new capability.
+- `signals:` became `messages:` too: a signal is a `from_micom` message with a
+  kind (flag, enum, number, fan, bits, burst) in place of fields, refused
+  under `signals:` with "signals: moved to messages:". It still prints its
+  line and folds into CarClimate, and is now a field that `requires:` and
+  `from:` can name (the EV6's charge door requires `gear` in park).
+- `profile`, `send` stay: the profile is sent unasked under a stricter gate;
+  send entries are exact frames for the control socket. Each could be a
+  message one day, but none needs a field codec now, and moving them risks
+  the EV6's pinned bytes for no new capability.
 - to_micom frames are not described by `Describe`/`Decode`/`FrameName`
   (those read what the micom sends, and the EV6 equivalence pins them).
   `Variant.DecodeInput(f)` reads a to_micom frame back into its input, for

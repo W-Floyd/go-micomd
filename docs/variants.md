@@ -183,10 +183,25 @@ keys:
   knobs:                                 # type 8-11; a step is a tap of up or down
     - { type: 9, code: 1, label: "Volume knob", up: KEY_VOLUMEUP, down: KEY_VOLUMEDOWN }
 
-signals:                     # one-byte state frames: a line of text, and maybe CarClimate state
-  - name: climate-driver-set # unique; children replace or remove (remove: true) by name
+enums:                       # value tables for message fields: name -> code
+  distance_unit: { m: 0, km: 1, mi: 2, ft: 3, yd: 4 }
+
+messages:                    # multi-field frames, both directions: docs/messages.md
+  - name: "EV power block"   # from_micom: Decode, Snapshot readings, Describe, FrameName
+    dir: from_micom
+    hdr: "0c 88 ?? 8c"       # a from_micom message may leave header bytes open (??)
+    cmd: 0x5c
+    min_length: 29           # or length: N, exact
+    when: [ { off: 0, eq: 0x57 } ]     # optional guards
+    fields:
+      - { name: "Climate total", off: 10, type: u16, invalid: 0xffff, unit: " W" }
+    status: code
+    ref: "HEVService"
+  - name: climate-driver-set # a signal: a one-byte state frame, written with a kind instead of fields
+    dir: from_micom
     hdr: climate_panel
-    cmd: [0x05, 0x07]        # one or a list; one signal per header and command
+    cmd: [0x05, 0x07]        # one or a list (a list only for a signal); a frame a signal reads
+                             # is not also read by a message on its whole header
     len: 1                   # payload length (default 1); 0: any, read from the first byte
     label: "Climate driver set point"
     # exactly one kind:
@@ -204,22 +219,10 @@ signals:                     # one-byte state frames: a line of text, and maybe 
     state: driver_set_f      # driver_set_f passenger_set_f driver_seat_heat
                              # passenger_seat_heat airflow auto ac driver_only
                              # recirculation zones_synced fan
+    # no fields, length, min_length, when or examples. Except a burst, a signal
+    # is one field named as the message (its byte; a flag, enum or fan's texts
+    # as names), which requires: and from: can name.
     status: captured
-
-enums:                       # value tables for message fields: name -> code
-  distance_unit: { m: 0, km: 1, mi: 2, ft: 3, yd: 4 }
-
-messages:                    # multi-field frames, both directions: docs/messages.md
-  - name: "EV power block"   # from_micom: Decode, Snapshot readings, Describe, FrameName
-    dir: from_micom
-    hdr: "0c 88 ?? 8c"       # a from_micom message may leave header bytes open (??)
-    cmd: 0x5c
-    min_length: 29           # or length: N, exact
-    when: [ { off: 0, eq: 0x57 } ]     # optional guards
-    fields:
-      - { name: "Climate total", off: 10, type: u16, invalid: 0xffff, unit: " W" }
-    status: code
-    ref: "HEVService"
   - name: tbt-turn           # to_micom: filled in from -input, with a lifecycle
     dir: to_micom
     hdr: cluster_tx
@@ -269,7 +272,7 @@ Inheritance runs root first:
 - Scalars override.
 - `headers`, `expect` and `enums` merge key by key (an enum table whole).
 - `identify` merges by request and by reply.
-- Named lists (`signals`, `messages`, `profile`, `send`, and `keys.push` and
+- Named lists (`messages`, `profile`, `send`, and `keys.push` and
   `keys.knobs` by type.code) merge by name: the same name replaces the
   parent's entry, and `remove: true` deletes it.
 - A frame decodes as the first `from_micom` message that matches it, so one

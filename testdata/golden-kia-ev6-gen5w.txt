@@ -146,27 +146,14 @@
 11920191 1e 0000000000000000000000000000	USM_DigitalKey_Info_M_RESP	USM_DigitalKey_Info_M_RESP: Item=0 Manufacturer=0 VendorCode=000000 Serial=00000000 Year=0 Month=0 Date=0
 11920191 1f 0000000000000000	USM_UserProfile_Rx_NFC_2_M_RESP	USM_UserProfile_Rx_NFC_2_M_RESP: PhoneNumber low=00000000 PhoneNumber high=00000000
 43c200c3 01 00	DATC_Clu_OutTempC	DATC_Clu_OutTempC: DATC_Clu_OutTempC=0
-43c200c3 05 00	climate-driver-set-c	Climate driver set point: off
-43c200c3 07 00	climate-driver-set	Climate driver set point: off
-43c200c3 09 00	climate-passenger-set-c	Climate passenger set point: off
-43c200c3 0b 00	climate-passenger-set	Climate passenger set point: off
-43c200c3 0d 00	climate-airflow	Climate airflow: off
-43c200c3 0f 00	climate-auto	Climate auto: off
-43c200c3 11 00	climate-ac	Climate A/C: off
-43c200c3 12 00	climate-on	Climate: off
 43c200c3 14 00	DATC_AutoDefogBlink	DATC_AutoDefogBlink: DATC_AutoDefogBlink=0
-43c200c3 15 00	climate-fan	Climate fan: off
 43c200c3 1a 00	DATC_AirCleaningSystemStatus	DATC_AirCleaningSystemStatus: DATC_AirCleaningSystemStatus=0
 43c200c3 21 00	DATC_SelfDiagDisp	DATC_SelfDiagDisp: DATC_SelfDiagDisp=0
 43c200c3 22 00	DATC_DiagMode	DATC_DiagMode: DATC_DiagMode=0
 43c200c3 26 00	DATC_Variant	DATC_Variant: DATC_Variant=0
-43c200c3 27 00	climate-zones	Climate zones: independent
 43c200c3 30 00	CF_DATC_Option1	CF_DATC_Option1: CF_DATC_Option1=0
-43c200c3 33 00	climate-heat	Climate heat: off
 43c200c3 39 00	CF_DATC_Option3	CF_DATC_Option3: CF_DATC_Option3=0
 43c200c3 3b 00	CF_Datc_DefLogic_USM_State	CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State=0
-43c200c3 4f 00	climate-auto-level	Climate auto level: 255
-43c200c3 50 00	climate-auto-level-inverse	Climate auto level (inverse): 5
 0c88018c 02 570000	Status flag	Status flag: Climate power draw=0 W
 0c88018c 02 2a000000	Status flag	Range, climate: Range, climate on=0 km Range added, climate off=0 km
 0c88018c 02 25000000	Status flag	Range, climate (0x25): Range, climate on=0 km Range added, climate off=0 km
@@ -255,12 +242,66 @@
 0c88018c 02 650000000000000000	Status flag	CCM_CERT_PCID2: CCM_CERT_PCID2=0000000000000000
 0c88018c 02 6600000000000000	Status flag	CCM_CERT_PCID3: CCM_CERT_PCID3=00000000000000
 0c88018c 02 670000	Status flag	CCM_PCIDDISP_OPT: CCM_PCIDDISP_OPT=0
+43c200c3 1b 00	climate-burst	Climate update ends
+43c200c3 05 00	climate-driver-set-c	Climate driver set point: off
+43c200c3 07 00	climate-driver-set	Climate driver set point: off
+43c200c3 09 00	climate-passenger-set-c	Climate passenger set point: off
+43c200c3 0b 00	climate-passenger-set	Climate passenger set point: off
+43c200c3 0d 00	climate-airflow	Climate airflow: off
+43c200c3 0f 00	climate-auto	Climate auto: off
+43c200c3 11 00	climate-ac	Climate A/C: off
+43c200c3 15 00	climate-fan	Climate fan: off
+43c200c3 19 00	climate-driver-only	Climate driver only: off
+43c200c3 1e 00	climate-recirculation	Climate recirculation: code 0x00
+43c200c3 43 00	climate-recirculation	Climate recirculation: code 0x00
+43c200c3 27 00	climate-zones	Climate zones: independent
+43c200c3 33 00	climate-heat	Climate heat: off
+43c200c3 12 00	climate-on	Climate: off
+43c200c3 16 00	climate-key	Climate key: released
+43c200c3 4f 00	climate-auto-level	Climate auto level: 255
+43c200c3 50 00	climate-auto-level-inverse	Climate auto level (inverse): 5
+55ca00d5 20 	seat-heat-driver	Seat heat, driver: 
+55ca00d5 21 	seat-heat-passenger	Seat heat, passenger: 
+44c100c4 19 	seat-heat-driver-repeat	Seat heat, driver (repeat): 
+44c100c4 1b 	seat-heat-passenger-repeat	Seat heat, passenger (repeat): 
+44c100c4 1d 	seat-heat-rear-left	Seat heat, rear left: 
+44c100c4 1f 	seat-heat-rear-right	Seat heat, rear right: 
+44c100c4 0d 00	steering-wheel-heat	Steering wheel heat: state 0
+44c100c4 0e 00	rear-defrost	Rear defrost: off
+55ca00d5 08 00	window-driver-switch	Window driver: switch released
+55ca00d5 0b 00	window-passenger-switch	Window passenger: switch released
+55ca00d5 06 00	window-driver-position	Window driver: position 0 of 3 (closed)
+55ca00d5 09 00	window-passenger-position	Window passenger: position 0 of 3 (closed)
+44c100c4 26 00	window-driver-switch-repeat	Window driver: switch released (repeat)
+44c100c4 27 00	window-passenger-switch-repeat	Window passenger: switch released (repeat)
+44c100c4 24 00	window-driver-position-repeat	Window driver: position 0 of 3 (closed) (repeat)
+44c100c4 25 00	window-passenger-position-repeat	Window passenger: position 0 of 3 (closed) (repeat)
+44c100c4 00 00	door-front-right-lock	Door front right: locked
+44c100c4 01 00	door-front-right-open	Door front right: closed
+44c100c4 02 00	door-driver-lock	Door driver: locked
+44c100c4 03 00	door-driver-open	Door driver: closed
+44c100c4 04 00	door-rear-left-lock	Door rear left: locked
+44c100c4 05 00	door-rear-left-open	Door rear left: closed
+44c100c4 07 00	door-rear-right-lock	Door rear right: locked
+44c100c4 08 00	door-rear-right-open	Door rear right: closed
+44c100c4 06 00	trunk	Trunk: closed
+44c100c4 11 00	hood	Hood: closed
+44c100c4 49 00	charge-port	
+018a0181 2f 00	open-doors	Open doors: none
+50c400d0 4a 00	gear	Gear: park
+018a0181 03 00	driving-regulation	Driving regulation: off
+018a0181 26 00	gear-status	Out of park: off (gear status)
+018a0181 9a 00	driving-regulation-b	Driving regulation B: off
+44c100c4 10 00	out-of-park-body	Out of park: off (body node)
+018a0181 1b 00	reverse-active	Reverse: off
+018a0181 95 00	light-sensor	Light sensor: night
+018a0181 29 00	parking-brake	Parking brake: off
+01c40181 51 00	rear-camera	Rear camera: off
 0c88018c 53 0000000000000000	Schedule settings	Schedule settings: Departure 2 enabled=0 Departure 2 Friday=0 Departure 2 Saturday=0 Departure 2 Sunday=0 Off-peak start hour=0 Off-peak start minute bits=0 Off-peak end hour=0 Off-peak end minute bits=0 Scheduled charging mode=off Scheduled climate=0 Scheduled climate temperature=0
 0c88018c 54 0000000000000000	Scheduled charge window	Scheduled charge window: Scheduled climate defrost=0 Temperature unit=0 Scheduled charge start day=0 Scheduled charge start hour=0 Scheduled charge start minute=0 Scheduled charge end hour=0
 018a0181 08 000000	Power state	Power state: Power state=rail_off
 018a0181 08 0100	Power state	Power state (ACC on): Power state=rail_off
 018a0181 33 00	ACC edge	ACC edge: ACC=0
-50c400d0 4a 00	gear	Gear: park
 018a0181 0a 00	IGN1	IGN1: IGN1=0
 018a0181 0b 00	Vehicle ready	Vehicle ready: Vehicle ready=0
 018a0181 0c 00	Charge warning	Charge warning: Charge warning=0

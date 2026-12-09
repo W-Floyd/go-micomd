@@ -78,7 +78,7 @@ func (v *Variant) describeKey(p []byte) string {
 }
 
 // FrameName names the frames the variant knows by layout, "" for the rest.
-// Signal frames (signals:, e.g. door-driver-lock) describe fine via Describe
+// Signal frames (e.g. door-driver-lock) describe fine via Describe
 // but were missing here: Describe tries v.describe (signals, then keys)
 // before v.decode, and this skipped straight to the decoders table.
 func (v *Variant) FrameName(f Frame) string {

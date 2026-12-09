@@ -120,9 +120,9 @@ func TestEV6Messages(t *testing.T) {
 			[]string{"ff ca 55 00 55 02 00 02 01 34", "ff ca 55 00 55 02 00 02 01 34", "ff ca 55 00 55 02 00 02 02 37"}},
 		// The charge door goes only in P: refused before the gear is known and in D.
 		{"charge door in park only", []string{
-			`{"msg":"charge-door","action":"open"} => requires Gear in [park]: none received yet`,
+			`{"msg":"charge-door","action":"open"} => requires gear in [park]: none received yet`,
 			"rx ff 50 c4 00 d0 4a 00 02 05 f6",
-			`{"msg":"charge-door","action":"open"} => requires Gear in [park]: it is drive`,
+			`{"msg":"charge-door","action":"open"} => requires gear in [park]: it is drive`,
 			"rx ff 50 c4 00 d0 4a 00 02 00 f3",
 			`{"msg":"charge-door","action":"open"}`, "after 5s", `{"msg":"charge-door","action":"close"}`,
 		}, []string{"ff c1 44 00 44 18 00 02 01 25", "ff c1 44 00 44 18 00 02 02 26"}},

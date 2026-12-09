@@ -304,7 +304,7 @@ func TestDescribeLive(t *testing.T) {
 }
 
 // TestFrameNameKnowsSignals: FrameName used to check only v.names and
-// v.decoders, so a signals: frame (door locks, climate switches, ...)
+// v.decoders, so a signal frame (door locks, climate switches, ...)
 // described fine but came back "" from FrameName — live traffic surfaced
 // this at a gear change, 2026-11-10 (the door locks firing on Park->Drive).
 func TestFrameNameKnowsSignals(t *testing.T) {

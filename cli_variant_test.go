@@ -116,6 +116,16 @@ func TestMainKeepsAliveWhateverTheVariant(t *testing.T) {
 // is up; its record is logged against the variant running, and -query
 // reports the choice and the record from another process. A family asks
 // unbidden and moves to the car its record names, on the same link.
+// quiet is how long to wait for a frame: long when it must come, and when it
+// must not, only as long as it would take to (the EV6's polls run every 1 s
+// at most; the rest go out as the cause arrives).
+func quiet(want bool, never time.Duration) time.Duration {
+	if want {
+		return 3 * time.Second
+	}
+	return never
+}
+
 func TestMainIdentifyAndQuery(t *testing.T) {
 	const (
 		ev6     = "cc 01 00 00 00 00 00 65 6e 00 00 00 00" // the EV6's codes
@@ -138,6 +148,7 @@ func TestMainIdentifyAndQuery(t *testing.T) {
 			"variant hkmc-gen5w (-variant, a family: until the micom's variant record names the car)", "which no variant matches; running hkmc-gen5w", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			a, b := net.Pipe()
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
@@ -242,7 +253,7 @@ func TestMainIdentifyAndQuery(t *testing.T) {
 				if tc.car == "" {
 					t.Error("the family sent the car's message")
 				}
-			case <-time.After(time.Second):
+			case <-time.After(quiet(tc.car != "", 300*time.Millisecond)):
 				if tc.car != "" {
 					t.Error("the car's message never reached the micom")
 				}
@@ -268,7 +279,7 @@ func TestMainIdentifyAndQuery(t *testing.T) {
 				if tc.car == "" {
 					t.Error("the family sent ev-off-peak")
 				}
-			case <-time.After(time.Second):
+			case <-time.After(quiet(tc.car != "", 300*time.Millisecond)):
 				if tc.car != "" {
 					t.Error("ev-off-peak never reached the micom")
 				}
@@ -285,7 +296,7 @@ func TestMainIdentifyAndQuery(t *testing.T) {
 				if tc.car == "" {
 					t.Errorf("an EV6 poll from the family; stderr %q", stderr.String())
 				}
-			case <-time.After(3 * time.Second):
+			case <-time.After(quiet(tc.car != "", 1500*time.Millisecond)):
 				if tc.car != "" {
 					t.Errorf("no EV6 poll; stderr %q", stderr.String())
 				}
@@ -540,6 +551,7 @@ func TestMainStartupRequestsOnASilentLink(t *testing.T) {
 		{"-ev-schedule-request", [4]byte{0x88, 0x0c, 0x01, 0x0c}, 0x54, false},
 	} {
 		t.Run(fmt.Sprintf("%s %#02x", tc.flag, tc.cmd), func(t *testing.T) {
+			t.Parallel()
 			a, b := net.Pipe()
 			ctx, cancel := context.WithCancel(context.Background())
 			var stdout, stderr syncBuffer
@@ -571,7 +583,7 @@ func TestMainStartupRequestsOnASilentLink(t *testing.T) {
 				if !tc.sent {
 					t.Errorf("sent before the micom spoke")
 				}
-			case <-time.After(time.Second):
+			case <-time.After(quiet(tc.sent, 300*time.Millisecond)):
 				if tc.sent {
 					t.Errorf("not sent; stderr %q", stderr.String())
 				}

@@ -234,7 +234,9 @@ func duplicates(rv rawVariant) error {
 			seen[n] = true
 		}
 	}
-	check("signals", namesOf(rv.Signals, func(x rawSignal) string { return x.Name }))
+	if rv.Signals != nil {
+		errs = append(errs, fmt.Errorf("variant %s: signals: moved to messages: (a message with flag, enum, number, fan, bits or burst), docs/messages.md", rv.Name))
+	}
 	if rv.Decode != nil {
 		errs = append(errs, fmt.Errorf("variant %s: decode: moved to messages: (dir: from_micom), docs/messages.md", rv.Name))
 	}
@@ -331,7 +333,6 @@ func mergeVariant(p, c rawVariant) rawVariant {
 		k.Knobs = mergeNamed(k.Knobs, c.Keys.Knobs, func(x rawKnob) (string, bool) { return fmt.Sprintf("%d.%d", x.Type, x.Code), x.Remove })
 		out.Keys = &k
 	}
-	out.Signals = mergeNamed(p.Signals, c.Signals, func(x rawSignal) (string, bool) { return x.Name, x.Remove })
 	out.Enums = mergeMap(p.Enums, c.Enums)
 	out.Messages = mergeNamed(p.Messages, c.Messages, func(x rawMessage) (string, bool) { return x.Name, x.Remove })
 	out.Profile = mergeNamed(p.Profile, c.Profile, func(x rawPeriodic) (string, bool) { return x.Name, x.Remove })
@@ -622,8 +623,35 @@ func compile(rv rawVariant) (*Variant, error) {
 	if k := rv.Keys; k != nil {
 		compileKeys(c, v, *k, hdrOf)
 	}
-	compileSignals(c, v, rv.Signals, hdrOf)
-	compileMessages(c, v, rv.Messages, compileEnums(c, rv.Enums), hdrOf, sendable, receivable)
+	var sigs []rawSignal
+	var msgs []rawMessage
+	for _, r := range rv.Messages {
+		if !r.isSignal() {
+			if len(r.Cmd) != 1 {
+				c.errf("messages["+r.Name+"]", "cmd is one command (a list only for a signal)")
+			}
+			msgs = append(msgs, r)
+			continue
+		}
+		where := "messages[" + r.Name + "]"
+		switch {
+		case r.Dir != "" && r.Dir != "from_micom":
+			c.errf(where, "a signal (flag, enum, number, fan, bits, burst) is from_micom")
+		case r.Fields != nil || r.Length != nil || r.MinLength != nil || r.When != nil || r.Examples != nil:
+			c.errf(where, "a signal has no fields, length, min_length, when or examples (len: is its length)")
+		}
+		sigs = append(sigs, rawSignal{Name: r.Name, Hdr: r.Hdr, Cmd: r.Cmd, rawSignalKeys: r.rawSignalKeys, Status: r.Status, Ref: r.Ref})
+	}
+	compileSignals(c, v, sigs, hdrOf)
+	compileMessages(c, v, msgs, compileEnums(c, rv.Enums), hdrOf, sendable, receivable)
+	// A frame reads one way: Describe takes the signal, Decode the message.
+	for _, cmd := range slices.Sorted(maps.Keys(v.decoders)) {
+		for _, d := range v.decoders[cmd] {
+			if s := v.signals[hdrCmd{d.hdr, cmd}]; s != nil && d.mask == [4]byte{0xff, 0xff, 0xff, 0xff} {
+				c.errf("messages["+d.name+"]", "signal %s already reads %x cmd %#02x", s.name, d.hdr, cmd)
+			}
+		}
+	}
 	if v.reply != nil {
 		for _, k := range slices.Sorted(maps.Keys(v.replyIdentity)) {
 			if !v.decodesField(*v.reply, v.replyIdentity[k]) {
@@ -957,17 +985,8 @@ func compileKeys(c *checker, v *Variant, k rawKeys, hdrOf func(string, string) (
 }
 
 func compileSignals(c *checker, v *Variant, raws []rawSignal, hdrOf func(string, string) ([4]byte, bool)) {
-	names := map[string]bool{}
 	for _, r := range raws {
-		where := "signals[" + r.Name + "]"
-		if r.Name == "" || names[r.Name] {
-			c.errf(where, "a name is required, once")
-		}
-		names[r.Name] = true
-		if r.Remove {
-			c.errf(where, "remove: nothing inherited by that name")
-			continue
-		}
+		where := "messages[" + r.Name + "]"
 		checkStatus(c, where, r.Status, false)
 		s := &sigSpec{name: r.Name, label: r.Label, length: 1, mul: 1,
 			values: map[byte]valueSpec{}, lines: map[byte]string{},
@@ -1090,6 +1109,7 @@ func compileSignals(c *checker, v *Variant, raws []rawSignal, hdrOf func(string,
 		if !ok {
 			continue
 		}
+		s.field = sigField(s)
 		for _, cmd := range r.Cmd {
 			hc := hdrCmd{hdr, cmd}
 			if other, dup := v.signals[hc]; dup {

@@ -29,7 +29,8 @@ func messageHdr(v *Variant, m rawMessage) ([4]byte, bool) {
 }
 
 // goldenFrames are the corpus (frames emulated micoms sent) and one frame per
-// from_micom message: as long as it must be, zeros, its guards set.
+// from_micom message (per cmd, for a signal): as long as it must be, zeros,
+// its guards set.
 func goldenFrames(t *testing.T, v *Variant) []Frame {
 	t.Helper()
 	var out []Frame
@@ -69,6 +70,16 @@ func goldenFrames(t *testing.T, v *Variant) []Frame {
 		if !ok {
 			continue
 		}
+		if m.isSignal() {
+			n := 1
+			if m.Len != nil {
+				n = *m.Len
+			}
+			for _, c := range m.Cmd {
+				out = append(out, Frame{Hdr: h, Cmd: c, Payload: make([]byte, n)})
+			}
+			continue
+		}
 		n := 1
 		if m.Length != nil {
 			n = *m.Length
@@ -84,7 +95,7 @@ func goldenFrames(t *testing.T, v *Variant) []Frame {
 				p[*g.Off] = *g.Eq
 			}
 		}
-		out = append(out, Frame{Hdr: h, Cmd: m.Cmd, Payload: p})
+		out = append(out, Frame{Hdr: h, Cmd: m.cmd(), Payload: p})
 	}
 	return out
 }
@@ -144,7 +155,7 @@ func TestExamples(t *testing.T) {
 					t.Errorf("%s: %s: bad header or payload %q", name, m.Name, ex.Payload)
 					continue
 				}
-				f := Frame{Hdr: h, Cmd: m.Cmd, Payload: pl}
+				f := Frame{Hdr: h, Cmd: m.cmd(), Payload: pl}
 				got := map[string]Field{}
 				for _, fl := range v.Decode(f) {
 					got[fl.Name] = fl

@@ -1,6 +1,7 @@
 package micom
 
 import (
+	"bytes"
 	"fmt"
 	"maps"
 	"math"
@@ -18,7 +19,7 @@ type rawMessage struct {
 	Name      string        `yaml:"name"`
 	Dir       string        `yaml:"dir,omitempty"`
 	Hdr       string        `yaml:"hdr,omitempty"`
-	Cmd       uint8         `yaml:"cmd"`
+	Cmd       byteList      `yaml:"cmd"` // a list only for a signal
 	Length    *int          `yaml:"length,omitempty"`
 	MinLength *int          `yaml:"min_length,omitempty"`
 	When      []rawGuard    `yaml:"when,omitempty"`
@@ -55,6 +56,16 @@ type rawMessage struct {
 	Ref      string       `yaml:"ref,omitempty"`
 	Note     string       `yaml:"note,omitempty"`
 	Remove   bool         `yaml:"remove,omitempty"`
+	// A signal's keys, instead of fields (rawSignal).
+	rawSignalKeys `yaml:",inline"`
+}
+
+// cmd is r's command: its first, the only one a non-signal may have.
+func (r rawMessage) cmd() uint8 {
+	if len(r.Cmd) == 0 {
+		return 0
+	}
+	return r.Cmd[0]
 }
 
 // rawExample is a hex payload and the fields it must decode to: a number
@@ -485,7 +496,7 @@ func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums 
 	} else {
 		return
 	}
-	v.decoders[r.Cmd] = append(v.decoders[r.Cmd], d)
+	v.decoders[r.cmd()] = append(v.decoders[r.cmd()], d)
 }
 
 func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums map[string]map[string]int64,
@@ -509,7 +520,7 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 			c.errf(where, "transport is single or chunked, not %q", t.Kind)
 		}
 	}
-	m := &msgSpec{name: r.Name, status: r.Status, cmd: r.Cmd, byName: map[string]*field{},
+	m := &msgSpec{name: r.Name, status: r.Status, cmd: r.cmd(), byName: map[string]*field{},
 		onChange: r.OnChange == nil || *r.OnChange, merge: r.Merge == nil || *r.Merge, every: r.Every, timeout: r.Timeout, owns: r.Owns,
 		minInterval: r.MinInterval, persistent: r.Persistent, dangerous: r.Dangerous, rawRequires: r.Requires}
 	if r.Length == nil || *r.Length < 1 || *r.Length > MaxPayload {
@@ -598,10 +609,10 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 		return
 	}
 	m.hdr = hdr
-	sendable(where, hdr, r.Cmd)
-	hc := hdrCmd{hdr, r.Cmd}
+	sendable(where, hdr, r.cmd())
+	hc := hdrCmd{hdr, r.cmd()}
 	if o := v.sent[hc]; o != nil {
-		c.errf(where, "message %s already sends %x cmd %#02x", o.name, hdr, r.Cmd)
+		c.errf(where, "message %s already sends %x cmd %#02x", o.name, hdr, r.cmd())
 		return
 	}
 	for _, s := range r.End {
@@ -715,7 +726,13 @@ func compileRequires(c *checker, v *Variant, m *msgSpec, where string) {
 			switch {
 			case !ok:
 			case f.enum != "" && iv.kind == vStr:
+				// Every code with the name: a signal's flag reads many as off.
 				code, ok = f.codes[iv.str]
+				for _, k := range slices.Sorted(maps.Keys(f.names)) {
+					if ok && f.names[k] == iv.str && k != code {
+						req.in = append(req.in, k)
+					}
+				}
 			case f.enum == "" && iv.kind == vNum && iv.num == math.Trunc(iv.num):
 				code = int64(iv.num)
 			default:
@@ -752,6 +769,11 @@ func compileRequires(c *checker, v *Variant, m *msgSpec, where string) {
 // fromMicomFields are the from_micom fields called name, across messages.
 func fromMicomFields(v *Variant, name string) []*field {
 	var out []*field
+	for _, hc := range slices.SortedFunc(maps.Keys(v.signals), func(a, b hdrCmd) int { return bytes.Compare(append(a.hdr[:], a.cmd), append(b.hdr[:], b.cmd)) }) {
+		if s := v.signals[hc]; s.field != nil && s.name == name && !slices.Contains(out, s.field) {
+			out = append(out, s.field)
+		}
+	}
 	for _, ds := range v.decoders {
 		for _, d := range ds {
 			for _, f := range d.fields {

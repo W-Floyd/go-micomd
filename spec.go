@@ -226,6 +226,9 @@ func renderSpec(rv rawVariant) string {
 	for _, dir := range []string{"from_micom", "to_micom"} {
 		var msgs []rawMessage
 		for _, m := range rv.Messages {
+			if m.isSignal() {
+				continue // in the signals table
+			}
 			d := m.Dir
 			if d == "" {
 				d = "from_micom"
@@ -250,7 +253,7 @@ func renderSpec(rv rawVariant) string {
 			} else if m.MinLength != nil {
 				l = ", length ≥ " + itoa(*m.MinLength)
 			}
-			fmt.Fprintf(&b, "#### %s\n\ncmd `%s`%s", m.Name, hex8(m.Cmd), l)
+			fmt.Fprintf(&b, "#### %s\n\ncmd `%s`%s", m.Name, hex8(m.cmd()), l)
 			if m.Status != "" {
 				b.WriteString(" · " + badge(m.Status))
 			}
@@ -306,10 +309,16 @@ func renderSpec(rv rawVariant) string {
 		}
 	}
 
-	if len(rv.Signals) > 0 {
+	var sigs []rawMessage
+	for _, m := range rv.Messages {
+		if m.isSignal() {
+			sigs = append(sigs, m)
+		}
+	}
+	if len(sigs) > 0 {
 		b.WriteString("## Signals\n\n")
 		t := table{head: []string{"Name", "Header", "Cmd", "Kind", "Label", "State", "Status", "Ref"}}
-		for _, s := range rv.Signals {
+		for _, s := range sigs {
 			var cmds []string
 			for _, c := range s.Cmd {
 				cmds = append(cmds, hex8(c))
@@ -403,11 +412,14 @@ const legend = "How well each thing is known (per message, signal or header; the
 	"- 🟡 **code**: read from stock code, not yet seen to match the car.\n" +
 	"- 🟠 **inferred**: worked out from code or the frame rule.\n\n"
 
-// confidence counts messages by status and lists those no capture backs.
+// confidence counts messages (not signals) by status and lists those no capture backs.
 func confidence(rv rawVariant) string {
 	count := map[string]int{}
 	var open []rawMessage
 	for _, m := range rv.Messages {
+		if m.isSignal() {
+			continue // the signals table has its own status column
+		}
 		s := m.Status
 		if s == "" {
 			s = "unstated"
@@ -437,7 +449,7 @@ func confidence(rv rawVariant) string {
 		b.WriteString("Not yet backed by a capture:\n\n")
 		ot := table{head: []string{"Message", "Header", "Cmd", "Status", "Ref"}}
 		for _, m := range open {
-			ot.add(m.Name, code(m.Hdr), hex8(m.Cmd), badge(m.Status), m.Ref)
+			ot.add(m.Name, code(m.Hdr), hex8(m.cmd()), badge(m.Status), m.Ref)
 		}
 		ot.write(&b)
 	}

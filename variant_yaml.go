@@ -22,8 +22,8 @@ type rawVariant struct {
 	Identify *rawIdentify         `yaml:"identify,omitempty"`
 	Headers  map[string]rawHeader `yaml:"headers,omitempty"`
 	Keys     *rawKeys             `yaml:"keys,omitempty"`
-	Signals  []rawSignal          `yaml:"signals,omitempty"`
-	// Decode is refused, with where it went: it is now messages:.
+	// Signals and Decode are refused, with where they went: messages:.
+	Signals  any                         `yaml:"signals,omitempty"`
 	Decode   any                         `yaml:"decode,omitempty"`
 	Enums    map[string]map[string]int64 `yaml:"enums,omitempty"`
 	Messages []rawMessage                `yaml:"messages,omitempty"`
@@ -88,10 +88,18 @@ type rawKnob struct {
 	Remove bool    `yaml:"remove,omitempty"`
 }
 
+// rawSignal is a from_micom message written with a signal kind (flag, enum,
+// number, fan, bits or burst) instead of fields: a one-byte state frame.
 type rawSignal struct {
-	Name        string              `yaml:"name"`
-	Hdr         string              `yaml:"hdr,omitempty"`
-	Cmd         byteList            `yaml:"cmd,omitempty"`
+	Name string
+	Hdr  string
+	Cmd  byteList
+	rawSignalKeys
+	Status, Ref string
+}
+
+// rawSignalKeys are a message's signal keys.
+type rawSignalKeys struct {
 	Len         *int                `yaml:"len,omitempty"`
 	Label       string              `yaml:"label,omitempty"`
 	Flag        *rawFlag            `yaml:"flag,omitempty"`
@@ -106,10 +114,24 @@ type rawSignal struct {
 	UnknownLine string              `yaml:"unknown_line,omitempty"`
 	Suffix      string              `yaml:"suffix,omitempty"`
 	State       string              `yaml:"state,omitempty"`
-	Status      string              `yaml:"status,omitempty"`
-	Ref         string              `yaml:"ref,omitempty"`
-	Note        string              `yaml:"note,omitempty"`
-	Remove      bool                `yaml:"remove,omitempty"`
+}
+
+// kinds is how many signal kinds k sets.
+func (k rawSignalKeys) kinds() int {
+	n := 0
+	for _, set := range []bool{k.Flag != nil, k.Enum != nil, k.Number != nil, k.Fan != nil, k.Bits != nil, k.Burst != nil} {
+		if set {
+			n++
+		}
+	}
+	return n
+}
+
+// isSignal is whether r is written as a signal: a kind, or any of the
+// signal keys without fields.
+func (r rawMessage) isSignal() bool {
+	k := r.rawSignalKeys
+	return k.kinds() > 0 || r.Fields == nil && (k.Label != "" || k.Len != nil || k.State != "" || k.Values != nil || k.Lines != nil)
 }
 
 type rawFlag struct {
