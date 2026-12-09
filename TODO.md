@@ -8,7 +8,20 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
 - Does it send 0x0C14 `[01]` (TMU ready, EV app start), 0x0C56 `[01]` (EV support, micom ready) and 0x0C60 (latch
   hold: `[02]` at ACC status 6, `[01]` 1 s after status 0/2)? Add them if so.
 
+- Seat and wheel writes: capture the frames for the stock climate screen's seat heat and ventilation (steps 2 off,
+  3-5 ventilation, 6-8 heat) and the steering wheel heat (on 1, off 0), then add to_micom messages. Ventilation
+  3-5 in the `seat-heat-*` decoders is from an Ioniq 6 and unseen on the EV6.
+
+- Ambient temperature (0x812b C, 0x812c F, "scaling not read"): Gen5W Battery Watchdog
+  (github.com/zpoon/gen5w-BatteryWatchdog, Ioniq 5) decodes the DATC raw CAN values as C = 0.5 x raw - 40 and
+  F = raw - 40, 0xfe/0xff not available; opendbc's -41 C / -42 F offsets read 2 F low there. Capture the frames
+  against the dash on the EV6, then add scale, offset and the invalid values.
+
 ## Fix
+
+- `micom-livi` takes the pack size from `-capacity-kwh` (77.4 by hand) and the pre-conditioning forecast uses it too
+  (`capacityWh`). Read `BMS_EVENERGYCAPA` (HEV item 0x34, 2 Wh a step, decoded in hkmc-gen5w-ev.yaml) instead and keep
+  the flag as an override; check on the car that the micom sends it (item 0x34 as its own frame is not confirmed from the EV6).
 
 - `ev-v2l-limit` and its readback: stock writes round(pct / 0.5) and reads raw x 0.5, range 20-80 % (`a/f.java`
   J()); stock writes 20 % itself when the car reports out of range. Idle values after a write are not all 0:

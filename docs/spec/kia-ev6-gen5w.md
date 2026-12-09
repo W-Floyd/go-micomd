@@ -184,7 +184,7 @@ Not yet backed by a capture:
 | AVG_FCI_DIGIT | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x2e AVG_FCI_DIGIT (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2FF byte 5 bits 0..1 changes |
 | DRIVE_INFO_DIGIT | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x2f DRIVE_INFO_DIGIT (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2FF byte 3 bits 2..3 changes |
 | ENERGYMAP_1000MS | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x30 ENERGYMAP_1000MS (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x25C byte 4 bits 0..7; CAN 0x25C byte 5 bits 0..7 changes |
-| BMS_EVENERGYCAPA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x34 BMS_EVENERGYCAPA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x331 byte 6 bits 0..7; CAN 0x331 byte 7 bits 0..7 changes |
+| BMS_EVENERGYCAPA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x34 BMS_EVENERGYCAPA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x331 byte 6 bits 0..7; CAN 0x331 byte 7 bits 0..7 changes; 2 Wh a step per projection.ev-routing (github.com/xwtk/projection.ev-routing, from Open-HMG's: 38700 on a 2022 Ioniq 5 USA = 77.4 kWh; it reads HEVFlag 0x35), and the full HEV status frame (item 0x01) in our tests carries 0x972c = 38700 at an offset we do not decode, which fits an EV6 pack of 77.4 kWh |
 | CF_LDC_12VCharge | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3a CF_LDC_12VCharge (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x256 byte 3 bits 4..5 changes |
 | VCMS_RDY | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3b VCMS_RDY (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30B byte 4 bits 2..3 changes |
 | VCMS_CHGSTOPALARM | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3c VCMS_CHGSTOPALARM (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30B byte 7 bits 6..7 changes |
@@ -461,7 +461,7 @@ Not yet backed by a capture:
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | illumination | **0** night<br>**1** day | Illumination: Illumination; Boot record (full): Illumination; Boot record: Illumination |
-| maneuver | 40 values, below | tbt-turn: maneuver |
+| maneuver | 42 values, below | tbt-turn: maneuver |
 | off_on_bit | **0** off<br>**1** on | USM_Seat_ETC_M_RESP: CLIMATE_CONTROL_ECO_MODE; climate-auto-defog: state; climate-smart-ventilation: state; extended-rear-view-monitor: state; Smart ventilation: State |
 | off_on_bit_inverted | **0** on<br>**1** off | Auto defog: State |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
@@ -607,8 +607,10 @@ Not yet backed by a capture:
 | 100 | roundabout_100 |
 | 102 | roundabout_102 |
 | 103 | roundabout_103 |
+| 104 | roundabout_104 |
 | 105 | roundabout_105 |
 | 106 | roundabout_106 |
+| 107 | roundabout_107 |
 | 112 | destination |
 | 115 | arrived |
 | 172 | on_ramp |
@@ -4090,11 +4092,11 @@ packet-beta
 
 cmd `0x02`, length 3 · 🟡 code
 
-> HEVService item 0x34 BMS_EVENERGYCAPA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x331 byte 6 bits 0..7; CAN 0x331 byte 7 bits 0..7 changes
+> HEVService item 0x34 BMS_EVENERGYCAPA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x331 byte 6 bits 0..7; CAN 0x331 byte 7 bits 0..7 changes; 2 Wh a step per projection.ev-routing (github.com/xwtk/projection.ev-routing, from Open-HMG's: 38700 on a 2022 Ioniq 5 USA = 77.4 kWh; it reads HEVFlag 0x35), and the full HEV status frame (item 0x01) in our tests carries 0x972c = 38700 at an offset we do not decode, which fits an EV6 pack of 77.4 kWh
 
-| Field | At | Type |
-| --- | --- | --- |
-| BMS_EVENERGYCAPA | byte 1 | u16 |
+| Field | At | Type | Scale | Unit |
+| --- | --- | --- | --- | --- |
+| BMS_EVENERGYCAPA | byte 1 | u16 | 2 | Wh |
 
 ```mermaid
 packet-beta

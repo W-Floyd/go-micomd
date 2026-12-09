@@ -125,6 +125,16 @@ keys:
   # Labels from pressing each; the keys are the LIVI mapping of the unit's
   # -keymap (LIVI's scancode table has no phone or voice keys, so those are
   # F13-F22). They are injected only with -keys; -keymap still wins.
+  # Android's names for the same buttons, from Gen5W Button Mapper
+  # (github.com/DeFlight/gen5w-button-mapper, read on an Ioniq 6): all arrive
+  # on the one input device daudio_*, scan codes named by its key layout.
+  # Map SHORTCUT_MAP, Nav SHORTCUT_NAVI, Radio SHORTCUT_RADIO, Media
+  # SHORTCUT_MEDIA, Setup SHORTCUT_SETUP, Star SHORTCUT_CUSTOM, Wheel star
+  # SHORTCUT_SWRC_CUSTOM, Wheel mode SHORTCUT_MODE, Wheel voice SHORTCUT_PTT,
+  # Wheel call CALL, Seek/Track SEEK_UP/SEEK_DOWN, Tune TUNE_UP/TUNE_DOWN, the
+  # mute push MUTE. Android has names we have no frame for: SHORTCUT_HOME,
+  # SHORTCUT_PHONE, SHORTCUT_POI, SHORTCUT_BLUELINK_CENTER (overhead),
+  # CHANNEL_UP/DOWN. The 0.8 s hold is the app's own timing, not a frame.
   push:
     - { type: 0, code: 1, label: "Volume knob", key: KEY_MUTE }
     - { type: 0, code: 2, label: "Seek <", key: KEY_PREVIOUSSONG }
@@ -306,6 +316,10 @@ signals:
     values: { 0x01: "off" }
 
   # Seat heat: 02 off, 06 to 08 levels 1 to 3; repeated on the body node.
+  # 03 to 05 are ventilation levels 1 to 3: from Gen5W Basic Seat Comfort
+  # (github.com/DeFlight/gen5w-basic-seat-comfort, read on an Ioniq 6), whose
+  # seat steps through IUSMService.setFrontSeatHeatDrvStep/AstStep are
+  # 2 off, 3-5 ventilation, 6-8 heat. Not seen on our EV6.
   # Read from the first byte whatever the length (len: 0), as it always was.
   - {
       name: seat-heat-driver,
@@ -314,7 +328,13 @@ signals:
       len: 0,
       label: "Seat heat, driver",
       number: &seat { add: -5, range: [6, 8], format: "heat level %d" },
-      values: &seatoff { 0x02: { text: "off", state: 0 } },
+      values:
+        &seatoff {
+          0x02: { text: "off", state: 0 },
+          0x03: "ventilation level 1",
+          0x04: "ventilation level 2",
+          0x05: "ventilation level 3",
+        },
       state: driver_seat_heat,
     }
   - {
@@ -373,7 +393,9 @@ signals:
       ref: "stock BODY C_RRSeatHeatState",
     }
   # The steering wheel's heat (C_StrgWhlHeatedState; its levels are not
-  # known, 0 is likely off) and the rear defroster's relay (C_DefoggerRly).
+  # known: Gen5W Basic Seat Comfort sets it with IVRService.set_StrgWhlHeated_Cmd_AVN,
+  # 1 on and 0 off, and reads it back from body control's heating-status push
+  # (onRemoteTeleHeatingStatusChanged), so 0 is likely off and 1 on) and the rear defroster's relay (C_DefoggerRly).
   - {
       name: steering-wheel-heat,
       hdr: body,
@@ -1105,7 +1127,13 @@ messages:
   # decides: READY, conditioning enabled in the car's EV settings, the pack
   # cold. Gen5W community tooling (Launchpad) starts with 9 km, 18 min and
   # station 2/3, refreshes the two every 5 s, and stops with 2047 km,
-  # 1023 min and station 0/0.
+  # 1023 min and station 0/0. projection.ev-routing (github.com/xwtk/projection.ev-routing,
+  # on an Ioniq 6) does the same from CarPlay and Android Auto: distance
+  # rounded up to km (max 2046), time up to min (max 1022), the station event
+  # once only (repeating it kept the car from starting), and it stops within
+  # 300 m of the charger. It checks the car first: EV ready (1), the
+  # "Battery Conditioning Mode" setting on (2) and, after the start, the
+  # conditioning indicator.
   - name: batt-cond-route-distance
     dir: to_micom
     hdr: poll_tx

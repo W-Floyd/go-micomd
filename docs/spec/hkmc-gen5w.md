@@ -172,7 +172,7 @@ Not yet backed by a capture:
 | fuel_type | **0** none<br>**1** gas<br>**2** lpg<br>**3** diesel<br>**4** ffv | Fuel type: Type |
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
-| maneuver | 40 values, below |  |
+| maneuver | 42 values, below |  |
 | off_on_bit | **0** off<br>**1** on | USM_Seat_ETC_M_RESP: CLIMATE_CONTROL_ECO_MODE |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
@@ -271,8 +271,10 @@ Not yet backed by a capture:
 | 100 | roundabout_100 |
 | 102 | roundabout_102 |
 | 103 | roundabout_103 |
+| 104 | roundabout_104 |
 | 105 | roundabout_105 |
 | 106 | roundabout_106 |
+| 107 | roundabout_107 |
 | 112 | destination |
 | 115 | arrived |
 | 172 | on_ramp |

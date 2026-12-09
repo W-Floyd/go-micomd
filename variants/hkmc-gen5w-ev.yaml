@@ -568,9 +568,9 @@ messages:
     length: 3
     when: [ { off: 0, eq: 0x34 } ]
     fields:
-      - { name: "BMS_EVENERGYCAPA", off: 1, type: u16 }
+      - { name: "BMS_EVENERGYCAPA", off: 1, type: u16, scale: 2, unit: " Wh" }
     status: code
-    ref: "HEVService item 0x34 BMS_EVENERGYCAPA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x331 byte 6 bits 0..7; CAN 0x331 byte 7 bits 0..7 changes"
+    ref: "HEVService item 0x34 BMS_EVENERGYCAPA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x331 byte 6 bits 0..7; CAN 0x331 byte 7 bits 0..7 changes; 2 Wh a step per projection.ev-routing (github.com/xwtk/projection.ev-routing, from Open-HMG's: 38700 on a 2022 Ioniq 5 USA = 77.4 kWh; it reads HEVFlag 0x35), and the full HEV status frame (item 0x01) in our tests carries 0x972c = 38700 at an offset we do not decode, which fits an EV6 pack of 77.4 kWh"
   - name: "CF_LDC_12VCharge"
     dir: from_micom
     hdr: "0c 88 ?? 8c"

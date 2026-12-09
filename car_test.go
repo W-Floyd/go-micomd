@@ -74,6 +74,8 @@ func TestCarDescribe(t *testing.T) {
 		{"43c200c3", 0x1b, "00", "Climate update ends"},
 		{"55ca00d5", 0x20, "08", "Seat heat, driver: heat level 3"},
 		{"55ca00d5", 0x21, "02", "Seat heat, passenger: off"},
+		{"55ca00d5", 0x20, "05", "Seat heat, driver: ventilation level 3"},
+		{"55ca00d5", 0x21, "03", "Seat heat, passenger: ventilation level 1"},
 		{"44c100c4", 0x19, "06", "Seat heat, driver (repeat): heat level 1"},
 		{"44c100c4", 0x1b, "07", "Seat heat, passenger (repeat): heat level 2"},
 		{"44c100c4", 0x02, "00", "Door driver: locked"},

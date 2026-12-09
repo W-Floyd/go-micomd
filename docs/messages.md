@@ -614,8 +614,10 @@ describes.
 - **OperationStatus 2 and 3** exist in stock code; their meaning is unknown.
   The micom forwards 0-3 unchanged (a 2-bit CAN field), so the cluster sees
   them.
-- **Roundabout codes** 96-106 are exit-angle buckets whose angles are not
-  known: the enum names them `roundabout_96` and so on. The destination codes
+- **Roundabout codes** 96-107 are exit-angle buckets whose angles are not
+  known: the enum names them `roundabout_96` and so on. Per projection.turn-by-turn
+  (an Android Auto patch, read on an Ioniq 6), 103 and 106 have no right-hand-traffic
+  twin and draw a spinner there, where CarPlay uses 104 and 107; enter-only is 96. The destination codes
   113-117 are not named, except 115 `arrived` (112 + 3), a guess.
 - **Navi-alive**: the SoC's side is `tbt-alive` (0x0D0E). Whether the
   cluster also asks (`responseNaviAliveStatus`) and wants an answer is not

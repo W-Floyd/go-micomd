@@ -115,14 +115,22 @@ enums:
     off_ramp_left: 82
     off_ramp: 86
     # Roundabout entries by exit angle; which angle each covers is unknown.
+    # From projection.turn-by-turn 1.2.1 (github.com/xwtk/projection.turn-by-turn,
+    # its Android Auto GPM setRoundAboutDisplayType patch, on an Ioniq 6): the
+    # cluster draws 103 and 106 with no right-hand-traffic twin (a spinner on a
+    # right-hand-traffic cluster), where CarPlay draws 104 and 107; an enter-only
+    # roundabout with no exit angle is 96, not 64. Which exits 103/104 and 106/107
+    # are is not stated.
     roundabout_96: 96
     roundabout_97: 97
     roundabout_99: 99
     roundabout_100: 100
     roundabout_102: 102
     roundabout_103: 103
+    roundabout_104: 104
     roundabout_105: 105
     roundabout_106: 106
+    roundabout_107: 107
     # 112-117 are the destination kinds; 115 (the fourth) reads as arrived,
     # a guess. The others are left unnamed.
     destination: 112
