@@ -1534,8 +1534,8 @@ messages:
     on_change: false
     merge: false
     dangerous: "sets the car's charge limits; one below the charge stops an AC charge"
-    status: code
-    ref: "stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car"
+    status: captured
+    ref: "stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames; on an EV6 (2026-12-09) the stock UI sent them: DC 80, 90 and 100 %, then AC 50 and 100 %, each alone with the other fields invalid"
   # setOBCCurrent with HEVService flag 82 = 1 (set at onMicomReady for CAN DB
   # generation >= 1; 0x8C5F can change it): the portable (ICCB) value only,
   # 1 maximum, 2 reduced, 3 minimum, then 0 after 120 ms. The EV6's app shows
@@ -1565,7 +1565,33 @@ messages:
       - { msg: ev-charging-current, set: { current: default } }
     dangerous: "sets the car's AC charging current"
     status: code
-    ref: "stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car"
+    ref: "stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car; the EV6 sent 0x5e instead (ev-charging-current-ready)"
+  # The same choice while the car is VCMS-ready (stock setVCMSCurrent): the EV6's stock UI sent 0x0c5e, not 0x0c5b, in
+  # 2026-12-09 (100 % 01, 90 % 02, 60 % 03, each followed by 00 about 0.1 s later), and the micom read it back as
+  # VCMS_CHGINCURRMODSTA (item 0x3d) with the same code. The stock app uses 0x5e with VCMS_RDY = 1 and 0x5b otherwise.
+  - name: ev-charging-current-ready
+    dir: to_micom
+    hdr: poll_tx
+    cmd: 0x5e
+    length: 1
+    fields:
+      - {
+          name: current,
+          off: 0,
+          enum: ac_current,
+          reflects:
+            {
+              msg: "VCMS_CHGINCURRMODSTA",
+              field: "VCMS_CHGINCURRMODSTA",
+              unless: [0],
+            },
+        }
+    timeout: 120ms
+    end:
+      - { msg: ev-charging-current-ready, set: { current: default } }
+    dangerous: "sets the car's AC charging current"
+    status: captured
+    ref: "micom-tap on an EV6 (2026-12-09): the stock UI sent 60, 90 and 100 % as 03, 02 and 01, each followed by 00 about 0.1 s later; read back by VCMS_CHGINCURRMODSTA with the same code"
   - name: ev-v2l-limit
     dir: to_micom
     hdr: poll_tx

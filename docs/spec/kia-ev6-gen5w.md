@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 53 |
-| 🟡 code | 341 |
+| 🟢 captured | 55 |
+| 🟡 code | 340 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -286,8 +286,7 @@ Not yet backed by a capture:
 | Scheduled charge window | `0c 88 ?? 8c` | 0x54 | 🟡 code | HEVService G3CAN_VCU_04_3_M (func 0x8c54); seen 13 times as 00 01 00 40 ff ff ff 0f (no window) |
 | ev-off-peak | `poll_tx` | 0x05 | 🟡 code | stock HEVService.setEconomicChargeTime, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c05, 5 bytes) |
 | ev-departures | `poll_tx` | 0x06 | 🟡 code | stock HEVService.setDepartTimeNClimateSet, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c06, 7 bytes); readback G3CAN_VCU_04_1/2/3_M |
-| ev-charge-limits | `poll_tx` | 0x18 | 🟡 code | stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
-| ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
+| ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car; the EV6 sent 0x5e instead (ev-charging-current-ready) |
 | ev-v2l-limit | `poll_tx` | 0x5a | 🟡 code | stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms |
 | ev-utility-mode | `poll_tx` | 0x5d | 🟡 code | stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car |
 | Power state | `system_rx` | 0x08 | 🟡 code | micom firmware FUN_0006ee40; firmware emulation, ACC off to state 0 |
@@ -442,7 +441,7 @@ Not yet backed by a capture:
 
 | Enum | Values | Used by |
 | --- | --- | --- |
-| ac_current | **0** default<br>**1** maximum<br>**2** reduced<br>**3** minimum | AC charging current: AC charging current; ev-charging-current: current |
+| ac_current | **0** default<br>**1** maximum<br>**2** reduced<br>**3** minimum | AC charging current: AC charging current; ev-charging-current: current; ev-charging-current-ready: current |
 | acc_edge | **1** off<br>**2** on | ACC edge: ACC |
 | adm | **0** off<br>**1** on | Variant code: ADM |
 | auto_adjust | **1** auto<br>**2** manual | backlight-auto-adjust: mode |
@@ -7887,9 +7886,9 @@ cmd `0x06`, length 7 · 🟡 code
 
 #### ev-charge-limits
 
-cmd `0x18`, length 7 · 🟡 code
+cmd `0x18`, length 7 · 🟢 captured
 
-> stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car
+> stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames; on an EV6 (2026-12-09) the stock UI sent them: DC 80, 90 and 100 %, then AC 50 and 100 %, each alone with the other fields invalid
 
 | Field | At | Scale | Unit | Range | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -7902,7 +7901,22 @@ cmd `0x18`, length 7 · 🟡 code
 
 cmd `0x5b`, length 1 · 🟡 code
 
-> stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car
+> stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car; the EV6 sent 0x5e instead (ev-charging-current-ready)
+
+| Field | At | Enum |
+| --- | --- | --- |
+| current | byte 0 | ac_current |
+
+```mermaid
+packet-beta
+0-7: "current"
+```
+
+#### ev-charging-current-ready
+
+cmd `0x5e`, length 1 · 🟢 captured
+
+> micom-tap on an EV6 (2026-12-09): the stock UI sent 60, 90 and 100 % as 03, 02 and 01, each followed by 00 about 0.1 s later; read back by VCMS_CHGINCURRMODSTA with the same code
 
 | Field | At | Enum |
 | --- | --- | --- |

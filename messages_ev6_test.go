@@ -143,9 +143,19 @@ func TestEV6Messages(t *testing.T) {
 		{"charge limits as stock sends them, nothing kept from the last", []string{
 			`{"msg":"ev-charge-limits","ac_limit":90}`, `{"msg":"ev-charge-limits","dc_limit":50}`,
 			`{"msg":"ev-charge-limits","ac_limit":45} => below the minimum 50`,
-		}, []string{"ff 88 0c 01 0c 18 00 08 00 00 c0 00 b4 ff ff 12", "ff 88 0c 01 0c 18 00 08 00 00 c0 00 ff 64 ff c2"}},
+			// From the stock UI on an EV6 (2026-12-09): DC 80 and 100, AC 50 and 100.
+			`{"msg":"ev-charge-limits","dc_limit":80}`, `{"msg":"ev-charge-limits","dc_limit":100}`,
+			`{"msg":"ev-charge-limits","ac_limit":50}`, `{"msg":"ev-charge-limits","ac_limit":100}`,
+		}, []string{"ff 88 0c 01 0c 18 00 08 00 00 c0 00 b4 ff ff 12", "ff 88 0c 01 0c 18 00 08 00 00 c0 00 ff 64 ff c2",
+			"ff 88 0c 01 0c 18 00 08 00 00 c0 00 ff a0 ff 06", "ff 88 0c 01 0c 18 00 08 00 00 c0 00 ff c8 ff 6e",
+			"ff 88 0c 01 0c 18 00 08 00 00 c0 00 64 ff ff c2", "ff 88 0c 01 0c 18 00 08 00 00 c0 00 c8 ff ff 6e"}},
 		{"AC charging current 60 %, then the default", []string{`{"msg":"ev-charging-current","current":"minimum"}`, "after 150ms"},
 			[]string{"ff 88 0c 01 0c 5b 00 02 03 2c", "ff 88 0c 01 0c 5b 00 02 00 2f"}},
+		// From the stock UI on an EV6 (2026-12-09), 60, 90 and 100 %, each then 00.
+		{"AC charging current while VCMS-ready", []string{`{"msg":"ev-charging-current-ready","current":"minimum"}`, "after 150ms",
+			`{"msg":"ev-charging-current-ready","current":"reduced"}`, "after 150ms", `{"msg":"ev-charging-current-ready","current":"maximum"}`, "after 150ms"},
+			[]string{"ff 88 0c 01 0c 5e 00 02 03 29", "ff 88 0c 01 0c 5e 00 02 00 2a", "ff 88 0c 01 0c 5e 00 02 02 28", "ff 88 0c 01 0c 5e 00 02 00 2a",
+				"ff 88 0c 01 0c 5e 00 02 01 2b", "ff 88 0c 01 0c 5e 00 02 00 2a"}},
 	} {
 		var sent []Frame
 		send := func(f Frame) error { sent = append(sent, f); return nil }

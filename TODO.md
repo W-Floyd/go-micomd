@@ -5,10 +5,6 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
 
 ## Check on a car first (micom-tap, monitor preset, car plugged in and ready)
 
-- Does stock send 0x0C5E (setVCMSCurrent: `[1|2|3]`, then `[00]` after 120 ms, read back from
-  VCMS_CHGINCURRMODSTA) or 0x0C5B for the charging current? TAppEV3 (`a/a/c.java` cases 27/28,
-  `a/a/a.java` `ac()`) uses 0x0C5E when VCMS_RDY == 1 and 0x0C5B only otherwise; `ev-charging-current` models
-  only 0x0C5B, from a capture where VCMS was not ready.
 - Does it send 0x0C14 `[01]` (TMU ready, EV app start), 0x0C56 `[01]` (EV support, micom ready) and 0x0C60 (latch
   hold: `[02]` at ACC status 6, `[01]` 1 s after status 0/2)? Add them if so.
 
