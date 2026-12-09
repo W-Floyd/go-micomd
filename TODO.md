@@ -12,6 +12,26 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
   3-5 ventilation, 6-8 heat) and the steering wheel heat (on 1, off 0), then add to_micom messages. Ventilation
   3-5 in the `seat-heat-*` decoders is from an Ioniq 6 and unseen on the EV6.
 
+- Charge port door open/close: capture the micom frame for the door command (P only, once per 5 s). The Android call
+  is `IBCMService` 84, `BCMManager.requestChargeLockDoor(boolean)`: false opens, true closes (HMG-API
+  docs/vehicle-commands.md, from the Charge Port Button package's `service call com.hkmc.micom.bcm 84 i32 0`,
+  confirmed to open the door on an Ioniq 5 by github.com/eclipseempire/hkmc-chargeport-button and on an EV6 by
+  HMG-API's car test; its P check is `service call com.hkmc.micom.system 36`, getGearPStatus, 1 = Park).
+  HMG-API's EV6 recording (docs/car-test.md) saw BODY 0xc449 go 01 -> 02 when the door opened, which contradicts
+  the decoder's "1 open, 2 closed" (body 0x49, CDM_HS_OpnClsState): check which value is open. Fire the call in P
+  with micom-tap watching, 0 then 1 (the user runs it: it moves the door), to read the frame.
+
+- Custom ("My Drive") drive mode, if an EV6 has one: Kia K8 hybrid frames from github.com/dlatnqls0815-spec/mydrive-auto
+  (2026-11-15, stock screen then the same call from a shell), `SystemService.setIndividualDriveMode(device, mode)`
+  (binder 48 on com.hkmc.micom.system): system TX `ff 8a 01 01 01 3e 00 03 <device> <mode> <cs>`, device 1
+  suspension, 2 steering (powertrain not stated), mode 0 normal, 1 sport; e.g. suspension normal `... 01 00 48`,
+  sport `... 01 01 49`, steering normal `... 02 00 4b`, sport `... 02 01 4a`. The micom answers in
+  SYS_DRIVE_MODE_DATA_M_RESP 0.1-0.3 s later (18 bytes: byte 2 drive mode 02 eco, 03 sport, 06 smart, 00 changing;
+  byte 4 supported items, 0x60 items 1 and 2; bytes 6-7 each item's setting in 4 bits). Readback is binder 49; the
+  stock screen queries binder 0x3b (`requestNewMyDriveMode 01 01`) on entry. `requestNModeData` (cmd 0x41) got no
+  reply on the K8. Check the EV6 has the screen, then add `individual-drive-mode` (dangerous) with enums
+  suspension/steering and normal/sport.
+
 - Ambient temperature (0x812b C, 0x812c F, "scaling not read"): Gen5W Battery Watchdog
   (github.com/zpoon/gen5w-BatteryWatchdog, Ioniq 5) decodes the DATC raw CAN values as C = 0.5 x raw - 40 and
   F = raw - 40, 0xfe/0xff not available; opendbc's -41 C / -42 F offsets read 2 F low there. Capture the frames

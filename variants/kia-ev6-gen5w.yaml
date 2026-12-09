@@ -587,7 +587,10 @@ signals:
       unknown: "",
     }
   # The charge port door (stock CDM_HS_OpnClsState: 1 open, 2 closed,
-  # 3 invalid); 02 seen.
+  # 3 invalid); 02 seen. HMG-API mods (ServerReset/hmg-quick-actions) say the
+  # car reports no door state and remember their last open or close instead;
+  # this frame is the state they lack. Their open/close command (charge_door)
+  # works in P only and once every 5 s; its micom frame is not captured.
   - {
       name: charge-port,
       hdr: body,
