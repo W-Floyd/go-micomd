@@ -914,7 +914,9 @@ messages:
       # cluster draws a spinner for them with right-hand traffic, where CarPlay sends 104 and 107; which exits they
       # are is not stated (hkmc-gen5w maneuver). So while the variant coding reports no right-hand drive, 103 and 106
       # go out as 104 and 107; with RHD on, or before the variant coding is read, as given. Inferred: that the twins
-      # are the same exits, and that the RHD option stands for the traffic side.
+      # are the same exits, and that the RHD option stands for the traffic side. Which RHD the cluster follows is also
+      # open: this is the variant coding's bit (the engineering mode's Variant > RHD), and the stock VehicleOptionManager
+      # has a second, CPU-side one (CPU_VAR_OPT4_RHD) that this build's engineering mode does not edit.
       - {
           name: maneuver,
           off: 0,
@@ -1932,6 +1934,21 @@ messages:
     status: inferred
     dangerous: "func 0x018d SYS_DOWNLOAD_RESERVATION_C: arms a download boot on the next cycle"
     ref: "micom dispatcher cmd 0x8d -> event 0x18a; emulated firmware console 2026-11-10 ('SYS_DOWNLOAD_RESERVATION_C : 0x1, 0xFA'); stock setDownloadReservation sends [on, time], and setDownloadReservationWithMinute [on, hour, min] (3 bytes: not modelled, a to_micom message has one length)"
+  # The engineering mode's camera menu (SVM, "svm_mode") sends the chosen entry of a two-item list, "111.8 MHz" or "97.5 MHz",
+  # as a mode byte, and a second command, 0xfb with 0, from its other action. Neither frame was captured, which byte
+  # value is which entry is not read, and what 0xfb does is unknown, so only 0xfa is modelled. A surround-view monitor
+  # test, so it is dangerous; whether an EV6 without that camera answers is not known.
+  - name: svm-mode
+    dir: to_micom
+    hdr: system_tx
+    cmd: 0xfa
+    length: 1
+    fields:
+      - { name: mode, off: 0 }
+    on_change: false
+    status: inferred
+    dangerous: "func 0x01fa: the engineering mode's SVM test (frequency 111.8 or 97.5 MHz); its effect on a car is not known"
+    ref: "stock HKMC_EngineerMode camera.SVM (V015.011): IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0xfa, [mode]) from the svm_mode list; 0xfb [0] from its other action"
   - name: sys-sleep-boot-control
     dir: to_micom
     hdr: system_tx

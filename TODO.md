@@ -37,6 +37,17 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
   F = raw - 40, 0xfe/0xff not available; opendbc's -41 C / -42 F offsets read 2 F low there. Capture the frames
   against the dash on the EV6, then add scale, offset and the invalid values.
 
+- Two RHD options: the variant coding's (byte 3 bit 7, which `tbt-turn`'s roundabout remap reads) and the stock
+  VehicleOptionManager's CPU-side CPU_VAR_OPT4_RHD, which this build's engineering mode does not edit. See which one
+  changes the cluster's roundabout drawing, by sending 103 and 106 with each set; with RHD on and off, check that the
+  cluster draws 104/107 as the remap assumes.
+- CPU variant bytes 9-11: the engineering mode's options are MTC/ATC, BT name 0-5, doors (default, 2, 4, 5, sedan,
+  wagon), RRCAM, RHD, LGROUP, LCODE, RCODE (none, MX, HK) and voice memo on/off (VehicleOptionManager 0-8). How they
+  pack into the three bytes was not found (VehicleOptionService never fills its list on this build); read
+  EM_VariantCpuFirst's writer or compare the bytes of two cars.
+- Engineering mode, not traced: FactoryService (several hundred calls), the DTC/vehicle-check services (a candidate for the
+  VIN and `19 02 0c` reads seen at 00:19) and the amp diagnosis class (a/i, sender ids). The SVM test's 0xfb frame.
+
 ## Fix
 
 - `micom-livi` takes the pack size from `-capacity-kwh` (77.4 by hand) and the pre-conditioning forecast uses it too
