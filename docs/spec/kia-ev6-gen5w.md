@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 36 |
-| 🟡 code | 348 |
+| 🟢 captured | 42 |
+| 🟡 code | 347 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -252,7 +252,7 @@ Not yet backed by a capture:
 | usm-driver-assi-set-safety | `usm_tx` | 0x08 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car |
 | usm-drtk-set | `usm_tx` | 0x09 | 🟡 code | stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-ventilated | `usm_tx` | 0x0e | 🟡 code | stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car |
-| usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 8 (Recirculate Air on entering tunnels) was toggled in the stock UI, 2 then 1 (1 off), and got no USM_Convenience_SET_ETC_M_RESP; each 1 was followed by a cluster_tx cmd 0x1a frame (00 00 20, 5 zero bytes), seen only then; replaying item 8 from micom-tap got no reply and no 0x1a frame, and the menu did not move: the micom does not apply it, so the setting is the SoC's |
 | usm-userprofile-setting | `usm_tx` | 0x15 | 🟡 code | stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car |
 | usm-pwr-folding | `usm_tx` | 0x1a | 🟡 code | stock USMService (USM_Pwr_Folding_C_REQ); items in the group's enum; not seen from a car |
 | usm-eco-vehicle | `usm_tx` | 0x1b | 🟡 code | stock USMService (USM_Eco_Vehicle_C_REQ); not seen from a car. Stock TAppEV3: connector lock mode (item 5) 2 always, 1 while charging, 3 do not lock; smart regeneration (4) toggles 1/2, which is on is unproven; tow weight (0xb) also has a second setter, usm-towmode item 0, and which one the EV6 honours is unknown |
@@ -324,7 +324,6 @@ Not yet backed by a capture:
 | backlight-period-level | `display_tx` | 0x07 | 🟡 code | stock dimming brightness [period, level]; micom firmware 0x0807 handler; EEPROM trace under emulation |
 | DATC_TempUnit | `climate_panel` | 0x0e | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 14 (func 0xc30e); the EV6 firmware sends it in emulation when CAN 0x382 byte 5 bits 0..1 changes |
 | CF_DATC_Option2 | `climate_panel` | 0x31 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 49 (func 0xc331); the EV6 firmware sends it in emulation when CAN 0x3B2 byte 6 bits 0..3 changes |
-| DATC_WshFldUSMSta | `climate_panel` | 0x3c | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 60 (func 0xc33c); the EV6 firmware sends it in emulation when CAN 0x427 byte 4 bits 6..7 changes |
 | DATC_FrontBlwAutoDisp | `climate_panel` | 0x3f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 63 (func 0xc33f); the EV6 firmware sends it in emulation when CAN 0x384 byte 4 bits 6..7 changes |
 | CF_DATC_Option4 | `climate_panel` | 0x44 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 68 (func 0xc344); the EV6 firmware sends it in emulation when CAN 0x3B2 byte 6 bits 4..7 changes |
 | DATC_ArClnSmblTyp | `climate_panel` | 0x45 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 69 (func 0xc345); the EV6 firmware sends it in emulation when CAN 0x3B1 byte 6 bits 0..2 changes |
@@ -477,7 +476,7 @@ Not yet backed by a capture:
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | illumination | **0** night<br>**1** day | Illumination: Illumination; Boot record (full): Illumination; Boot record: Illumination |
 | maneuver | 40 values, below | tbt-turn: maneuver |
-| off_on_bit | **0** off<br>**1** on | extended-rear-view-monitor: state |
+| off_on_bit | **0** off<br>**1** on | climate-smart-ventilation: state; extended-rear-view-monitor: state; Smart ventilation: State |
 | one_touch_turn_signal | **1** off<br>**2** flashes_3<br>**3** flashes_5<br>**4** flashes_7 | USM_Light_SET_Lamp_M_RESP: ONETOUCHTURNSIGNAL |
 | operation | **0** released<br>**1** operating | nav-operation: status |
 | period | **1** day<br>**2** night | backlight-period-level: period |
@@ -487,7 +486,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; Rear view guide lines: State; cluster-blue-light-filter: state; rear-view-guide-lines: state |
+| setting_off_on | **1** off<br>**2** on | USM_Cluster_SET_Content_Vol_M_RESP: ICYROADWARNING; USM_Cluster_SET_Content_Vol_M_RESP: WELCOMESOUND; USM_Cluster_SET_Content_Vol_M_RESP: THEMEAUTOSETSTATUS; USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; Rear view guide lines: State; cluster-blue-light-filter: state; climate-auto-dehumidify: state; climate-recirculate-on-washer: state; rear-view-guide-lines: state; Automatic dehumidify: State; DATC_WshFldUSMSta: DATC_WshFldUSMSta |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -5567,15 +5566,45 @@ packet-beta
 0-7: "CF_DATC_Option2"
 ```
 
+#### Smart ventilation
+
+cmd `0x2d`, length 1 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08: the micom's answer to each climate-smart-ventilation write, echoing its value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| State | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
+#### Automatic dehumidify
+
+cmd `0x3a`, length 1 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08: the micom's answer to each climate-auto-dehumidify write, echoing its value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| State | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
 #### DATC_WshFldUSMSta
 
-cmd `0x3c`, length 1 · 🟡 code
+cmd `0x3c`, length 1 · 🟢 captured
 
-> stock UNIDatcProtocol TE_RX_IL ordinal 60 (func 0xc33c); the EV6 firmware sends it in emulation when CAN 0x427 byte 4 bits 6..7 changes
+> stock UNIDatcProtocol TE_RX_IL ordinal 60 (func 0xc33c); the EV6 firmware sends it in emulation when CAN 0x427 byte 4 bits 6..7 changes; micom-tap on an EV6 (2026-12-08): the micom's answer to each climate-recirculate-on-washer write, echoing its value
 
-| Field | At |
-| --- | --- |
-| DATC_WshFldUSMSta | byte 0 |
+| Field | At | Enum |
+| --- | --- | --- |
+| DATC_WshFldUSMSta | byte 0 | setting_off_on |
 
 ```mermaid
 packet-beta
@@ -7094,7 +7123,7 @@ packet-beta
 
 cmd `0x0f`, length 2 · 🟡 code
 
-> stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 8 (Recirculate Air on entering tunnels) was toggled in the stock UI, 2 then 1 (1 off), and got no USM_Convenience_SET_ETC_M_RESP; each 1 was followed by a cluster_tx cmd 0x1a frame (00 00 20, 5 zero bytes), seen only then; replaying item 8 from micom-tap got no reply and no 0x1a frame, and the menu did not move: the micom does not apply it, so the setting is the SoC's
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -8090,6 +8119,55 @@ packet-beta
 8-15: "state"
 ```
 
+### clock_tx
+
+`c2 43 00 43`
+
+#### climate-smart-ventilation
+
+cmd `0x04`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): off, then on, each answered by the decoded reply
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | off_on_bit |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-auto-dehumidify
+
+cmd `0x1d`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): off, then on, each answered by the decoded reply
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
+#### climate-recirculate-on-washer
+
+cmd `0x1f`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): toggled on and off, ending on, each answered by DATC_WshFldUSMSta carrying the value
+
+| Field | At | Enum |
+| --- | --- | --- |
+| state | byte 0 | setting_off_on |
+
+```mermaid
+packet-beta
+0-7: "state"
+```
+
 ### camera_tx
 
 `c4 01 01 01`: micom-tap strace on an EV6, 2026-12-08: the camera menu's Extended Rear View Monitor
@@ -8272,6 +8350,8 @@ packet-beta
 | usm-cluster-wiper-lights-display-off | `ff 92 11 01 11 0c 00 03 02 01 60` |  | 🟢 captured | cluster_wiper_lights_display value 1; the menu's wiper/lights content selection went from on to off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 2; 3, 4 and 0 get no reply |
 | usm-cluster-welcome-sound-off | `ff 92 11 01 11 0c 00 03 06 01 64` |  | 🟢 captured | cluster_welcome_sound value 1; the menu's Welcome Sound went off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 6 |
 | usm-cluster-welcome-sound-on | `ff 92 11 01 11 0c 00 03 06 02 67` |  | 🟢 captured | cluster_welcome_sound value 2; the menu's Welcome Sound went on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 6 |
+| usm-convenience-tunnel-recirculation-off | `ff 92 11 01 11 0f 00 03 08 01 69` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, off, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
+| usm-convenience-tunnel-recirculation-on | `ff 92 11 01 11 0f 00 03 08 02 6a` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, on, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |

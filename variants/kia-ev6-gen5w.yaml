@@ -68,6 +68,7 @@ headers:
   status_tx: { hdr: "c3 4d 00 4d", dir: to_micom, status: captured }
   camera_tx: { hdr: "c4 01 01 01", dir: to_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the camera menu's Extended Rear View Monitor" }
   camera_node_tx: { hdr: "c4 50 00 50", dir: to_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the camera menu's Rear View Parking Guide Lines; camera_node's (gear_node's) reverse" }
+  # Also the climate unit's settings (stock DATC node 0x43): see climate-recirculate-on-washer.
   clock_tx: { hdr: "c2 43 00 43", dir: to_micom, status: captured }
   status_rx: { hdr: "4d c3 00 cd", dir: from_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the brightness button" }
   # The micom's display node (backlight): micom firmware, in emulation.
@@ -2342,6 +2343,36 @@ messages:
       - { name: state, off: 1, enum: setting_off_on }
     status: captured
     ref: "stock UI on an EV6 (2026-12-08): toggled on and off, and the warmth set to 1 and 9; replayed from micom-tap at levels 1, 9 and 5 and off, the cluster colour followed"
+  # The menu's Smart Ventilation: 0 off, 1 on (as the extended rear view); the micom answers "Smart ventilation" with the value.
+  - name: climate-smart-ventilation
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x04
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: off_on_bit }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): off, then on, each answered by the decoded reply"
+  # The menu's Automatic Dehumidify: 1 off, 2 on; the micom answers "Automatic dehumidify" with the value.
+  - name: climate-auto-dehumidify
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x1d
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: setting_off_on }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): off, then on, each answered by the decoded reply"
+  # The menu's Recirculate Air: Activate Upon Wash Fluid Use: 1 off, 2 on; the micom answers DATC_WshFldUSMSta with the value.
+  - name: climate-recirculate-on-washer
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x1f
+    length: 1
+    fields:
+      - { name: state, off: 0, enum: setting_off_on }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): toggled on and off, ending on, each answered by DATC_WshFldUSMSta carrying the value"
   # The camera menu's Extended Rear View Monitor: 0 off, 1 on. No reply seen.
   - name: extended-rear-view-monitor
     dir: to_micom
@@ -2387,15 +2418,33 @@ messages:
       - { name: "CF_DATC_Option2", off: 0 }
     status: code
     ref: "stock UNIDatcProtocol TE_RX_IL ordinal 49 (func 0xc331); the EV6 firmware sends it in emulation when CAN 0x3B2 byte 6 bits 0..3 changes"
+  - name: "Smart ventilation"
+    dir: from_micom
+    hdr: climate_panel
+    cmd: 0x2d
+    length: 1
+    fields:
+      - { name: "State", off: 0, enum: off_on_bit }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08: the micom's answer to each climate-smart-ventilation write, echoing its value"
+  - name: "Automatic dehumidify"
+    dir: from_micom
+    hdr: climate_panel
+    cmd: 0x3a
+    length: 1
+    fields:
+      - { name: "State", off: 0, enum: setting_off_on }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08: the micom's answer to each climate-auto-dehumidify write, echoing its value"
   - name: "DATC_WshFldUSMSta"
     dir: from_micom
     hdr: climate_panel
     cmd: 0x3c
     length: 1
     fields:
-      - { name: "DATC_WshFldUSMSta", off: 0 }
-    status: code
-    ref: "stock UNIDatcProtocol TE_RX_IL ordinal 60 (func 0xc33c); the EV6 firmware sends it in emulation when CAN 0x427 byte 4 bits 6..7 changes"
+      - { name: "DATC_WshFldUSMSta", off: 0, enum: setting_off_on }
+    status: captured
+    ref: "stock UNIDatcProtocol TE_RX_IL ordinal 60 (func 0xc33c); the EV6 firmware sends it in emulation when CAN 0x427 byte 4 bits 6..7 changes; micom-tap on an EV6 (2026-12-08): the micom's answer to each climate-recirculate-on-washer write, echoing its value"
   - name: "DATC_FrontBlwAutoDisp"
     dir: from_micom
     hdr: climate_panel

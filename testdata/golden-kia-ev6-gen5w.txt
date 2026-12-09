@@ -296,6 +296,8 @@
 11920191 11 0200000000000000	Units (USM)	Units (USM) temperature delta: Temperature unit code=celsius
 43c200c3 0e 00	DATC_TempUnit	DATC_TempUnit: DATC_TempUnit=0
 43c200c3 31 00	CF_DATC_Option2	CF_DATC_Option2: CF_DATC_Option2=0
+43c200c3 2d 00	Smart ventilation	Smart ventilation: State=off
+43c200c3 3a 00	Automatic dehumidify	Automatic dehumidify: State=0
 43c200c3 3c 00	DATC_WshFldUSMSta	DATC_WshFldUSMSta: DATC_WshFldUSMSta=0
 43c200c3 3f 00	DATC_FrontBlwAutoDisp	DATC_FrontBlwAutoDisp: DATC_FrontBlwAutoDisp=0
 43c200c3 44 00	CF_DATC_Option4	CF_DATC_Option4: CF_DATC_Option4=0

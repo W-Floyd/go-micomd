@@ -250,7 +250,7 @@ Not yet backed by a capture:
 | usm-driver-assi-set-safety | `usm_tx` | 0x08 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car |
 | usm-drtk-set | `usm_tx` | 0x09 | 🟡 code | stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-ventilated | `usm_tx` | 0x0e | 🟡 code | stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car |
-| usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
+| usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 8 (Recirculate Air on entering tunnels) was toggled in the stock UI, 2 then 1 (1 off), and got no USM_Convenience_SET_ETC_M_RESP; each 1 was followed by a cluster_tx cmd 0x1a frame (00 00 20, 5 zero bytes), seen only then; replaying item 8 from micom-tap got no reply and no 0x1a frame, and the menu did not move: the micom does not apply it, so the setting is the SoC's |
 | usm-userprofile-setting | `usm_tx` | 0x15 | 🟡 code | stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car |
 | usm-pwr-folding | `usm_tx` | 0x1a | 🟡 code | stock USMService (USM_Pwr_Folding_C_REQ); items in the group's enum; not seen from a car |
 | usm-eco-vehicle | `usm_tx` | 0x1b | 🟡 code | stock USMService (USM_Eco_Vehicle_C_REQ); not seen from a car. Stock TAppEV3: connector lock mode (item 5) 2 always, 1 while charging, 3 do not lock; smart regeneration (4) toggles 1/2, which is on is unproven; tow weight (0xb) also has a second setter, usm-towmode item 0, and which one the EV6 honours is unknown |
@@ -5005,7 +5005,7 @@ packet-beta
 
 cmd `0x0f`, length 2 · 🟡 code
 
-> stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 8 (Recirculate Air on entering tunnels) was toggled in the stock UI, 2 then 1 (1 off), and got no USM_Convenience_SET_ETC_M_RESP; each 1 was followed by a cluster_tx cmd 0x1a frame (00 00 20, 5 zero bytes), seen only then; replaying item 8 from micom-tap got no reply and no 0x1a frame, and the menu did not move: the micom does not apply it, so the setting is the SoC's
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -5543,5 +5543,7 @@ packet-beta
 | usm-cluster-wiper-lights-display-off | `ff 92 11 01 11 0c 00 03 02 01 60` |  | 🟢 captured | cluster_wiper_lights_display value 1; the menu's wiper/lights content selection went from on to off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 2; 3, 4 and 0 get no reply |
 | usm-cluster-welcome-sound-off | `ff 92 11 01 11 0c 00 03 06 01 64` |  | 🟢 captured | cluster_welcome_sound value 1; the menu's Welcome Sound went off and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 1 at offset 6 |
 | usm-cluster-welcome-sound-on | `ff 92 11 01 11 0c 00 03 06 02 67` |  | 🟢 captured | cluster_welcome_sound value 2; the menu's Welcome Sound went on and the micom answered with USM_Cluster_SET_Content_Vol_M_RESP carrying 2 at offset 6 |
+| usm-convenience-tunnel-recirculation-off | `ff 92 11 01 11 0f 00 03 08 01 69` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, off, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
+| usm-convenience-tunnel-recirculation-on | `ff 92 11 01 11 0f 00 03 08 02 6a` |  | 🟢 captured | the menu's Recirculate Air: Activate Upon Entering Tunnels, on, as the stock UI sent it (2026-12-08); replayed from micom-tap, the micom sent no USM_Convenience_SET_ETC_M_RESP and the menu stayed off |
 | usm-convenience-driver-seat-easy-access-extended | `ff 92 11 01 11 0f 00 03 02 03 61` |  | 🟢 captured | convenience_seat_easy_access value 3; the menu's Driver Seat Easy Access showed Extended and the micom answered with USM_Convenience_SET_ETC_M_RESP |
 

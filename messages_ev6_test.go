@@ -93,6 +93,12 @@ func TestEV6Messages(t *testing.T) {
 		{"auto adjust off", []string{`{"msg":"backlight-auto-adjust","mode":"manual"}`}, []string{"ff 8c 08 01 08 18 00 02 02 6a"}},
 		{"auto adjust on", []string{`{"msg":"backlight-auto-adjust","mode":"auto"}`}, []string{"ff 8c 08 01 08 18 00 02 01 69"}},
 		{"blue light level 9 on", []string{`{"msg":"cluster-blue-light-filter","level":9,"state":"on"}`}, []string{"ff c3 4d 00 4d 18 00 03 09 02 2c"}},
+		{"smart ventilation on", []string{`{"msg":"climate-smart-ventilation","state":"on"}`}, []string{"ff c2 43 00 43 04 00 02 01 3a"}},
+		{"smart ventilation off", []string{`{"msg":"climate-smart-ventilation","state":"off"}`}, []string{"ff c2 43 00 43 04 00 02 00 3b"}},
+		{"auto dehumidify on", []string{`{"msg":"climate-auto-dehumidify","state":"on"}`}, []string{"ff c2 43 00 43 1d 00 02 02 20"}},
+		{"auto dehumidify off", []string{`{"msg":"climate-auto-dehumidify","state":"off"}`}, []string{"ff c2 43 00 43 1d 00 02 01 23"}},
+		{"recirculate on washer on", []string{`{"msg":"climate-recirculate-on-washer","state":"on"}`}, []string{"ff c2 43 00 43 1f 00 02 02 22"}},
+		{"recirculate on washer off", []string{`{"msg":"climate-recirculate-on-washer","state":"off"}`}, []string{"ff c2 43 00 43 1f 00 02 01 21"}},
 		{"extended rear view on", []string{`{"msg":"extended-rear-view-monitor","state":"on"}`}, []string{"ff c4 01 01 01 71 00 02 01 48"}},
 		{"extended rear view off", []string{`{"msg":"extended-rear-view-monitor","state":"off"}`}, []string{"ff c4 01 01 01 71 00 02 00 49"}},
 		{"guide lines on", []string{`{"msg":"rear-view-guide-lines","state":"on"}`}, []string{"ff c4 50 00 50 1b 00 02 02 20"}},
@@ -209,13 +215,13 @@ func TestEV6Messages(t *testing.T) {
 		g    InputGates
 		want []string
 	}{
-		{InputGates{}, []string{"backlight-auto-adjust", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
-		{InputGates{Persistent: true}, []string{"backlight-auto-adjust", "backlight-manual-level", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
+		{InputGates{}, []string{"backlight-auto-adjust", "climate-auto-dehumidify", "climate-recirculate-on-washer", "climate-smart-ventilation", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
+		{InputGates{Persistent: true}, []string{"backlight-auto-adjust", "backlight-manual-level", "climate-auto-dehumidify", "climate-recirculate-on-washer", "climate-smart-ventilation", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
 		// -allow-dangerous-msg: the named only, and still -allow-inferred.
-		{InputGates{DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight-auto-adjust", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
-		{InputGates{Inferred: true, DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "ev-departures", "ev-off-peak", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
-		{InputGates{Inferred: true}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
-		{InputGates{Inferred: true, Persistent: true}, []string{"backlight", "backlight-auto-adjust", "backlight-dim-mode", "backlight-manual-level", "backlight-period-level", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
+		{InputGates{DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight-auto-adjust", "climate-auto-dehumidify", "climate-recirculate-on-washer", "climate-smart-ventilation", "cluster-blue-light-filter", "extended-rear-view-monitor", "rear-view-guide-lines"}},
+		{InputGates{Inferred: true, DangerousMsgs: []string{"ev-departures", "ev-off-peak"}}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "climate-auto-dehumidify", "climate-recirculate-on-washer", "climate-smart-ventilation", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "ev-departures", "ev-off-peak", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
+		{InputGates{Inferred: true}, []string{"backlight", "backlight-auto-adjust", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "climate-auto-dehumidify", "climate-recirculate-on-washer", "climate-smart-ventilation", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
+		{InputGates{Inferred: true, Persistent: true}, []string{"backlight", "backlight-auto-adjust", "backlight-dim-mode", "backlight-manual-level", "backlight-period-level", "batt-cond-ev-station", "batt-cond-mode", "batt-cond-remain-time", "batt-cond-route-distance", "climate-auto-dehumidify", "climate-recirculate-on-washer", "climate-smart-ventilation", "cluster-blue-light-filter", "cluster-day-night", "cluster-position", "cluster-sub-info", "extended-rear-view-monitor", "hu-day-night", "hu-theme", "nav-operation", "rear-view-guide-lines", "shutdown-ack", "tbt-alive", "tbt-points", "tbt-turn"}},
 	} {
 		e := newInputEngine(v, tc.g, func(Frame) error { return nil }, func([]string, bool) {}, time.Now, t.Logf)
 		if ok, _ := e.enabled(); !slices.Equal(ok, tc.want) {
