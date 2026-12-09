@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 82 |
-| 🟡 code | 331 |
+| 🟢 captured | 83 |
+| 🟡 code | 330 |
 | 🟠 inferred | 8 |
 
 Not yet backed by a capture:
@@ -304,7 +304,6 @@ Not yet backed by a capture:
 | Rheostat | `display_rx` | 0x10 | 🟡 code | firmware emulation: 0x0810 [00] answered 14 |
 | Display 0x8813 | `display_rx` | 0x13 | 🟡 code | firmware emulation: 0x0813 [00] answered 32 |
 | Current brightness | `display_rx` | 0x1b | 🟡 code | stock current brightness request 0x081B and its reply; micom firmware 0x081B handler |
-| Climate snapshot | `climate_panel` | 0x00 | 🟡 code | stock DATCService All_Datc_Resp; never captured (nothing sent All_Datc_Req) |
 | B-CAN validity | `tele_rx` | 0xc7 | 🟡 code | stock BCMService BCAN_VALID (0x8bc7) |
 | Body snapshot | `body` | 0x0c | 🟡 code | stock BCMService ALL_BCM_Resp (0xc40c); never captured |
 | Units (USM) | `usm_rx` | 0x11 | 🟡 code | stock USMService Unit_SET (0x9111) |
@@ -5526,9 +5525,9 @@ packet-beta
 
 #### Climate snapshot
 
-cmd `0x00`, length ≥ 59 · 🟡 code
+cmd `0x00`, length ≥ 59 · 🟢 captured
 
-> stock DATCService All_Datc_Resp; never captured (nothing sent All_Datc_Req)
+> stock DATCService All_Datc_Resp; the reply to climate-status-request on an EV6 (2026-12-09), 90 bytes, byte 1 0x5d with the dash at 53 F; micom-livi splits it the same way
 
 | Field | At |
 | --- | --- |

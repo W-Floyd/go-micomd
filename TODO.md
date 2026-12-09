@@ -32,13 +32,6 @@ header `88 0c 01 0c` (func 0x0Cxx) unless noted.
   reply on the K8. Check the EV6 has the screen, then add `individual-drive-mode` (dangerous) with enums
   suspension/steering and normal/sport.
 
-- Ambient temperature (0x812b C, 0x812c F, "scaling not read"): Gen5W Battery Watchdog
-  (github.com/zpoon/gen5w-BatteryWatchdog, Ioniq 5) decodes the DATC raw CAN values as C = 0.5 x raw - 40 and
-  F = raw - 40, 0xfe/0xff not available; opendbc's -41 C / -42 F offsets read 2 F low there. Capture the frames
-  against the dash on the EV6, then add scale, offset and the invalid values. The EV6's climate_panel copy fits
-  F = raw - 40 (54 F, and 0x5d at 53 F in the Climate snapshot's byte 1, 2026-12-09), but the system 0x812b/0x812c
-  frames have not been seen: they may only come at start-up or on change.
-
 - Two RHD options: the variant coding's (byte 3 bit 7, which `tbt-turn`'s roundabout remap reads) and the stock
   VehicleOptionManager's CPU-side CPU_VAR_OPT4_RHD, which this build's engineering mode does not edit. See which one
   changes the cluster's roundabout drawing, by sending 103 and 106 with each set; with RHD on and off, check that the

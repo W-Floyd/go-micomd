@@ -2347,8 +2347,11 @@ messages:
       - { name: "Snapshot climate on (OpSts)", off: 15 }
       - { name: "Snapshot driver set point (C raw)", off: 2 }
       - { name: "Snapshot fan (raw)", off: 18 }
-    status: code
-    ref: "stock DATCService All_Datc_Resp; never captured (nothing sent All_Datc_Req)"
+    status: captured
+    ref: "stock DATCService All_Datc_Resp; the reply to climate-status-request on an EV6 (2026-12-09), 90 bytes, byte 1 0x5d with the dash at 53 F; micom-livi splits it the same way"
+    examples:
+      - payload: "ff5d0eff0eff0eff0eff080101000101ff000a010000ff000200ffff02ffff00ffffffff02ffffffff0001ffff29040100ffffffffffff2f020202ffffffffffff0203000000ffffff0102ffff0204ffff01ff0085ffffffffff"
+        expect: { "Snapshot climate on (OpSts)": 1, "Snapshot driver set point (C raw)": 14, "Snapshot fan (raw)": 10 }
   # 0x8bc7: [0] echo, [1] 1 when B-CAN is valid, [2] 1 MM-CAN, 0 B-CAN.
   - name: "B-CAN validity"
     dir: from_micom
