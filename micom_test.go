@@ -163,6 +163,7 @@ func TestDescribeLive(t *testing.T) {
 		{"0c88018c", "02", "5e0168", "Trip energy=36 kWh"},
 		{"0c88018c", "02", "060029", "Average efficiency=4.1"},
 		{"0c88018c", "02", "580002", "VCU_UTILMODUSMSTA=on"},
+		{"03870183", "2f", "26f2", "Radio sub tuner frequency=99.7 MHz"},
 		// Synthetic: the battery conditioning items were never seen.
 		{"0c88018c", "02", "630002", "Battery conditioning mode: Battery conditioning mode=on"},
 		{"0c88018c", "02", "630001", "Battery conditioning mode=off"},

@@ -284,6 +284,7 @@
 0d8f018d 2d 000000000000000000000000000000	Speed limit	Speed limit: Speed limit=0 mph
 44c100c4 22 000000	Odometer	Odometer: Odometer=0 km
 43c200c3 02 00	Outdoor temperature	Outdoor temperature: Outdoor temperature=-40 C Outdoor temperature (F)=-40 F
+03870183 2f 0000	Radio sub tuner frequency	Radio sub tuner frequency: Radio sub tuner frequency=0 MHz
 018a0181 31 0000	Vehicle speed (whole km/h)	Vehicle speed (whole km/h): Vehicle speed (whole km/h)=0 km/h
 40c780c0 ad 415b00	OBD pack remaining (PID 0x5b)	OBD pack remaining (PID 0x5b): OBD pack remaining=0 %
 0c88018c 02 5b0000	Status flag	Charging power: Charging power=0 kW

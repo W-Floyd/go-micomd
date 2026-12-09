@@ -42,7 +42,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 64 |
+| 🟢 captured | 66 |
 | 🟡 code | 331 |
 | 🟠 inferred | 3 |
 
@@ -407,7 +407,7 @@ Not yet backed by a capture:
 | clock_tx | `c2 43 00 43` | to_micom | 🟢 captured |  |
 | cluster_rx | `0d 8f 01 8d` | from_micom | 🟢 captured | battery and cruise; cluster_tx's reverse |
 | cluster_tx | `8f 0d 01 0d` | to_micom | 🟢 captured | the ack profile frame; stock ClusterService |
-| diag_relay | `40 c7 80 c0` | from_micom | 🟢 captured | stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD |
+| diag_relay | `40 c7 80 c0` | from_micom | 🟢 captured | stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD. Its requests (c7 40 80 40 cmd 0xad, UDS 22 01 02-05 and 0a-0c) also go out every 5 minutes from the SoC with no tester attached (EV6 logs 2026-12-08, 22:28-00:15), most likely from the stock hscand, which HscanMicomService starts and which sends through HscanMicomService.sendPacket; not confirmed which process |
 | display_rx | `08 8c 01 88` | from_micom | 🟡 code | EV6 micom firmware V002.208, firmware emulation |
 | display_tx | `8c 08 01 08` | to_micom | 🟡 code | EV6 micom firmware V002.208, firmware emulation |
 | gear_node | `50 c4 00 d0` | from_micom | 🟢 captured | micomd capture, 2026-11-10, P/D/N/R shifts |
@@ -424,6 +424,8 @@ Not yet backed by a capture:
 | tele_rx | `0b 8e 01 8b` | from_micom | 🟢 captured | stock BCMService 0x8bc3/0x8bc7; 0x8bc3 seen unasked |
 | tele_tx | `8e 0b 01 0b` | to_micom | 🟡 code | stock BCMService CAN validity requests (sendPacket(0x8e, 0x0b, func 0x0bxx)) |
 | tmu_tx | `c7 40 00 40` | to_micom | 🟡 code | stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest) |
+| tuner_rx | `03 87 01 83` | from_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08: the echo of every tuner_tx frame |
+| tuner_tx | `87 03 01 03` | to_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08, 224 frames; stock RadioService.sendSetSubFrequencyCommand (func 0x0304) |
 | usm_rx | `11 92 01 91` | from_micom | 🟢 captured | stock USMService; deltas seen at IGN on |
 | usm_tx | `92 11 01 11` | to_micom | 🟡 code | stock USMService sendPacket(0x92, 0x11, func 0x11xx) |
 | vr_tx | `ca 55 00 55` | to_micom | 🟡 code | stock VRService.sendCommand: sendPacket(0xca, 0x55, 0, 0x55, TE_TX_IL ordinal, [value]) |
@@ -468,7 +470,7 @@ Not yet backed by a capture:
 | operation | **0** released<br>**1** operating | nav-operation: status |
 | period | **1** day<br>**2** night | backlight-period-level: period |
 | power_state | **0** rail_off<br>**1** power_off_request<br>**3** bus_sleep<br>**4** acc_off_hold<br>**5** acc_on<br>**6** stop<br>**7** standby | Power state: Power state; Power state (ACC on): Power state |
-| radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
+| radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200<br>**5** khz_9_100_am_522<br>**6** khz_10_100_fm_76 | Variant code: Radio region |
 | reset_reason | 20 values, below | Boot record (full): Reset reason; Boot record: Reset reason |
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
@@ -477,6 +479,7 @@ Not yet backed by a capture:
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
+| sub_tuner | **1** sub | radio-sub-tune: tuner |
 | temperature_unit_code | **0** celsius<br>**1** fahrenheit | Units (USM): Temperature unit code; Units (USM) temperature delta: Temperature unit code |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
@@ -5313,6 +5316,25 @@ cmd `0x02`, length ≥ 1 · 🟢 captured
 | Outdoor temperature | byte 0 | 0.5555555555555556 | -40 | C |
 | Outdoor temperature (F) | byte 0 |  | -40 | F |
 
+### tuner_rx
+
+`03 87 01 83`: micom-tap strace on an EV6, 2026-12-08: the echo of every tuner_tx frame
+
+#### Radio sub tuner frequency
+
+cmd `0x2f`, length 2 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08: it echoes each radio-sub-tune frequency (224 of 224), so 9970 is 99.7 MHz
+
+| Field | At | Type | Scale | Unit |
+| --- | --- | --- | --- | --- |
+| Radio sub tuner frequency | byte 0 | u16 | 0.01 | MHz |
+
+```mermaid
+packet-beta
+0-15: "Radio sub tuner frequency"
+```
+
 ### system_rx
 
 `01 8a 01 81`: the CPU-alive request
@@ -5334,7 +5356,7 @@ packet-beta
 
 ### diag_relay
 
-`40 c7 80 c0`: stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD
+`40 c7 80 c0`: stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD. Its requests (c7 40 80 40 cmd 0xad, UDS 22 01 02-05 and 0a-0c) also go out every 5 minutes from the SoC with no tester attached (EV6 logs 2026-12-08, 22:28-00:15), most likely from the stock hscand, which HscanMicomService starts and which sends through HscanMicomService.sendPacket; not confirmed which process
 
 #### OBD pack remaining (PID 0x5b)
 
@@ -8033,6 +8055,27 @@ cmd `0x67`, length 2 · 🟠 inferred
 packet-beta
 0-7: "mode"
 8-15: "flag"
+```
+
+### tuner_tx
+
+`87 03 01 03`: micom-tap strace on an EV6, 2026-12-08, 224 frames; stock RadioService.sendSetSubFrequencyCommand (func 0x0304)
+
+#### radio-sub-tune
+
+cmd `0x04`, length 3 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08 (224 frames, 12 frequencies, 87.5-105.9 MHz); stock RadioService.sendSetSubFrequencyCommand (baksmali): payload [freq >> 8, freq & 0xff, 1], sndId 0x87, rcvId 3, type 1, func 0x0304
+
+| Field | At | Type | Enum |
+| --- | --- | --- | --- |
+| frequency | byte 0 | u16 |  |
+| tuner | byte 2 |  | sub_tuner |
+
+```mermaid
+packet-beta
+0-15: "frequency"
+16-23: "tuner"
 ```
 
 ### display_tx

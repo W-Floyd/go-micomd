@@ -312,9 +312,20 @@ enums:
       philippines: 21,
       malaysia: 22,
     }
-  # Tuning steps, kHz: FM/AM.
+  # Tuning steps, kHz: AM step/FM step, with the band starts the stock engineering mode's Radio Region list names
+  # (HKMC_EngineerMode radio_region_*; its RadioRegionCode sets 0-6 through EM_VariantFirst.setVariantRadioRegion, 6
+  # listed only on some builds): 0 AM 531 FM 87.5; 1 AM 530 FM 87.5; 2 AM 522 FM 87.5; 3 AM 530 FM 87.5; 4 AM 531
+  # FM 87.5; 5 9/100 with AM 522; 6 10/100, AM 530, FM 76.1 ("A7, NE1 BRA only"). The FM band end is not in its strings.
   radio_region:
-    { khz_9_100: 0, khz_10_200: 1, khz_9_50: 2, khz_10_100: 3, khz_9_200: 4 }
+    {
+      khz_9_100: 0,
+      khz_10_200: 1,
+      khz_9_50: 2,
+      khz_10_100: 3,
+      khz_9_200: 4,
+      khz_9_100_am_522: 5,
+      khz_10_100_fm_76: 6,
+    }
   external_amp: { actune: 0, lexicon: 1 }
   camera: { r_cam: 0, r_cam_old: 1, lvs: 2, avm: 3 }
   hu_type: { daudio: 0, daudio_plus: 1 }

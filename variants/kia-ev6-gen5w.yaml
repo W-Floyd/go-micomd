@@ -54,7 +54,7 @@ headers:
       hdr: "40 c7 80 c0",
       dir: from_micom,
       status: captured,
-      ref: "stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD",
+      ref: "stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD. Its requests (c7 40 80 40 cmd 0xad, UDS 22 01 02-05 and 0a-0c) also go out every 5 minutes from the SoC with no tester attached (EV6 logs 2026-12-08, 22:28-00:15), most likely from the stock hscand, which HscanMicomService starts and which sends through HscanMicomService.sendPacket; not confirmed which process",
     }
   poll_tx: { hdr: "88 0c 01 0c", dir: to_micom, status: captured }
   # ClusterService.sendPacket: sndId 0x8f, rcvId 0x0d, type 1, funcH 0x0d.
@@ -70,6 +70,10 @@ headers:
   camera_node_tx: { hdr: "c4 50 00 50", dir: to_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the camera menu's Rear View Parking Guide Lines; camera_node's (gear_node's) reverse" }
   # Also the climate unit's settings (stock DATC node 0x43): see climate-recirculate-on-washer.
   clock_tx: { hdr: "c2 43 00 43", dir: to_micom, status: captured }
+  # The radio tuner node (stock RadioService, sndId 0x87, rcvId 3): the SoC's
+  # sub (background) tuner frequency and the micom's echo.
+  tuner_tx: { hdr: "87 03 01 03", dir: to_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08, 224 frames; stock RadioService.sendSetSubFrequencyCommand (func 0x0304)" }
+  tuner_rx: { hdr: "03 87 01 83", dir: from_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the echo of every tuner_tx frame" }
   status_rx: { hdr: "4d c3 00 cd", dir: from_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the brightness button" }
   # The micom's display node (backlight): micom firmware, in emulation.
   display_rx:
@@ -2112,6 +2116,17 @@ messages:
     ref: "5e against the cluster's 54 F"
     examples:
       - { payload: "5e", expect: { "Outdoor temperature": 12.2222, "Outdoor temperature (F)": 54 } }
+  - name: "Radio sub tuner frequency"
+    dir: from_micom
+    hdr: tuner_rx
+    cmd: 0x2f
+    length: 2
+    fields:
+      - { name: "Radio sub tuner frequency", off: 0, type: u16, scale: 0.01, unit: " MHz" }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08: it echoes each radio-sub-tune frequency (224 of 224), so 9970 is 99.7 MHz"
+    examples:
+      - { payload: "26f2", expect: { "Radio sub tuner frequency": 99.7 } }
   # A second speed, in whole km/h; it follows the one Car Scanner reads
   # from the climate module over OBD2 ("[HVAC] Real Vehicle Speed", r
   # 0.98), whatever its source here. Neither is the true speed: against
@@ -2303,6 +2318,26 @@ messages:
     status: captured
     ref: "sent temperature_unit 1 and 2 from micom-tap on an EV6 (2026-12-08): the delta's code was 0 for Celsius and 1 for Fahrenheit"
 
+  # Sub-tuner tune: the frequency in 10 kHz (8750 = 87.5 MHz, 9970 = 99.7), then 01. The micom echoes the frequency
+  # (Radio sub tuner frequency). Seen as bursts of FM frequencies, all odd tenths (this unit's 200 kHz FM step), in the
+  # 87.5-105.9 range about every 15 minutes: the stock service's background station check (RadioService
+  # reqSubTunnerFreqCheck, setAllBsmPeriod, whose period is set from outside the service); it is not known what else
+  # sends it. 8750 (0x222e) is the service's FM_FREQUENCY_INIT_FOR_US, so the first of a burst is its start frequency.
+  # No range is set: the service's band limits (FM_FREQUENCY_MIN/MAX, from MicomRadioConstants FM_LOW/FM_HIGH) and the
+  # step follow the unit's "Radio region" variant option (radio_region; the engineering mode's Radio Region list sets
+  # it, 0-6): FM starts at 87.5 MHz in all but 6 (76.1), and the step is 200 kHz in 1 (US: AM 530) and 4, 100 or 50
+  # kHz in the others. Only odd tenths are seen here, so a 200 kHz step: 1 or 4. The FM band end is not in the
+  # engineering mode's strings (87.5-107.9 is the US band). Whether it changes what the main tuner plays is not tested.
+  - name: radio-sub-tune
+    dir: to_micom
+    hdr: tuner_tx
+    cmd: 0x04
+    length: 3
+    fields:
+      - { name: frequency, off: 0, type: u16 }
+      - { name: tuner, off: 2, enum: sub_tuner }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08 (224 frames, 12 frequencies, 87.5-105.9 MHz); stock RadioService.sendSetSubFrequencyCommand (baksmali): payload [freq >> 8, freq & 0xff, 1], sndId 0x87, rcvId 3, type 1, func 0x0304"
   # The backlight. Off from power-up until the first on; on is refused while
   # the supply is low. The micom writes a config byte to EEPROM on every
   # frame (0x230), so it is spaced like a persistent one, but it is not
@@ -3234,6 +3269,7 @@ messages:
 # The power and backlight tables of the micom firmware.
 enums:
   auto_adjust: { auto: 1, manual: 2 }
+  sub_tuner: { sub: 1 }
   # The reverse of off_on_bit: the micom's answer to climate-auto-defog.
   off_on_bit_inverted: { "on": 0, "off": 1 }
   brightness_button: { released: 0, up: 1, down: 2 }
