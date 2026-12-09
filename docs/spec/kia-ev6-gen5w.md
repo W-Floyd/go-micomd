@@ -232,25 +232,6 @@ Not yet backed by a capture:
 | CCM_CERT_PCID2 | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x65 CCM_CERT_PCID2 (HEV\$SignalID); the NE1_E V001.208 (Ioniq 5) firmware sends it in emulation when CAN 0x358 byte 7 bits 0..7; CAN 0x358 byte 6 bits 0..7; CAN 0x358 byte 5 bits 0..7; CAN 0x358 byte 4 bits 0..7; CAN 0x358 byte 3 bits 0..7; CAN 0x358 byte 2 bits 0..7; CAN 0x358 byte 1 bits 0..7; CAN 0x358 byte 0 bits 0..7 changes |
 | CCM_CERT_PCID3 | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x66 CCM_CERT_PCID3 (HEV\$SignalID); the NE1_E V001.208 (Ioniq 5) firmware sends it in emulation when CAN 0x359 byte 6 bits 0..7; CAN 0x359 byte 5 bits 0..7; CAN 0x359 byte 4 bits 0..7; CAN 0x359 byte 3 bits 0..7; CAN 0x359 byte 2 bits 0..7; CAN 0x359 byte 1 bits 0..7; CAN 0x359 byte 0 bits 0..7 changes |
 | CCM_PCIDDISP_OPT | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x67 CCM_PCIDDISP_OPT (HEV\$SignalID); the NE1_E V001.208 (Ioniq 5) firmware sends it in emulation when CAN 0x359 byte 7 bits 0..1 changes |
-| tbt-turn | `cluster_tx` | 0x04 | 🟡 code | stock ClusterService\$NaviCluster TBTInfo packer (byte 0 straight from the caller); GPM GpmNaviTBTManager.releaseGuidance; nemesis-report worked example "turn right, 0.3 km" |
-| tbt-points | `cluster_tx` | 0x02 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo2C packer |
-| cluster-sub-info | `cluster_tx` | 0x03 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo packer; the captured ack frame |
-| nav-operation | `cluster_tx` | 0x11 | 🟡 code | stock ClusterService\$NaviCluster.sendOperationStatus (1 byte), Navigation\$Func OPERATION_STATUS 0x11; GPM claimCluster/onStatus; DiPO u.java claim and release |
-| tbt-alive | `cluster_tx` | 0x0e | 🟡 code | stock ClusterService\$NaviCluster.sendAlive (mIsAlive 1/0), Navigation\$Func ALIVE 0x0e |
-| cluster-day-night | `cluster_tx` | 0x0f | 🟡 code | stock ClusterService\$NaviCluster.sendDayNight (mIsNight 1/0), Navigation\$Func DAY_NIGHT_STATUS 0x0f |
-| cluster-position | `status_tx` | 0x17 | 🟡 code | stock ClusterLocationManager.sendLocationInfo / ClusterService.updatePositionInfo (IL HU_CurPosition), every 1 s with IGN on; the captured frames decode to the unit's position then |
-| batt-cond-route-distance | `poll_tx` | 0x66 | 🟡 code | stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo]) |
-| batt-cond-remain-time | `poll_tx` | 0x65 | 🟡 code | stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo]) |
-| batt-cond-ev-station | `poll_tx` | 0x68 | 🟡 code | stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile |
-| batt-cond-mode | `poll_tx` | 0x62 | 🟡 code | stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms |
-| Schedule settings | `0c 88 ?? 8c` | 0x53 | 🟡 code | HEVService G3CAN_VCU_04_2_M (func 0x8c53); seen 8 times as 00 14 10 02 00 40 00 50 (20:00-16:00, mode 0, climate off) |
-| Scheduled charge window | `0c 88 ?? 8c` | 0x54 | 🟡 code | HEVService G3CAN_VCU_04_3_M (func 0x8c54); seen 13 times as 00 01 00 40 ff ff ff 0f (no window) |
-| ev-off-peak | `poll_tx` | 0x05 | 🟡 code | stock HEVService.setEconomicChargeTime, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c05, 5 bytes) |
-| ev-departures | `poll_tx` | 0x06 | 🟡 code | stock HEVService.setDepartTimeNClimateSet, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c06, 7 bytes); readback G3CAN_VCU_04_1/2/3_M |
-| ev-charge-limits | `poll_tx` | 0x18 | 🟡 code | stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
-| ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
-| ev-v2l-limit | `poll_tx` | 0x5a | 🟡 code | stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms |
-| ev-utility-mode | `poll_tx` | 0x5d | 🟡 code | stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car |
 | tmu-aircon-ctrl | `tmu_tx` | 0x03 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_AIRCONCTR; remote climate on: 1 (requestImmediatelyAirCon)); not seen from a car |
 | tmu-aircon-temp-mode | `tmu_tx` | 0x04 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPMD; payload not decoded); not seen from a car |
 | tmu-aircon-temp-set | `tmu_tx` | 0x05 | 🟡 code | stock TM_HSCANServiceEV/HEV (MiComDefine TMU1_CF_TMU_TEMPSET; payload not decoded (stock converts the setpoint, getConvertTempToSubMicom)); not seen from a car |
@@ -298,6 +279,25 @@ Not yet backed by a capture:
 | usm-eco-vehicle-etc | `usm_tx` | 0x31 | 🟡 code | stock USMService (USM_Eco_Vehicle_ETC_C_REQ); not seen from a car. Items 0 and 1 (deceleration, link to route) are numbered 1 and 2 in stock's table and readbacks: send what stock sends, confirm by readback |
 | usm-towmode | `usm_tx` | 0x33 | 🟡 code | stock USMService (USM_TOWMODE_C_REQ); items in the group's enum; not seen from a car |
 | usm-digitalkey-2nd | `usm_tx` | 0x34 | 🟡 code | stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car |
+| tbt-turn | `cluster_tx` | 0x04 | 🟡 code | stock ClusterService\$NaviCluster TBTInfo packer (byte 0 straight from the caller); GPM GpmNaviTBTManager.releaseGuidance; nemesis-report worked example "turn right, 0.3 km" |
+| tbt-points | `cluster_tx` | 0x02 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo2C packer |
+| cluster-sub-info | `cluster_tx` | 0x03 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo packer; the captured ack frame |
+| nav-operation | `cluster_tx` | 0x11 | 🟡 code | stock ClusterService\$NaviCluster.sendOperationStatus (1 byte), Navigation\$Func OPERATION_STATUS 0x11; GPM claimCluster/onStatus; DiPO u.java claim and release |
+| tbt-alive | `cluster_tx` | 0x0e | 🟡 code | stock ClusterService\$NaviCluster.sendAlive (mIsAlive 1/0), Navigation\$Func ALIVE 0x0e |
+| cluster-day-night | `cluster_tx` | 0x0f | 🟡 code | stock ClusterService\$NaviCluster.sendDayNight (mIsNight 1/0), Navigation\$Func DAY_NIGHT_STATUS 0x0f |
+| cluster-position | `status_tx` | 0x17 | 🟡 code | stock ClusterLocationManager.sendLocationInfo / ClusterService.updatePositionInfo (IL HU_CurPosition), every 1 s with IGN on; the captured frames decode to the unit's position then |
+| batt-cond-route-distance | `poll_tx` | 0x66 | 🟡 code | stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo]) |
+| batt-cond-remain-time | `poll_tx` | 0x65 | 🟡 code | stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo]) |
+| batt-cond-ev-station | `poll_tx` | 0x68 | 🟡 code | stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile |
+| batt-cond-mode | `poll_tx` | 0x62 | 🟡 code | stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms |
+| Schedule settings | `0c 88 ?? 8c` | 0x53 | 🟡 code | HEVService G3CAN_VCU_04_2_M (func 0x8c53); seen 8 times as 00 14 10 02 00 40 00 50 (20:00-16:00, mode 0, climate off) |
+| Scheduled charge window | `0c 88 ?? 8c` | 0x54 | 🟡 code | HEVService G3CAN_VCU_04_3_M (func 0x8c54); seen 13 times as 00 01 00 40 ff ff ff 0f (no window) |
+| ev-off-peak | `poll_tx` | 0x05 | 🟡 code | stock HEVService.setEconomicChargeTime, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c05, 5 bytes) |
+| ev-departures | `poll_tx` | 0x06 | 🟡 code | stock HEVService.setDepartTimeNClimateSet, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c06, 7 bytes); readback G3CAN_VCU_04_1/2/3_M |
+| ev-charge-limits | `poll_tx` | 0x18 | 🟡 code | stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
+| ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car |
+| ev-v2l-limit | `poll_tx` | 0x5a | 🟡 code | stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms |
+| ev-utility-mode | `poll_tx` | 0x5d | 🟡 code | stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car |
 | Power state | `system_rx` | 0x08 | 🟡 code | micom firmware FUN_0006ee40; firmware emulation, ACC off to state 0 |
 | Power state (ACC on) | `system_rx` | 0x08 | 🟡 code | firmware emulation: ff 01 8a 01 81 08 00 03 01 05 fb on ACC on |
 | ACC edge | `system_rx` | 0x33 | 🟡 code | firmware emulation: 0x8133 [01] on ACC off, [02] on ACC on |
@@ -6650,308 +6650,6 @@ packet-beta
 
 ## Messages to micom
 
-### cluster_tx
-
-`8f 0d 01 0d`: the ack profile frame; stock ClusterService
-
-#### tbt-turn
-
-cmd `0x04`, length 8 · 🟡 code
-
-> stock ClusterService\$NaviCluster TBTInfo packer (byte 0 straight from the caller); GPM GpmNaviTBTManager.releaseGuidance; nemesis-report worked example "turn right, 0.3 km"
-
-| Field | At | Type | Scale | Enum | Range | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| maneuver | byte 0 |  |  | maneuver |  |  |
-| side_street | byte 1 | u16 |  |  |  | invalid 65535 |
-| direction | byte 3 |  | 7.5 |  | 0..360 |  |
-| distance | byte 4 | u16 |  |  |  | invalid 65535 |
-| unit | byte 6 bits 7:4 |  |  | distance_unit |  | invalid 15 |
-| side_street_combi | byte 6 bits 3:0 |  |  |  |  |  |
-| bar | byte 7 bits 7:4 |  | 10 |  | 0..100 | invalid 15 |
-| distance_tenths | byte 7 bits 3:0 |  |  |  | ..9 | invalid 15 |
-
-#### tbt-points
-
-cmd `0x02`, length 9 · 🟡 code
-
-> stock ClusterService\$NaviCluster TBTSubInfo2C packer
-
-| Field | At | Type | Enum | Range | Notes |
-| --- | --- | --- | --- | --- | --- |
-| p1_unit | byte 0 bits 7:4 |  | distance_unit |  | invalid 15 |
-| p1_tenths | byte 0 bits 3:0 |  |  | ..9 | invalid 15 |
-| p1_distance | byte 1 | u16 |  |  | invalid 65535 |
-| p2_unit | byte 3 bits 7:4 |  | distance_unit |  | invalid 15 |
-| p2_tenths | byte 3 bits 3:0 |  |  | ..9 | invalid 15 |
-| p2_distance | byte 4 | u16 |  |  | invalid 65535 |
-| p3_unit | byte 6 bits 7:4 |  | distance_unit |  | invalid 15 |
-| p3_tenths | byte 6 bits 3:0 |  |  | ..9 | invalid 15 |
-| p3_distance | byte 7 | u16 |  |  | invalid 65535 |
-
-#### cluster-sub-info
-
-cmd `0x03`, length 9 · 🟡 code
-
-> stock ClusterService\$NaviCluster TBTSubInfo packer; the captured ack frame
-
-| Field | At | Type | Scale | Enum | Range | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| remaining_unit | byte 0 bits 7:4 |  |  | distance_unit |  | invalid 15 |
-| remaining_tenths | byte 0 bits 3:0 |  |  |  | ..9 | invalid 15 |
-| eta_hour | byte 1 |  |  |  | ..23 | invalid 255 |
-| eta_minute | byte 2 |  |  |  | ..59 | invalid 255 |
-| compass | byte 3 |  | 7.5 |  | 0..360 | invalid 63 |
-| time_type | byte 4 |  |  |  |  |  |
-| remaining | byte 5 | u16 |  |  |  | invalid 65535 |
-| time_format | byte 7 |  |  |  |  |  |
-| est_point_type | byte 8 |  |  |  |  | invalid 255 |
-
-#### nav-operation
-
-cmd `0x11`, length 1 · 🟡 code
-
-> stock ClusterService\$NaviCluster.sendOperationStatus (1 byte), Navigation\$Func OPERATION_STATUS 0x11; GPM claimCluster/onStatus; DiPO u.java claim and release
-
-| Field | At | Enum |
-| --- | --- | --- |
-| status | byte 0 | operation |
-
-```mermaid
-packet-beta
-0-7: "status"
-```
-
-#### tbt-alive
-
-cmd `0x0e`, length 1 · 🟡 code
-
-> stock ClusterService\$NaviCluster.sendAlive (mIsAlive 1/0), Navigation\$Func ALIVE 0x0e
-
-| Field | At | Type |
-| --- | --- | --- |
-| alive | byte 0 | bool |
-
-```mermaid
-packet-beta
-0-7: "alive"
-```
-
-#### cluster-day-night
-
-cmd `0x0f`, length 1 · 🟡 code
-
-> stock ClusterService\$NaviCluster.sendDayNight (mIsNight 1/0), Navigation\$Func DAY_NIGHT_STATUS 0x0f
-
-| Field | At | Enum |
-| --- | --- | --- |
-| mode | byte 0 | day_night |
-
-```mermaid
-packet-beta
-0-7: "mode"
-```
-
-### status_tx
-
-`c3 4d 00 4d`
-
-#### cluster-position
-
-cmd `0x17`, length 8 · 🟡 code
-
-> stock ClusterLocationManager.sendLocationInfo / ClusterService.updatePositionInfo (IL HU_CurPosition), every 1 s with IGN on; the captured frames decode to the unit's position then
-
-| Field | At | Type | Scale | Offset | Range |
-| --- | --- | --- | --- | --- | --- |
-| lat_arcsec | byte 0 | u32 | 0.01 | -1.34217727e+06 | -324000..324000 |
-| lon_arcsec | byte 4 | u32 | 0.01 | -1.34217727e+06 | -648000..648000 |
-
-```mermaid
-packet-beta
-0-31: "lat_arcsec"
-32-63: "lon_arcsec"
-```
-
-### poll_tx
-
-`88 0c 01 0c`
-
-#### batt-cond-route-distance
-
-cmd `0x66`, length 2 · 🟡 code
-
-> stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo])
-
-| Field | At | Type | Range |
-| --- | --- | --- | --- |
-| km | byte 0 | u16 | ..2047 |
-
-```mermaid
-packet-beta
-0-15: "km"
-```
-
-#### batt-cond-remain-time
-
-cmd `0x65`, length 2 · 🟡 code
-
-> stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo])
-
-| Field | At | Type | Range |
-| --- | --- | --- | --- |
-| minutes | byte 0 | u16 | ..1023 |
-
-```mermaid
-packet-beta
-0-15: "minutes"
-```
-
-#### batt-cond-ev-station
-
-cmd `0x68`, length 2 · 🟡 code
-
-> stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile
-
-| Field | At | Range |
-| --- | --- | --- |
-| flag | byte 0 | ..15 |
-| type | byte 1 | ..15 |
-
-```mermaid
-packet-beta
-0-7: "flag"
-8-15: "type"
-```
-
-#### batt-cond-mode
-
-cmd `0x62`, length 1 · 🟡 code
-
-> stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms
-
-| Field | At | Enum |
-| --- | --- | --- |
-| mode | byte 0 | batt_cond_mode |
-
-```mermaid
-packet-beta
-0-7: "mode"
-```
-
-#### ev-off-peak
-
-cmd `0x05`, length 5 · 🟡 code
-
-> stock HEVService.setEconomicChargeTime, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c05, 5 bytes)
-
-| Field | At | Enum | Range |
-| --- | --- | --- | --- |
-| start_hour | byte 0 bits 7:3 |  | ..23 |
-| start_min_bits | byte 0 bits 2:0 |  |  |
-| end_hour | byte 1 bits 7:3 |  | ..23 |
-| end_min_bits | byte 1 bits 2:0 |  |  |
-| weekend_start_hour_low | byte 2 bits 7:5 |  |  |
-| weekend_start_min_bits | byte 2 bits 2:0 |  |  |
-| weekend_end_hour_low | byte 3 bits 7:5 |  |  |
-| weekend_end_min_bits | byte 3 bits 2:0 |  |  |
-| mode | byte 4 bits 7:6 | sched_charge_mode |  |
-
-#### ev-departures
-
-cmd `0x06`, length 7 · 🟡 code
-
-> stock HEVService.setDepartTimeNClimateSet, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c06, 7 bytes); readback G3CAN_VCU_04_1/2/3_M
-
-| Field | At | Range | Notes |
-| --- | --- | --- | --- |
-| d1_hour | byte 0 bits 7:3 | ..23 |  |
-| d1_min_bits | byte 0 bits 2:0 |  |  |
-| d1_mon | byte 1 bits 7 |  |  |
-| d1_tue | byte 1 bits 6 |  |  |
-| d1_wed | byte 1 bits 5 |  |  |
-| d1_thu | byte 1 bits 4 |  |  |
-| d1_fri | byte 1 bits 3 |  |  |
-| d1_sat | byte 1 bits 2 |  |  |
-| d1_sun | byte 1 bits 1 |  |  |
-| d1_on | byte 1 bits 0 |  |  |
-| d2_hour | byte 2 bits 7:3 | ..23 |  |
-| d2_min_bits | byte 2 bits 2:0 |  |  |
-| d2_mon | byte 3 bits 7 |  |  |
-| d2_tue | byte 3 bits 6 |  |  |
-| d2_wed | byte 3 bits 5 |  |  |
-| d2_thu | byte 3 bits 4 |  |  |
-| d2_fri | byte 3 bits 3 |  |  |
-| d2_sat | byte 3 bits 2 |  |  |
-| d2_sun | byte 3 bits 1 |  |  |
-| d2_on | byte 3 bits 0 |  |  |
-| d1_climate | byte 4 bits 7 |  |  |
-| d1_temp | byte 4 bits 6:1 |  |  |
-| d1_temp_unit | byte 4 bits 0 |  |  |
-| d1_defrost | byte 5 bits 7 |  |  |
-| d2_climate | byte 5 bits 6 |  |  |
-| d2_temp | byte 5 bits 5:0 |  | from "Scheduled climate temperature" |
-| d2_temp_unit | byte 6 bits 7 |  | from "Temperature unit" |
-| d2_defrost | byte 6 bits 6 |  |  |
-
-#### ev-charge-limits
-
-cmd `0x18`, length 7 · 🟡 code
-
-> stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car
-
-| Field | At | Scale | Unit | Range | Notes |
-| --- | --- | --- | --- | --- | --- |
-| winter_mode | byte 2 bits 7:6 |  |  |  | invalid 3 |
-| ac_limit | byte 4 | 0.5 | % | 50..100 | invalid 255 |
-| dc_limit | byte 5 | 0.5 | % | 50..100 | invalid 255 |
-| route_limit | byte 6 | 0.5 | % |  | invalid 255 |
-
-#### ev-charging-current
-
-cmd `0x5b`, length 1 · 🟡 code
-
-> stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car
-
-| Field | At | Enum |
-| --- | --- | --- |
-| current | byte 0 | ac_current |
-
-```mermaid
-packet-beta
-0-7: "current"
-```
-
-#### ev-v2l-limit
-
-cmd `0x5a`, length 1 · 🟡 code
-
-> stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms
-
-| Field | At | Notes |
-| --- | --- | --- |
-| limit | byte 0 | invalid 255 |
-
-```mermaid
-packet-beta
-0-7: "limit"
-```
-
-#### ev-utility-mode
-
-cmd `0x5d`, length 1 · 🟡 code
-
-> stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car
-
-| Field | At | Enum |
-| --- | --- | --- |
-| mode | byte 0 | utility_mode |
-
-```mermaid
-packet-beta
-0-7: "mode"
-```
-
 ### tmu_tx
 
 `c7 40 00 40`: stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest)
@@ -7733,6 +7431,308 @@ cmd `0x34`, length 2 · 🟡 code
 packet-beta
 0-7: "item"
 8-15: "value"
+```
+
+### cluster_tx
+
+`8f 0d 01 0d`: the ack profile frame; stock ClusterService
+
+#### tbt-turn
+
+cmd `0x04`, length 8 · 🟡 code
+
+> stock ClusterService\$NaviCluster TBTInfo packer (byte 0 straight from the caller); GPM GpmNaviTBTManager.releaseGuidance; nemesis-report worked example "turn right, 0.3 km"
+
+| Field | At | Type | Scale | Enum | Range | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| maneuver | byte 0 |  |  | maneuver |  |  |
+| side_street | byte 1 | u16 |  |  |  | invalid 65535 |
+| direction | byte 3 |  | 7.5 |  | 0..360 |  |
+| distance | byte 4 | u16 |  |  |  | invalid 65535 |
+| unit | byte 6 bits 7:4 |  |  | distance_unit |  | invalid 15 |
+| side_street_combi | byte 6 bits 3:0 |  |  |  |  |  |
+| bar | byte 7 bits 7:4 |  | 10 |  | 0..100 | invalid 15 |
+| distance_tenths | byte 7 bits 3:0 |  |  |  | ..9 | invalid 15 |
+
+#### tbt-points
+
+cmd `0x02`, length 9 · 🟡 code
+
+> stock ClusterService\$NaviCluster TBTSubInfo2C packer
+
+| Field | At | Type | Enum | Range | Notes |
+| --- | --- | --- | --- | --- | --- |
+| p1_unit | byte 0 bits 7:4 |  | distance_unit |  | invalid 15 |
+| p1_tenths | byte 0 bits 3:0 |  |  | ..9 | invalid 15 |
+| p1_distance | byte 1 | u16 |  |  | invalid 65535 |
+| p2_unit | byte 3 bits 7:4 |  | distance_unit |  | invalid 15 |
+| p2_tenths | byte 3 bits 3:0 |  |  | ..9 | invalid 15 |
+| p2_distance | byte 4 | u16 |  |  | invalid 65535 |
+| p3_unit | byte 6 bits 7:4 |  | distance_unit |  | invalid 15 |
+| p3_tenths | byte 6 bits 3:0 |  |  | ..9 | invalid 15 |
+| p3_distance | byte 7 | u16 |  |  | invalid 65535 |
+
+#### cluster-sub-info
+
+cmd `0x03`, length 9 · 🟡 code
+
+> stock ClusterService\$NaviCluster TBTSubInfo packer; the captured ack frame
+
+| Field | At | Type | Scale | Enum | Range | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| remaining_unit | byte 0 bits 7:4 |  |  | distance_unit |  | invalid 15 |
+| remaining_tenths | byte 0 bits 3:0 |  |  |  | ..9 | invalid 15 |
+| eta_hour | byte 1 |  |  |  | ..23 | invalid 255 |
+| eta_minute | byte 2 |  |  |  | ..59 | invalid 255 |
+| compass | byte 3 |  | 7.5 |  | 0..360 | invalid 63 |
+| time_type | byte 4 |  |  |  |  |  |
+| remaining | byte 5 | u16 |  |  |  | invalid 65535 |
+| time_format | byte 7 |  |  |  |  |  |
+| est_point_type | byte 8 |  |  |  |  | invalid 255 |
+
+#### nav-operation
+
+cmd `0x11`, length 1 · 🟡 code
+
+> stock ClusterService\$NaviCluster.sendOperationStatus (1 byte), Navigation\$Func OPERATION_STATUS 0x11; GPM claimCluster/onStatus; DiPO u.java claim and release
+
+| Field | At | Enum |
+| --- | --- | --- |
+| status | byte 0 | operation |
+
+```mermaid
+packet-beta
+0-7: "status"
+```
+
+#### tbt-alive
+
+cmd `0x0e`, length 1 · 🟡 code
+
+> stock ClusterService\$NaviCluster.sendAlive (mIsAlive 1/0), Navigation\$Func ALIVE 0x0e
+
+| Field | At | Type |
+| --- | --- | --- |
+| alive | byte 0 | bool |
+
+```mermaid
+packet-beta
+0-7: "alive"
+```
+
+#### cluster-day-night
+
+cmd `0x0f`, length 1 · 🟡 code
+
+> stock ClusterService\$NaviCluster.sendDayNight (mIsNight 1/0), Navigation\$Func DAY_NIGHT_STATUS 0x0f
+
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | day_night |
+
+```mermaid
+packet-beta
+0-7: "mode"
+```
+
+### status_tx
+
+`c3 4d 00 4d`
+
+#### cluster-position
+
+cmd `0x17`, length 8 · 🟡 code
+
+> stock ClusterLocationManager.sendLocationInfo / ClusterService.updatePositionInfo (IL HU_CurPosition), every 1 s with IGN on; the captured frames decode to the unit's position then
+
+| Field | At | Type | Scale | Offset | Range |
+| --- | --- | --- | --- | --- | --- |
+| lat_arcsec | byte 0 | u32 | 0.01 | -1.34217727e+06 | -324000..324000 |
+| lon_arcsec | byte 4 | u32 | 0.01 | -1.34217727e+06 | -648000..648000 |
+
+```mermaid
+packet-beta
+0-31: "lat_arcsec"
+32-63: "lon_arcsec"
+```
+
+### poll_tx
+
+`88 0c 01 0c`
+
+#### batt-cond-route-distance
+
+cmd `0x66`, length 2 · 🟡 code
+
+> stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo])
+
+| Field | At | Type | Range |
+| --- | --- | --- | --- |
+| km | byte 0 | u16 | ..2047 |
+
+```mermaid
+packet-beta
+0-15: "km"
+```
+
+#### batt-cond-remain-time
+
+cmd `0x65`, length 2 · 🟡 code
+
+> stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo])
+
+| Field | At | Type | Range |
+| --- | --- | --- | --- |
+| minutes | byte 0 | u16 | ..1023 |
+
+```mermaid
+packet-beta
+0-15: "minutes"
+```
+
+#### batt-cond-ev-station
+
+cmd `0x68`, length 2 · 🟡 code
+
+> stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile
+
+| Field | At | Range |
+| --- | --- | --- |
+| flag | byte 0 | ..15 |
+| type | byte 1 | ..15 |
+
+```mermaid
+packet-beta
+0-7: "flag"
+8-15: "type"
+```
+
+#### batt-cond-mode
+
+cmd `0x62`, length 1 · 🟡 code
+
+> stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms
+
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | batt_cond_mode |
+
+```mermaid
+packet-beta
+0-7: "mode"
+```
+
+#### ev-off-peak
+
+cmd `0x05`, length 5 · 🟡 code
+
+> stock HEVService.setEconomicChargeTime, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c05, 5 bytes)
+
+| Field | At | Enum | Range |
+| --- | --- | --- | --- |
+| start_hour | byte 0 bits 7:3 |  | ..23 |
+| start_min_bits | byte 0 bits 2:0 |  |  |
+| end_hour | byte 1 bits 7:3 |  | ..23 |
+| end_min_bits | byte 1 bits 2:0 |  |  |
+| weekend_start_hour_low | byte 2 bits 7:5 |  |  |
+| weekend_start_min_bits | byte 2 bits 2:0 |  |  |
+| weekend_end_hour_low | byte 3 bits 7:5 |  |  |
+| weekend_end_min_bits | byte 3 bits 2:0 |  |  |
+| mode | byte 4 bits 7:6 | sched_charge_mode |  |
+
+#### ev-departures
+
+cmd `0x06`, length 7 · 🟡 code
+
+> stock HEVService.setDepartTimeNClimateSet, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c06, 7 bytes); readback G3CAN_VCU_04_1/2/3_M
+
+| Field | At | Range | Notes |
+| --- | --- | --- | --- |
+| d1_hour | byte 0 bits 7:3 | ..23 |  |
+| d1_min_bits | byte 0 bits 2:0 |  |  |
+| d1_mon | byte 1 bits 7 |  |  |
+| d1_tue | byte 1 bits 6 |  |  |
+| d1_wed | byte 1 bits 5 |  |  |
+| d1_thu | byte 1 bits 4 |  |  |
+| d1_fri | byte 1 bits 3 |  |  |
+| d1_sat | byte 1 bits 2 |  |  |
+| d1_sun | byte 1 bits 1 |  |  |
+| d1_on | byte 1 bits 0 |  |  |
+| d2_hour | byte 2 bits 7:3 | ..23 |  |
+| d2_min_bits | byte 2 bits 2:0 |  |  |
+| d2_mon | byte 3 bits 7 |  |  |
+| d2_tue | byte 3 bits 6 |  |  |
+| d2_wed | byte 3 bits 5 |  |  |
+| d2_thu | byte 3 bits 4 |  |  |
+| d2_fri | byte 3 bits 3 |  |  |
+| d2_sat | byte 3 bits 2 |  |  |
+| d2_sun | byte 3 bits 1 |  |  |
+| d2_on | byte 3 bits 0 |  |  |
+| d1_climate | byte 4 bits 7 |  |  |
+| d1_temp | byte 4 bits 6:1 |  |  |
+| d1_temp_unit | byte 4 bits 0 |  |  |
+| d1_defrost | byte 5 bits 7 |  |  |
+| d2_climate | byte 5 bits 6 |  |  |
+| d2_temp | byte 5 bits 5:0 |  | from "Scheduled climate temperature" |
+| d2_temp_unit | byte 6 bits 7 |  | from "Temperature unit" |
+| d2_defrost | byte 6 bits 6 |  |  |
+
+#### ev-charge-limits
+
+cmd `0x18`, length 7 · 🟡 code
+
+> stock HEVService.setTargetSOCext, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c18, 7 bytes), from TAppEV3 one limit per frame; readback items 0x21/0x22/0x44; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car
+
+| Field | At | Scale | Unit | Range | Notes |
+| --- | --- | --- | --- | --- | --- |
+| winter_mode | byte 2 bits 7:6 |  |  |  | invalid 3 |
+| ac_limit | byte 4 | 0.5 | % | 50..100 | invalid 255 |
+| dc_limit | byte 5 | 0.5 | % | 50..100 | invalid 255 |
+| route_limit | byte 6 | 0.5 | % |  | invalid 255 |
+
+#### ev-charging-current
+
+cmd `0x5b`, length 1 · 🟡 code
+
+> stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| current | byte 0 | ac_current |
+
+```mermaid
+packet-beta
+0-7: "current"
+```
+
+#### ev-v2l-limit
+
+cmd `0x5a`, length 1 · 🟡 code
+
+> stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms
+
+| Field | At | Notes |
+| --- | --- | --- |
+| limit | byte 0 | invalid 255 |
+
+```mermaid
+packet-beta
+0-7: "limit"
+```
+
+#### ev-utility-mode
+
+cmd `0x5d`, length 1 · 🟡 code
+
+> stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | utility_mode |
+
+```mermaid
+packet-beta
+0-7: "mode"
 ```
 
 ### system_tx
