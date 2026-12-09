@@ -269,6 +269,7 @@
 018a0181 01 00000000000000000000000000000000000000	Boot record (full)	Boot record: Boot mode=0 Reset reason=normal Illumination=night Dim mode=auto
 018a0181 45 00	Rheostat level	Rheostat level: Rheostat level=0
 018a0181 9b 0000000000000000	System 0x819B	System 0x819B: 12 V battery charge=0 %
+4dc300cd 03 00	Brightness button	Brightness button: Button=released
 44c100c4 14 00	12 V battery	12 V battery: 12 V battery charge (body)=0 %
 088c0188 0c 00	Display 0x880C	Display 0x880C: Display 0x880C=0
 088c0188 10 00	Rheostat	Rheostat: Rheostat step=0

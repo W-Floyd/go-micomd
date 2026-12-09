@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 27 |
-| 🟡 code | 351 |
+| 🟢 captured | 31 |
+| 🟡 code | 350 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -324,7 +324,6 @@ Not yet backed by a capture:
 | shutdown-ack | `system_tx` | 0x09 | 🟡 code | firmware emulation: 0x0109 [01] ff 8a 01 01 01 09 00 02 01 7e, [02] ... 02 7d; status bits b8, b12 |
 | backlight-dim-mode | `display_tx` | 0x01 | 🟡 code | stock MON_SET_DIMMING_MODE_C (0 auto, 1 daylight, 2 night, 3 manual); micom firmware 0x0801 handler; EEPROM trace under emulation |
 | backlight-period-level | `display_tx` | 0x07 | 🟡 code | stock dimming brightness [period, level]; micom firmware 0x0807 handler; EEPROM trace under emulation |
-| backlight-manual-level | `display_tx` | 0x1a | 🟡 code | stock user brightness; micom firmware 0x081A handler; EEPROM trace under emulation |
 | DATC_TempUnit | `climate_panel` | 0x0e | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 14 (func 0xc30e); the EV6 firmware sends it in emulation when CAN 0x382 byte 5 bits 0..1 changes |
 | CF_DATC_Option2 | `climate_panel` | 0x31 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 49 (func 0xc331); the EV6 firmware sends it in emulation when CAN 0x3B2 byte 6 bits 0..3 changes |
 | DATC_WshFldUSMSta | `climate_panel` | 0x3c | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 60 (func 0xc33c); the EV6 firmware sends it in emulation when CAN 0x427 byte 4 bits 6..7 changes |
@@ -435,6 +434,7 @@ Not yet backed by a capture:
 | monitor_tx | `8c 08 01 08` | to_micom | 🟡 code | stock lights.tcc803x.so set_backlight_state; MicomHeader\$DeviceId MID_MONITOR = 8 |
 | poll_tx | `88 0c 01 0c` | to_micom | 🟢 captured |  |
 | seat_node | `55 ca 00 d5` | from_micom | 🟢 captured | seat heat; the driver's door switches |
+| status_rx | `4d c3 00 cd` | from_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08: the brightness button |
 | status_tx | `c3 4d 00 4d` | to_micom | 🟢 captured |  |
 | system_rx | `01 8a 01 81` | from_micom | 🟢 captured | the CPU-alive request |
 | system_tx | `8a 01 01 01` | to_micom | 🟢 captured | the CPU-alive reply |
@@ -452,9 +452,11 @@ Not yet backed by a capture:
 | ac_current | **0** default<br>**1** maximum<br>**2** reduced<br>**3** minimum | AC charging current: AC charging current; ev-charging-current: current |
 | acc_edge | **1** off<br>**2** on | ACC edge: ACC |
 | adm | **0** off<br>**1** on | Variant code: ADM |
+| auto_adjust | **1** auto<br>**2** manual | backlight-auto-adjust: mode |
 | batt_cond_failure | **1** range<br>**2** temperature_optimal<br>**3** heat_management | Battery conditioning failure: Battery conditioning failure; HEV status (full): Battery conditioning failure |
 | batt_cond_mode | **0** default<br>**1** off<br>**2** on | Battery conditioning mode: Battery conditioning mode; HEV status (full): Battery conditioning mode; batt-cond-mode: mode |
 | boot_mode | 19 values, below | Boot record (full): Boot mode; Boot record: Boot mode |
+| brightness_button | **0** released<br>**1** up<br>**2** down | Brightness button: Button |
 | camera | **0** r_cam<br>**1** r_cam_old<br>**2** lvs<br>**3** avm | Variant code: Camera |
 | camera_mode | **0** analog<br>**1** digital | Variant code: Camera mode |
 | camera_status | **0** cameraoff<br>**1** front_camera_on<br>**2** rear_camera_on | Front/rear camera status: Camera |
@@ -483,7 +485,7 @@ Not yet backed by a capture:
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
-| setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
+| setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK; cluster-blue-light-filter: state |
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
@@ -5058,6 +5060,25 @@ packet-beta
 56-63: "12 V battery charge"
 ```
 
+### status_rx
+
+`4d c3 00 cd`: micom-tap strace on an EV6, 2026-12-08: the brightness button
+
+#### Brightness button
+
+cmd `0x03`, length 1 · 🟢 captured
+
+> micom-tap strace on an EV6, 2026-12-08: 3 presses of up and 2 of down, each followed by a 0
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Button | byte 0 | brightness_button |
+
+```mermaid
+packet-beta
+0-7: "Button"
+```
+
 ### body
 
 `44 c1 00 c4`: doors; repeats seat heat and windows
@@ -7999,9 +8020,9 @@ packet-beta
 
 #### backlight-manual-level
 
-cmd `0x1a`, length 2 · 🟡 code
+cmd `0x1a`, length 2 · 🟢 captured
 
-> stock user brightness; micom firmware 0x081A handler; EEPROM trace under emulation
+> stock user brightness; micom firmware 0x081A handler; EEPROM trace under emulation; the stock slider and button on an EV6 (2026-12-08) sent 10 to 1000 in steps of 10: the menu's brightness is this divided by 10 (10 shows as 1), a button press one step
 
 | Field | At | Type | Range |
 | --- | --- | --- | --- |
@@ -8010,6 +8031,42 @@ cmd `0x1a`, length 2 · 🟡 code
 ```mermaid
 packet-beta
 0-15: "level"
+```
+
+#### backlight-auto-adjust
+
+cmd `0x18`, length 1 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08), replayed from micom-tap with the same micom replies; the menu did not follow the replay
+
+| Field | At | Enum |
+| --- | --- | --- |
+| mode | byte 0 | auto_adjust |
+
+```mermaid
+packet-beta
+0-7: "mode"
+```
+
+### status_tx
+
+`c3 4d 00 4d`
+
+#### cluster-blue-light-filter
+
+cmd `0x18`, length 2 · 🟢 captured
+
+> stock UI on an EV6 (2026-12-08): toggled on and off, and the warmth set to 1 and 9; replayed from micom-tap at levels 1, 9 and 5 and off, the cluster colour followed
+
+| Field | At | Enum | Range |
+| --- | --- | --- | --- |
+| level | byte 0 |  | 1..9 |
+| state | byte 1 | setting_off_on |  |
+
+```mermaid
+packet-beta
+0-7: "level"
+8-15: "state"
 ```
 
 ## Signals

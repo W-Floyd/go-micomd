@@ -67,6 +67,7 @@ headers:
     }
   status_tx: { hdr: "c3 4d 00 4d", dir: to_micom, status: captured }
   clock_tx: { hdr: "c2 43 00 43", dir: to_micom, status: captured }
+  status_rx: { hdr: "4d c3 00 cd", dir: from_micom, status: captured, ref: "micom-tap strace on an EV6, 2026-12-08: the brightness button" }
   # The micom's display node (backlight): micom firmware, in emulation.
   display_rx:
     {
@@ -1797,6 +1798,18 @@ messages:
     status: code
     ref: "stock SystemService.sendGuiThemeType (sendPacket 0x8a, 1, func 0x018f) from VideoSetupService.sendThemeType (USE_ECOGUI_COMMON: uiMode night 4, else 3); micom firmware dispatcher 0x774a2 case 0x8f -> FUN_000d6568; stock under QEMU (micom-fake, 2026-11-12): 04 at micom ready, 03 and 04 as the UI mode went day and night"
 
+  # The brightness button: 1 is a press of up, 2 of down, then 0 when it is let go. Each press steps the manual level
+  # by 10 (one level of the menu's 1 to 100): the stock UI answers it with a backlight-manual-level write, and holding it repeats.
+  - name: "Brightness button"
+    dir: from_micom
+    hdr: status_rx
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: "Button", off: 0, enum: brightness_button }
+    status: captured
+    ref: "micom-tap strace on an EV6, 2026-12-08: 3 presses of up and 2 of down, each followed by a 0"
+
   # SoC→micom system service commands confirmed from the micom firmware command
   # dispatcher (0x774a2; jump table at 0x77526) and emulation (watching the
   # firmware console). Each is dangerous: it arms an update/download boot or
@@ -2291,8 +2304,32 @@ messages:
       - { name: level, off: 0, type: u16, min: 10, max: 1000 }
     persistent: true # EEPROM 0x286
     min_interval: 1s
-    status: code
-    ref: "stock user brightness; micom firmware 0x081A handler; EEPROM trace under emulation"
+    status: captured
+    ref: "stock user brightness; micom firmware 0x081A handler; EEPROM trace under emulation; the stock slider and button on an EV6 (2026-12-08) sent 10 to 1000 in steps of 10: the menu's brightness is this divided by 10 (10 shows as 1), a button press one step"
+  # Stock sends it before its brightness slider writes (2) and when the slider is done (1), and when the menu's
+  # Cluster Illumination Auto-Adjusts is toggled; the micom answers Current brightness (cmd 0x1b), and to 1 also a 0x1d
+  # frame (100, 100, 500). Which value is which comes from the toggle order and from the slider writing only under 2.
+  - name: backlight-auto-adjust
+    dir: to_micom
+    hdr: display_tx
+    cmd: 0x18
+    length: 1
+    fields:
+      - { name: mode, off: 0, enum: auto_adjust }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08), replayed from micom-tap with the same micom replies; the menu did not follow the replay"
+  # The menu's Blue Light Filter, which warms the cluster's colour too. Stock sends [level, state] on every change: on at the
+  # last level (7), off, then level 1 on, level 9 on, off (the level stays). The menu's range is 1 to 9.
+  - name: cluster-blue-light-filter
+    dir: to_micom
+    hdr: status_tx
+    cmd: 0x18
+    length: 2
+    fields:
+      - { name: level, off: 0, min: 1, max: 9 }
+      - { name: state, off: 1, enum: setting_off_on }
+    status: captured
+    ref: "stock UI on an EV6 (2026-12-08): toggled on and off, and the warmth set to 1 and 9; replayed from micom-tap at levels 1, 9 and 5 and off, the cluster colour followed"
 
   # The nodes' other signals: stock's TE_RX_IL enums (BODY, UNIDatcProtocol,
   # UNICameraProtocol), func = 0xc4NN / 0xc3NN / 0xd0NN with NN the enum's
@@ -3014,6 +3051,8 @@ messages:
 
 # The power and backlight tables of the micom firmware.
 enums:
+  auto_adjust: { auto: 1, manual: 2 }
+  brightness_button: { released: 0, up: 1, down: 2 }
   distance_unit_code: { miles: 1, km: 2 }
   temperature_unit_code: { celsius: 0, fahrenheit: 1 }
   # 0 (not set) and 2 are unnamed: stock only tests 1, and 3 is the invalid marker.
