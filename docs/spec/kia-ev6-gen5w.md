@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 55 |
-| 🟡 code | 340 |
+| 🟢 captured | 64 |
+| 🟡 code | 331 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -154,10 +154,8 @@ Not yet backed by a capture:
 | Charge time estimate, DC custom | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x61 VCRM_QCHCHRGRMNTIMEVALCUSTOM: DC time to full at the custom charge power |
 | Charge limit, AC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x21 SOC_SC_CHG (TARGET_SOC_SLOW): x0.5 % from the set side's pct / 0.5; never seen |
 | Charge limit, DC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x22 SOC_QC_CHG (TARGET_SOC_QUICK): x0.5 % from the set side's pct / 0.5; never seen |
-| Battery conditioning mode | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x63 EV_BATTERYCONDITIONING (HEVFlag 0x5e); never seen |
 | Battery conditioning failure | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x79 BMS_BATTCONDFAILPOPUP (HEVFlag 0x73); never seen |
 | VCU ready | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x2c VCU_RDY (HEVFlag 45); never seen; stock under QEMU with micom-fake: the range appears once it is 1 |
-| Winter mode | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x44 XEV_WINTERMODESTA; never seen |
 | AC charging current | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x51 OBC_CHGINCURRMODSTA, getInCurrModeValue(v, true); never seen |
 | V2L discharge limit | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x50 CHRG_V2XDISCHRGLIMSOCVAL_SYNC; never seen |
 | Range at charge limit, AC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x1f SOC_DTE_SC_CHG (DTE_SLOW_CHARGER_SOC); 406-414 seen |
@@ -190,7 +188,6 @@ Not yet backed by a capture:
 | CF_LDC_12VCharge | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3a CF_LDC_12VCharge (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x256 byte 3 bits 4..5 changes |
 | VCMS_RDY | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3b VCMS_RDY (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30B byte 4 bits 2..3 changes |
 | VCMS_CHGSTOPALARM | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3c VCMS_CHGSTOPALARM (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30B byte 7 bits 6..7 changes |
-| VCMS_CHGINCURRMODSTA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3d VCMS_CHGINCURRMODSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30E byte 4 bits 0..1 changes |
 | VCMS_CHGALARM_STA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3e VCMS_CHGALARM_STA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30D byte 7 bits 0..3 changes |
 | VCMS_CHGALARM_SUBCODE | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x3f VCMS_CHGALARM_SUBCODE (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30D byte 7 bits 4..7 changes |
 | OBC_SYSRDY_STA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x40 OBC_SYSRDY_STA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2E6 byte 3 bits 0..1 changes |
@@ -202,7 +199,6 @@ Not yet backed by a capture:
 | VCU_DTENAVIROUTEVAL | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x53 VCU_DTENAVIROUTEVAL (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2B7 byte 2 bits 0..7; CAN 0x2B7 byte 3 bits 0..1 changes |
 | VCU_FATCPWRUSEVAL | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x54 VCU_FATCPWRUSEVAL (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x37 byte 0 bits 0..7 changes |
 | VCMS_CHRGINLETTYP | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x56 VCMS_CHRGINLETTYP (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30E byte 3 bits 0..7 changes |
-| VCU_UTILMODUSMSTA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x58 VCU_UTILMODUSMSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes |
 | VCU_UTILMODWRNMSGSTA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x59 VCU_UTILMODWRNMSGSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 4..5 changes |
 | MCU_MG1INVTCTRLRDYSTA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x5c MCU_MG1INVTCTRLRDYSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x10B byte 7 bits 0..1 changes |
 | MCU_MG2INVTRDYSTA | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x5d MCU_MG2INVTRDYSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x121 byte 7 bits 0..1 changes |
@@ -278,17 +274,12 @@ Not yet backed by a capture:
 | tbt-alive | `cluster_tx` | 0x0e | 🟡 code | stock ClusterService\$NaviCluster.sendAlive (mIsAlive 1/0), Navigation\$Func ALIVE 0x0e |
 | cluster-day-night | `cluster_tx` | 0x0f | 🟡 code | stock ClusterService\$NaviCluster.sendDayNight (mIsNight 1/0), Navigation\$Func DAY_NIGHT_STATUS 0x0f |
 | cluster-position | `status_tx` | 0x17 | 🟡 code | stock ClusterLocationManager.sendLocationInfo / ClusterService.updatePositionInfo (IL HU_CurPosition), every 1 s with IGN on; the captured frames decode to the unit's position then |
-| batt-cond-route-distance | `poll_tx` | 0x66 | 🟡 code | stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo]) |
-| batt-cond-remain-time | `poll_tx` | 0x65 | 🟡 code | stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo]) |
-| batt-cond-ev-station | `poll_tx` | 0x68 | 🟡 code | stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile |
-| batt-cond-mode | `poll_tx` | 0x62 | 🟡 code | stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms |
 | Schedule settings | `0c 88 ?? 8c` | 0x53 | 🟡 code | HEVService G3CAN_VCU_04_2_M (func 0x8c53); seen 8 times as 00 14 10 02 00 40 00 50 (20:00-16:00, mode 0, climate off) |
 | Scheduled charge window | `0c 88 ?? 8c` | 0x54 | 🟡 code | HEVService G3CAN_VCU_04_3_M (func 0x8c54); seen 13 times as 00 01 00 40 ff ff ff 0f (no window) |
 | ev-off-peak | `poll_tx` | 0x05 | 🟡 code | stock HEVService.setEconomicChargeTime, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c05, 5 bytes) |
 | ev-departures | `poll_tx` | 0x06 | 🟡 code | stock HEVService.setDepartTimeNClimateSet, mCanDBGenerationInfo >= 2: sendPacket(0x88, 0x0c, 0x0c06, 7 bytes); readback G3CAN_VCU_04_1/2/3_M |
 | ev-charging-current | `poll_tx` | 0x5b | 🟡 code | stock HEVService.setOBCCurrent (flag 82 = 1): sendPacket(0x88, 0x0c, 0x0c5b, getInCurrModeValue(iccb, false)), 0 after 120 ms; stock under QEMU (micom-fake, 2026-11-12) sends exactly these frames, not seen from a car; the EV6 sent 0x5e instead (ev-charging-current-ready) |
 | ev-v2l-limit | `poll_tx` | 0x5a | 🟡 code | stock HEVService: sendPacket(0x88, 0x0c, 0x0c5a, limSoc), 0xff after 120 ms |
-| ev-utility-mode | `poll_tx` | 0x5d | 🟡 code | stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car |
 | Power state | `system_rx` | 0x08 | 🟡 code | micom firmware FUN_0006ee40; firmware emulation, ACC off to state 0 |
 | Power state (ACC on) | `system_rx` | 0x08 | 🟡 code | firmware emulation: ff 01 8a 01 81 08 00 03 01 05 fb on ACC on |
 | ACC edge | `system_rx` | 0x33 | 🟡 code | firmware emulation: 0x8133 [01] on ACC off, [02] on ACC on |
@@ -3512,9 +3503,9 @@ packet-beta
 
 #### Battery conditioning mode
 
-cmd `0x02`, length 3 · 🟡 code
+cmd `0x02`, length 3 · 🟢 captured
 
-> HEVService item 0x63 EV_BATTERYCONDITIONING (HEVFlag 0x5e); never seen
+> HEVService item 0x63 EV_BATTERYCONDITIONING (HEVFlag 0x5e); EV6 2026-12-09: 2 after the EV setting was enabled
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -3560,9 +3551,9 @@ packet-beta
 
 #### Winter mode
 
-cmd `0x02`, length 3 · 🟡 code
+cmd `0x02`, length 3 · 🟢 captured
 
-> HEVService item 0x44 XEV_WINTERMODESTA; never seen
+> HEVService item 0x44 XEV_WINTERMODESTA; EV6 2026-12-09: 1 right after the battery conditioning setting was enabled
 
 | Field | At |
 | --- | --- |
@@ -4161,9 +4152,9 @@ packet-beta
 
 #### VCMS_CHGINCURRMODSTA
 
-cmd `0x02`, length 3 · 🟡 code
+cmd `0x02`, length 3 · 🟢 captured
 
-> HEVService item 0x3d VCMS_CHGINCURRMODSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30E byte 4 bits 0..1 changes
+> HEVService item 0x3d VCMS_CHGINCURRMODSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x30E byte 4 bits 0..1 changes; EV6 2026-12-09: the code just written with 0x5e, 01, 02 or 03
 
 | Field | At |
 | --- | --- |
@@ -4353,9 +4344,9 @@ packet-beta
 
 #### VCU_UTILMODUSMSTA
 
-cmd `0x02`, length 3 · 🟡 code
+cmd `0x02`, length 3 · 🟢 captured
 
-> HEVService item 0x58 VCU_UTILMODUSMSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes
+> HEVService item 0x58 VCU_UTILMODUSMSTA (HEV\$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes; EV6 2026-12-09: 2 (on) 0.8 s after the utility mode was enabled
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -7769,9 +7760,9 @@ packet-beta
 
 #### batt-cond-route-distance
 
-cmd `0x66`, length 2 · 🟡 code
+cmd `0x66`, length 2 · 🟢 captured
 
-> stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo])
+> stock HEVService.setBattCondRouteDis: sendPacket(0x88, 0x0c, 0x0c66, [hi, lo]); seen on an EV6 (2026-12-09) as 2047 when the EV setting was enabled
 
 | Field | At | Type | Range |
 | --- | --- | --- | --- |
@@ -7784,9 +7775,9 @@ packet-beta
 
 #### batt-cond-remain-time
 
-cmd `0x65`, length 2 · 🟡 code
+cmd `0x65`, length 2 · 🟢 captured
 
-> stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo])
+> stock HEVService.setBattCondRemainTime: sendPacket(0x88, 0x0c, 0x0c65, [hi, lo]); seen on an EV6 (2026-12-09) as 1023 when the EV setting was enabled
 
 | Field | At | Type | Range |
 | --- | --- | --- | --- |
@@ -7799,9 +7790,9 @@ packet-beta
 
 #### batt-cond-ev-station
 
-cmd `0x68`, length 2 · 🟡 code
+cmd `0x68`, length 2 · 🟢 captured
 
-> stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile
+> stock HEVService.setBattCondEvStation: sendPacket(0x88, 0x0c, 0x0c68, [flag & 0xf, type & 0xf]), then HEVService\$6 [7, 7] after 120 ms; seen on an EV6 (2026-12-09), 0/0 then 7/7, when the EV setting was enabled; github.com/paytondevs/gen5w-preconditioning PreconditioningProfile
 
 | Field | At | Range |
 | --- | --- | --- |
@@ -7816,9 +7807,9 @@ packet-beta
 
 #### batt-cond-mode
 
-cmd `0x62`, length 1 · 🟡 code
+cmd `0x62`, length 1 · 🟢 captured
 
-> stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms
+> stock HEVManager.setBatteryConditioning -> HEVService: sendPacket(0x88, 0x0c, 0x0c62, [mode]), then HEVService\$5 [0] after 120 ms; seen on an EV6 (2026-12-09): enabling the EV setting sent on, then the stop route (2047 km, 1023 min), default, and station 0/0, 7/7
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -7944,9 +7935,9 @@ packet-beta
 
 #### ev-utility-mode
 
-cmd `0x5d`, length 1 · 🟡 code
+cmd `0x5d`, length 1 · 🟢 captured
 
-> stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; not seen from a car
+> stock HEVService.setUtilModeSet (V015, deodexed -a 18): sendPacket(0x88, 0x0c, 0x0c5d, mode), 0 after 120 ms; TAppEV3 sends 2 (on) only; read back as item 0x58, refused as item 0x59 = 2; seen from an EV6 (2026-12-09): 2, then 0 0.8 s later, read back as item 0x58 = 2 at that moment
 
 | Field | At | Enum |
 | --- | --- | --- |

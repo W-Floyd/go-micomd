@@ -164,8 +164,8 @@ messages:
     when: [ { off: 0, eq: 0x63 } ]
     fields:
       - { name: "Battery conditioning mode", off: 2, enum: batt_cond_mode }
-    status: code
-    ref: "HEVService item 0x63 EV_BATTERYCONDITIONING (HEVFlag 0x5e); never seen"
+    status: captured
+    ref: "HEVService item 0x63 EV_BATTERYCONDITIONING (HEVFlag 0x5e); EV6 2026-12-09: 2 after the EV setting was enabled"
   # Why the BMS would not condition, stock's popup: 1 the driving range too
   # short, 2 the battery temperature already optimal, 3 a heat-management
   # error.
@@ -198,9 +198,9 @@ messages:
     length: 3
     when: [ { off: 0, eq: 0x44 } ]
     fields:
-      - { name: "Winter mode", off: 2 }   # values unknown
-    status: code
-    ref: "HEVService item 0x44 XEV_WINTERMODESTA; never seen"
+      - { name: "Winter mode", off: 2 }   # 1 seen; others unknown
+    status: captured
+    ref: "HEVService item 0x44 XEV_WINTERMODESTA; EV6 2026-12-09: 1 right after the battery conditioning setting was enabled"
   # The AC charging current as the car holds it: stock shows 2 as its
   # second choice, 3 as its third, anything else as its first (the EV6:
   # 100 / 90 / 60 %, under QEMU with micom-fake).
@@ -608,9 +608,9 @@ messages:
     length: 3
     when: [ { off: 0, eq: 0x3d } ]
     fields:
-      - { name: "VCMS_CHGINCURRMODSTA", off: 2 }
-    status: code
-    ref: "HEVService item 0x3d VCMS_CHGINCURRMODSTA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x30E byte 4 bits 0..1 changes"
+      - { name: "VCMS_CHGINCURRMODSTA", off: 2 }   # 1 100 %, 2 90 %, 3 60 % (set with ev-charging-current-ready)
+    status: captured
+    ref: "HEVService item 0x3d VCMS_CHGINCURRMODSTA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x30E byte 4 bits 0..1 changes; EV6 2026-12-09: the code just written with 0x5e, 01, 02 or 03"
   - name: "VCMS_CHGALARM_STA"
     dir: from_micom
     hdr: "0c 88 ?? 8c"
@@ -729,8 +729,8 @@ messages:
     when: [ { off: 0, eq: 0x58 } ]
     fields:
       - { name: "VCU_UTILMODUSMSTA", off: 2, enum: utility_mode }
-    status: code
-    ref: "HEVService item 0x58 VCU_UTILMODUSMSTA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes"
+    status: captured
+    ref: "HEVService item 0x58 VCU_UTILMODUSMSTA (HEV$SignalID); the EV6 firmware sends it in emulation when CAN 0x2AE byte 4 bits 0..1 changes; EV6 2026-12-09: 2 (on) 0.8 s after the utility mode was enabled"
   - name: "VCU_UTILMODWRNMSGSTA"
     dir: from_micom
     hdr: "0c 88 ?? 8c"
