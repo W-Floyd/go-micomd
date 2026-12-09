@@ -172,9 +172,10 @@ func (d *Daemon) logf(format string, args ...any) {
 	}
 }
 
-// allowed reports whether f is one the profile can produce: same header and
-// command as an entry's frame now; or one Allow or AllowPatterns lists. A
-// dangerous frame never is, unless AllowDangerous or AllowDangerousMsgs.
+// allowed reports whether f is one the profile can produce: an entry's frame,
+// fixed bytes equal and clock-driven ones free, at any moment, not only now;
+// or one Allow or AllowPatterns lists. A dangerous frame never is, unless
+// AllowDangerous or AllowDangerousMsgs.
 func (d *Daemon) allowed(f Frame) bool {
 	if !d.cfg.NoAlive && f.Hdr == hdrAliveReply && f.Cmd == cmdAlive {
 		return true
@@ -184,6 +185,14 @@ func (d *Daemon) allowed(f Frame) bool {
 	}
 	now := d.cfg.Now()
 	for _, p := range d.profile {
+		if p.Match != nil {
+			if p.Match(f) {
+				return true
+			}
+			continue
+		}
+		// A Periodic built by hand (a test), not from a variant's profile
+		// entry: no spec to check the payload against.
 		g := p.Build(now)
 		if g.Hdr == f.Hdr && g.Cmd == f.Cmd {
 			return true

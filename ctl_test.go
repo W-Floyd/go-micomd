@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -78,32 +79,50 @@ func TestAllow(t *testing.T) {
 	otherCmd.Cmd = 0x0c
 	longer := frame("ff 85 02 01 02 03 00 02 16 6c")
 	longer.Payload = []byte{0x16, 0x00}
+	// ack's captured payload (func 0x0D03), and the clock entry's template
+	// slots (hdrClock cmd 0x33): fixed bytes at 0, 1, 6, 9, 10, the rest the
+	// clock (docs/variants.md's template placeholders), to check a profile
+	// entry's own gate: fixed bytes equal, clock-driven ones free.
+	ackPayload := []byte{0xff, 0xff, 0xff, 0x0e, 0x03, 0xff, 0xff, 0x03, 0xff}
 	for _, c := range []struct {
-		name  string
-		allow string
-		f     Frame
-		sent  bool
+		name    string
+		allow   string
+		profile bool // true: the EV6's default and clock profile, not -allow, gates f
+		f       Frame
+		sent    bool
 	}{
-		{"exact", release, frame(release), true},
-		{"exact, other payload", release, frame("ff 85 02 01 02 0b 00 03 02 01 70"), false},
-		{"exact, other command", release, otherCmd, false},
-		{"pattern, lowest", volume, frame("ff 85 02 01 02 03 00 02 00 7a"), true},
-		{"pattern, captured 0x16", volume, frame("ff 85 02 01 02 03 00 02 16 6c"), true},
-		{"pattern, highest", volume, frame("ff 85 02 01 02 03 00 02 1e 64"), true},
-		{"pattern, above the range", volume, frame("ff 85 02 01 02 03 00 02 1f 65"), false},
-		{"pattern, other command", volume, frame(release), false},
-		{"pattern, longer payload", volume, longer, false},
-		{"dangerous, though allowed", "ff 8a 01 01 01 07 00 01 72", frame("ff 8a 01 01 01 07 00 01 72"), false},
-		{"dangerous, though a pattern allows it", "ff 8a 01 01 01 18 00 02 [00-ff] ..", frame("ff 8a 01 01 01 18 00 02 00 6e"), false},
-		{"dangerous power configuration", "ff 8a 01 01 01 02 00 02 [00-ff] ..", frame("ff 8a 01 01 01 02 00 02 00 74"), false},
+		{"exact", release, false, frame(release), true},
+		{"exact, other payload", release, false, frame("ff 85 02 01 02 0b 00 03 02 01 70"), false},
+		{"exact, other command", release, false, otherCmd, false},
+		{"pattern, lowest", volume, false, frame("ff 85 02 01 02 03 00 02 00 7a"), true},
+		{"pattern, captured 0x16", volume, false, frame("ff 85 02 01 02 03 00 02 16 6c"), true},
+		{"pattern, highest", volume, false, frame("ff 85 02 01 02 03 00 02 1e 64"), true},
+		{"pattern, above the range", volume, false, frame("ff 85 02 01 02 03 00 02 1f 65"), false},
+		{"pattern, other command", volume, false, frame(release), false},
+		{"pattern, longer payload", volume, false, longer, false},
+		{"dangerous, though allowed", "ff 8a 01 01 01 07 00 01 72", false, frame("ff 8a 01 01 01 07 00 01 72"), false},
+		{"dangerous, though a pattern allows it", "ff 8a 01 01 01 18 00 02 [00-ff] ..", false, frame("ff 8a 01 01 01 18 00 02 00 6e"), false},
+		{"dangerous power configuration", "ff 8a 01 01 01 02 00 02 [00-ff] ..", false, frame("ff 8a 01 01 01 02 00 02 00 74"), false},
+		{"profile entry, exact captured payload", "", true, Frame{Hdr: hdrAck, Cmd: 0x03, Payload: slices.Clone(ackPayload)}, true},
+		{"profile entry, same hdr+cmd, a fixed byte changed", "", true, Frame{Hdr: hdrAck, Cmd: 0x03, Payload: []byte{0xff, 0xff, 0xff, 0x0f, 0x03, 0xff, 0xff, 0x03, 0xff}}, false},
+		{"profile entry, same hdr+cmd, a shorter payload", "", true, Frame{Hdr: hdrAck, Cmd: 0x03, Payload: ackPayload[:8]}, false},
+		{"profile entry, same hdr+cmd as poll, a payload where poll has none", "", true, Frame{Hdr: hdrPoll, Cmd: 0x5c, Payload: []byte{0x00}}, false},
+		{"profile entry, clock frame, clock-slot bytes free", "", true, Frame{Hdr: hdrClock, Cmd: 0x33, Payload: []byte{0x02, 0x02, 0x11, 0x22, 0x33, 0x0c, 0x01, 0x7f, 0x1f, 0x00, 0x02}}, true},
+		{"profile entry, clock frame, a fixed byte changed", "", true, Frame{Hdr: hdrClock, Cmd: 0x33, Payload: []byte{0x03, 0x02, 0x11, 0x22, 0x33, 0x0c, 0x01, 0x7f, 0x1f, 0x00, 0x02}}, false},
 	} {
 		var al allowList
-		if err := al.Set(c.allow); err != nil {
-			t.Fatalf("%s: %v", c.name, err)
+		if c.allow != "" {
+			if err := al.Set(c.allow); err != nil {
+				t.Fatalf("%s: %v", c.name, err)
+			}
+		}
+		profile := []Periodic{}
+		if c.profile {
+			profile = slices.Concat(DefaultProfile(), ClockProfile())
 		}
 		a, b := net.Pipe()
 		go io.Copy(io.Discard, b)
-		d := New(Config{Port: a, Profile: []Periodic{}, Allow: al.frames, AllowPatterns: al.patterns})
+		d := New(Config{Port: a, Profile: profile, Allow: al.frames, AllowPatterns: al.patterns})
 		if err := d.Send(c.f); (err == nil) != c.sent {
 			t.Errorf("%s: sent %v, want %v (%v)", c.name, err == nil, c.sent, err)
 		}

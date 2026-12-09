@@ -4,12 +4,17 @@ import "time"
 
 // Periodic is one frame the daemon sends on a schedule. A Profile is the
 // whole of what a Daemon may ever put on the wire: Send refuses anything
-// that is not one of its entries (same header and command).
+// that is not one of its entries (same header, command and payload).
 type Periodic struct {
 	Name  string
 	Every time.Duration
 	// Build makes the frame for the moment now.
 	Build func(now time.Time) Frame
+	// Match is whether f could be this entry's frame at some moment: same
+	// header, command and length, and every byte the entry does not vary
+	// with the clock equal to its own. Nil (a Periodic built by hand, not
+	// from a variant) falls back to Send matching only header and command.
+	Match func(f Frame) bool
 }
 
 // ScaledProfile divides every Every by n, for running the daemon against a

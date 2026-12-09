@@ -277,6 +277,12 @@ func resolve(rv rawVariant) (rawVariant, error) {
 		if err := duplicates(p); err != nil {
 			return rawVariant{}, err
 		}
+		// mergeVariant keeps only the child's schema (out.Schema = c.Schema at
+		// every step, down to rv's own): a parent's differing value would
+		// otherwise never be checked, since compile only sees the merged one.
+		if p.Schema != rv.Schema {
+			return rawVariant{}, fmt.Errorf("variant %s: extends %s: schema %d does not match %s's %d", rv.Name, p.Name, p.Schema, rv.Name, rv.Schema)
+		}
 		seen[p.Name] = true
 		chain = append(chain, p)
 		cur = p
@@ -546,6 +552,16 @@ func compile(rv rawVariant) (*Variant, error) {
 		}
 		c.errf(where, "header %x is not a to_micom header of this variant", hdr)
 	}
+	// receivable refuses a from_micom message pinned by name to a header this
+	// variant declares to_micom: a raw hex header carries no such
+	// declaration (most from_micom headers are never named), so only a
+	// named reference can be checked, mirroring sendable for the other
+	// direction.
+	receivable := func(where, name string) {
+		if h, ok := headers[name]; ok && h.dir != "from_micom" {
+			c.errf(where, "hdr %s is a to_micom header of this variant, not from_micom", name)
+		}
+	}
 
 	if m := rv.Match; m != nil {
 		checkStatus(c, "match", m.Status, true)
@@ -607,7 +623,7 @@ func compile(rv rawVariant) (*Variant, error) {
 		compileKeys(c, v, *k, hdrOf)
 	}
 	compileSignals(c, v, rv.Signals, hdrOf)
-	compileMessages(c, v, rv.Messages, compileEnums(c, rv.Enums), hdrOf, sendable)
+	compileMessages(c, v, rv.Messages, compileEnums(c, rv.Enums), hdrOf, sendable, receivable)
 	if v.reply != nil {
 		for _, k := range slices.Sorted(maps.Keys(v.replyIdentity)) {
 			if !v.decodesField(*v.reply, v.replyIdentity[k]) {
@@ -752,8 +768,18 @@ func compileSend(c *checker, v *Variant, where string, s rawSend, sendable func(
 		if v != nil {
 			m = v.messages[s.Msg]
 		}
-		if m == nil {
+		switch {
+		case m == nil:
 			c.errf(where, "msg %q is not a to_micom message here", s.Msg)
+			return sp, false
+		case m.persistent:
+			c.errf(where, "msg %q is persistent: a send entry is one static frame, not its lifecycle (writes the micom's EEPROM every time it is sent)", s.Msg)
+			return sp, false
+		case len(m.requires) > 0:
+			c.errf(where, "msg %q has requires: a send entry is encoded once at load and cannot check the micom's last-reported state", s.Msg)
+			return sp, false
+		case m.computed:
+			c.errf(where, "msg %q is computed (ranges, remap or a from: field depend on a value only known at send time): not expressible as a static send entry", s.Msg)
 			return sp, false
 		}
 		vals, err := m.parse(s.Set)
@@ -767,6 +793,15 @@ func compileSend(c *checker, v *Variant, where string, s rawSend, sendable func(
 		if err != nil {
 			c.errf(where, "%v", err)
 			return sp, false
+		}
+		// The entry inherits the message's gates, never weaker than its own:
+		// its status is at least as strict (captured only if the message is
+		// too), and it is dangerous at least whenever the message is.
+		if sp.status == "captured" && m.status != "captured" {
+			sp.status = m.status
+		}
+		if sp.dangerous == "" {
+			sp.dangerous = m.dangerous
 		}
 	case s.Frame != "":
 		f, err := ParseHexFrame(s.Frame)

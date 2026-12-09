@@ -335,6 +335,97 @@ func TestMainIdentifyAndQuery(t *testing.T) {
 	}
 }
 
+// A family switch seeds the new car's input engine with the micom's variant
+// record already received (as telemetry is), not only frames received after:
+// the micom never repeats it, so an option it carries (here RHD) must gate a
+// remap from the engine's first send.
+func TestMainFamilySeedsOptions(t *testing.T) {
+	const ev6 = "cc 01 00 00 00 00 00 65 6e 00 00 00 00" // RHD (off 3 bit 7) is 0
+	a, b := net.Pipe()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ctl := tapPath(t)
+	input := ctl + ".input"
+	var stdout, stderr syncBuffer
+	done := make(chan int, 1)
+	env := runEnv{
+		open:    func(string, int) (io.ReadWriteCloser, error) { return a, nil },
+		ctx:     ctx,
+		cmdline: func() (string, error) { return "", nil },
+	}
+	go func() {
+		done <- run([]string{"-dev", "pipe", "-stats", "0", "-ctl", ctl, "-input", input,
+			"-identify-request", "-allow-inferred", "-variant", "hkmc-gen5w"}, &stdout, &stderr, env)
+	}()
+	frames := make(chan Frame, 64)
+	go func() {
+		var dec Decoder
+		buf := make([]byte, 256)
+		for {
+			n, err := b.Read(buf)
+			for _, f := range dec.Write(buf[:n]) {
+				frames <- f
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	waitFrame := func(hdr [4]byte, cmd byte, timeout time.Duration) Frame {
+		t.Helper()
+		deadline := time.After(timeout)
+		for {
+			select {
+			case f := <-frames:
+				if f.Hdr == hdr && f.Cmd == cmd {
+					return f
+				}
+			case <-deadline:
+				t.Fatalf("no frame %x cmd %#02x; stderr %q", hdr, cmd, stderr.String())
+			}
+		}
+	}
+	// The micom speaks first: the request waits for the link.
+	b.Write(Frame{Hdr: hdrAliveReq, Cmd: cmdAlive, Payload: []byte{0}}.Encode())
+	waitFrame(hdrAliveReply, 0x17, 3*time.Second) // the identify request
+	// The record that switches the family to the EV6; the micom never sends
+	// it again on this link.
+	b.Write(Frame{Hdr: hdrAliveReq, Cmd: 0x17, Payload: unhex(t, ev6)}.Encode())
+	for i := 0; i < 200 && !strings.Contains(stderr.String(), "switching to it"); i++ {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if !strings.Contains(stderr.String(), "switching to it") {
+		t.Fatalf("no family switch; stderr %q", stderr.String())
+	}
+	var in net.Conn
+	var err error
+	for i := 0; i < 200 && in == nil; i++ {
+		in, err = net.Dial("unix", input)
+		time.Sleep(10 * time.Millisecond)
+	}
+	if in == nil {
+		t.Fatalf("no input socket: %v", err)
+	}
+	defer in.Close()
+	// tbt-turn remaps roundabout_103 to roundabout_104 while RHD is off (0):
+	// an option the EV6 engine can only know from the record just switched
+	// on, since the micom will not send it again.
+	fmt.Fprintln(in, `{"msg":"tbt-turn","maneuver":"roundabout_103"}`)
+	reply, err := bufio.NewReader(in).ReadString('\n')
+	if err != nil || strings.TrimSpace(reply) != `{"ok":true}` {
+		t.Fatalf("tbt-turn: %q (%v)", reply, err)
+	}
+	f := waitFrame([4]byte{0x8f, 0x0d, 0x01, 0x0d}, 0x04, 3*time.Second)
+	if len(f.Payload) == 0 || f.Payload[0] != 104 {
+		t.Errorf("tbt-turn maneuver = %d, want 104 (roundabout_103 remapped for the seeded RHD=0)", f.Payload[0])
+	}
+	cancel()
+	b.Close()
+	if code := <-done; code != 0 {
+		t.Errorf("exit %d; stderr %q", code, stderr.String())
+	}
+}
+
 // The variant commands print and exit, without a device.
 func TestMainVariantCommands(t *testing.T) {
 	good := writeFile(t, "good.yaml", "schema: 1\nname: good\nextends: kia-ev6-gen5w\ntitle: An EV6 with a test title\n")

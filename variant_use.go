@@ -229,7 +229,7 @@ func (v *Variant) CodeProfile() []Periodic {
 	out := v.periodic("")
 	for i, p := range out {
 		if r, ok := by[p.Name]; ok {
-			out[i] = Periodic{Name: r.name, Every: r.every, Build: r.build}
+			out[i] = Periodic{Name: r.name, Every: r.every, Build: r.build, Match: r.matches}
 		}
 	}
 	return out
@@ -241,9 +241,26 @@ func (v *Variant) periodic(optIn string) []Periodic {
 		if p.optIn != optIn {
 			continue
 		}
-		out = append(out, Periodic{Name: p.name, Every: p.every, Build: p.build})
+		out = append(out, Periodic{Name: p.name, Every: p.every, Build: p.build, Match: p.matches})
 	}
 	return out
+}
+
+// matches is whether f could be the frame p.build produces at some moment:
+// same header, command and length, and every slot p does not vary with the
+// clock equal to its own captured byte. Used to keep a control-socket client,
+// allowed a profile entry's header and command, from sending it an arbitrary
+// payload (micom.go's allowed).
+func (p periodicSpec) matches(f Frame) bool {
+	if f.Hdr != p.hdr || f.Cmd != p.cmd || len(f.Payload) != len(p.slots) {
+		return false
+	}
+	for i, s := range p.slots {
+		if s.field == "" && f.Payload[i] != s.fixed {
+			return false
+		}
+	}
+	return true
 }
 
 func (p periodicSpec) build(now time.Time) Frame {

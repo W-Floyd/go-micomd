@@ -355,7 +355,7 @@ func compileEnums(c *checker, raw map[string]map[string]int64) map[string]map[st
 // encoders of to_micom ones. Cross-references (end, owns) are checked by
 // checkMessageRefs once the profile is known.
 func compileMessages(c *checker, v *Variant, raws []rawMessage, enums map[string]map[string]int64,
-	hdrOf func(string, string) ([4]byte, bool), sendable func(string, [4]byte, byte)) {
+	hdrOf func(string, string) ([4]byte, bool), sendable func(string, [4]byte, byte), receivable func(string, string)) {
 	names := map[string]bool{}
 	for _, r := range raws {
 		where := "messages[" + r.Name + "]"
@@ -369,7 +369,7 @@ func compileMessages(c *checker, v *Variant, raws []rawMessage, enums map[string
 		}
 		switch r.Dir {
 		case "from_micom":
-			compileFromMicom(c, v, where, r, enums, hdrOf)
+			compileFromMicom(c, v, where, r, enums, hdrOf, receivable)
 		case "to_micom":
 			compileToMicom(c, v, where, r, enums, hdrOf, sendable)
 		default:
@@ -414,7 +414,7 @@ func (d *decoder) covers(b *decoder) bool {
 	return true
 }
 
-func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums map[string]map[string]int64, hdrOf func(string, string) ([4]byte, bool)) {
+func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums map[string]map[string]int64, hdrOf func(string, string) ([4]byte, bool), receivable func(string, string)) {
 	checkStatus(c, where, r.Status, false)
 	if r.Fill != nil || r.Transport != nil || r.OnChange != nil || r.Merge != nil || r.Every != 0 || r.Owns != "" || r.Timeout != 0 || len(r.End) > 0 || r.MinInterval != 0 || r.Persistent || r.Dangerous != "" || r.Requires != nil {
 		c.errf(where, "fill, transport, on_change, merge, every, owns, timeout, end, min_interval, persistent, dangerous and requires are for to_micom")
@@ -444,8 +444,14 @@ func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums 
 	if len(r.Fields) == 0 {
 		c.errf(where, "fields are required")
 	}
+	seen := map[string]bool{}
 	for _, rf := range r.Fields {
 		if f, ok := compileField(c, where, rf, enums, need, false); ok {
+			if seen[f.name] {
+				c.errf(where+"."+f.name, "a field name is used once")
+				continue
+			}
+			seen[f.name] = true
 			d.fields = append(d.fields, f)
 		}
 	}
@@ -453,6 +459,7 @@ func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums 
 	if hdr, mask, err := parseHdrMask(r.Hdr); err == nil {
 		d.hdr, d.mask = hdr, mask
 	} else if hdr, ok := hdrOf(where, r.Hdr); ok {
+		receivable(where, r.Hdr)
 		d.hdr, d.mask = hdr, [4]byte{0xff, 0xff, 0xff, 0xff}
 	} else {
 		return
@@ -1053,9 +1060,13 @@ func compileOpt(c *checker, v *Variant, w string, o rawOpt) *optCond {
 		c.errf(w, "a str field cannot be a condition")
 		return nil
 	}
-	if f.enum == "" && f.typ != "bool" && (f.scale != 1 || f.offset != 0) {
-		c.errf(w, "%s is scaled: a condition compares the value, which a scale or offset makes unreachable", o.field)
-		return nil
+	// Every field named o.field, not just the first found: a same-named
+	// field of another message may be scaled even when this one is not.
+	for _, x := range same {
+		if x.enum == "" && x.typ != "bool" && (x.scale != 1 || x.offset != 0) {
+			c.errf(w, "%s is scaled: a condition compares the value, which a scale or offset makes unreachable", o.field)
+			return nil
+		}
 	}
 	oc := &optCond{field: o.field}
 	for _, x := range o.in {
@@ -1170,6 +1181,10 @@ func compileRanges(c *checker, where string, m *msgSpec, rf rawMsgField) {
 			o := m.byName[k]
 			if o == nil || o == f {
 				c.errf(at, "when: %s is not another field of the message", k)
+				continue
+			}
+			if o.src != nil {
+				c.errf(at, "when: %s: computed from %s, not an input", k, o.src)
 				continue
 			}
 			v, err := toInValue(rr.When[k])

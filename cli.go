@@ -510,8 +510,10 @@ func run(args []string, stdout, stderr io.Writer, env runEnv) int {
 		}
 
 		curDaemon.Store(d)
+		var engine *inputEngine
 		if *inputPath != "" {
-			curInput.Store(startInput(ctx, d, *inputPath, InputGates{Inferred: *allowInferred, Persistent: *allowPersistent, Dangerous: *allowDangerous, DangerousMsgs: dangerousMsgs}))
+			engine = startInput(ctx, d, *inputPath, InputGates{Inferred: *allowInferred, Persistent: *allowPersistent, Dangerous: *allowDangerous, DangerousMsgs: dangerousMsgs})
+			curInput.Store(engine)
 		}
 		if family == "" || identifyFrame == nil {
 			hold.settle()
@@ -556,8 +558,14 @@ func run(args []string, stdout, stderr io.Writer, env runEnv) int {
 			}()
 		}
 		if seed != nil {
-			// The record that chose v, which the micom does not repeat.
+			// The record that chose v, which the micom does not repeat: also
+			// fed to the input engine, so ranges/remap gated on an option it
+			// carries (RHD, Radio region) hold from the first send, not only
+			// after the micom happens to send another frame of it.
 			d.telem.add(*seed, d.cfg.Now())
+			if engine != nil {
+				engine.observe(*seed)
+			}
 		}
 		if err := d.Run(ctx); err != nil && ctx.Err() == nil {
 			lg.Print(err)

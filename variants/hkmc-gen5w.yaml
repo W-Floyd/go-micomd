@@ -44,8 +44,8 @@ headers:
     }
 
 identify:
-  # Asks the micom for its variant coding. Sent only with -identify-request,
-  # and, while it is inferred, -allow-inferred.
+  # Asks the micom for its variant coding. Sent only with -identify-request:
+  # that flag alone opts in this one frame, inferred status notwithstanding.
   request:
     name: variant-code-request
     frame: "ff 8a 01 01 01 17 00 01 62"

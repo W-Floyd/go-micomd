@@ -1,7 +1,9 @@
 package micom
 
 import (
+	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -53,6 +55,7 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"name", "schema: 1\nname: T_1\n", "not [a-z0-9-]"},
 		{"unknown parent", "schema: 1\nname: t\nextends: nope\n", "no such embedded variant"},
 		{"cycle", "schema: 1\nname: hkmc-gen5w\nextends: hkmc-gen5w\n", "a cycle"},
+		{"schema differs from the parent's", "schema: 2\nname: t\nextends: hkmc-gen5w\n", "schema 1 does not match t's 2"},
 		{"bad header", head + "headers: {x: {hdr: \"8a 01 01\", dir: to_micom}}\n", "not 4 hex bytes"},
 		{"header dir", head + "headers: {x: {hdr: \"8a 01 01 02\", dir: up}}\n", "dir is from_micom or to_micom"},
 		{"bad checksum", head + "send: [{name: s, frame: \"ff 85 02 01 02 0b 00 03 02 01 71\", status: captured, ref: r}]\n", "bad checksum"},
@@ -62,6 +65,9 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"send msg bad field", tx(f0, "}") + "send: [{name: s, msg: m, set: {b: 1}, status: captured, ref: r}]\n", "no such field"},
 		{"send msg without set", tx(f0, "}") + "send: [{name: s, msg: m, status: captured, ref: r}]\n", "exactly one of frame, pattern"},
 		{"send frame and msg", tx(f0, "}") + "send: [{name: s, msg: m, set: {a: 1}, frame: \"ff 85 02 01 02 0b 00 03 02 01 70\", status: captured, ref: r}]\n", "exactly one of frame, pattern"},
+		{"send msg persistent", tx(f0, ", persistent: true, min_interval: 1s}") + "send: [{name: s, msg: m, set: {a: 1}, status: captured, ref: r}]\n", `"m" is persistent: a send entry is one static frame`},
+		{"send msg requires", tx(f0, ", requires: [{field: Navigation, in: [1]}]}") + "send: [{name: s, msg: m, set: {a: 1}, status: captured, ref: r}]\n", `"m" has requires: a send entry is encoded once at load`},
+		{"send msg computed (option-gated ranges)", tx("{name: a, off: 0, ranges: [{field: Navigation, in: [1], max: 2}]}", "}") + "send: [{name: s, msg: m, set: {a: 1}, status: captured, ref: r}]\n", `"m" is computed (ranges, remap or a from: field`},
 		{"alive reply", head + "send: [{name: s, frame: \"ff 8a 01 01 01 0f 00 02 00 79\", status: captured, ref: r}]\n", "CPU-alive"},
 		{"dangerous in profile", head + "profile: [{name: p, every: 1s, frame: \"ff 8a 01 01 01 07 00 01 72\", status: captured, ref: r}]\n", "a profile frame is sent unasked"},
 		{"undeclared header", head + "send: [{name: s, frame: \"ff 88 0c 01 0c 5c 00 01 2b\", status: captured, ref: r}]\n", "not a to_micom header"},
@@ -106,7 +112,9 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"from_micom shadowed, open header", head + "messages: [{name: M, dir: from_micom, hdr: \"01 8a ?? 81\", cmd: 0x40, length: 3, fields: [" + f0 + "]}, " +
 			"{name: N, dir: from_micom, hdr: system_rx, cmd: 0x40, length: 3, when: [{off: 1, eq: 2}], fields: [{name: b, off: 2}]}]\n", "never decodes"},
 		{"from_micom str unit", rx("{name: a, off: 0, type: str, size: 2, unit: \" W\"}", ", min_length: 2}"), "a str field has only"},
+		{"from_micom field twice", rx("{name: a, off: 0}, {name: a, off: 1}", ", min_length: 2}"), "a field name is used once"},
 		{"message dir", head + "messages: [{name: m, dir: up, cmd: 1, fields: [" + f0 + "]}]\n", "dir is from_micom or to_micom"},
+		{"from_micom message hdr dir", head + "messages: [{name: M, dir: from_micom, hdr: system_tx, cmd: 0x40, length: 1, fields: [" + f0 + "]}]\n", "system_tx is a to_micom header"},
 		{"message twice", tx(f0, "}, {name: m, dir: to_micom, hdr: audio_tx, cmd: 0x41, length: 1, status: code, ref: r, fields: ["+f0+"]}"), "once"},
 		{"message remove nothing", head + "messages: [{name: m, remove: true}]\n", "nothing inherited"},
 		{"to_micom name", head + "messages: [{name: M m, dir: to_micom, hdr: audio_tx, cmd: 0x40, length: 1, status: code, ref: r, fields: [" + f0 + "]}]\n", "a to_micom name is"},
@@ -188,6 +196,7 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"ranges when unknown field", tx("{name: a, off: 0, ranges: [{when: {c: 1}, max: 2}]}, {name: b, off: 1}", "}"), "c is not another field"},
 		{"ranges when itself", tx("{name: a, off: 0, ranges: [{when: {a: 1}, max: 2}]}", "}"), "a is not another field"},
 		{"ranges when bad enum name", "enums: {e: {x: 1}}\n" + tx("{name: a, off: 0, ranges: [{when: {b: y}, max: 2}]}, {name: b, off: 1, enum: e}", "}"), "not in enum e"},
+		{"ranges when a computed field", tx("{name: a, off: 0, ranges: [{when: {b: 5}, max: 2}]}, {name: b, off: 1, from: {clock: hour}}", "}"), "when: b: computed from clock hour, not an input"},
 		{"ranges without when", tx("{name: a, off: 0, ranges: [{max: 2}]}", "}"), "when is required"},
 		{"ranges without bound", tx("{name: a, off: 0, ranges: [{when: {b: 1}}]}, {name: b, off: 1}", "}"), "min or max is required"},
 		{"ranges min above max", tx("{name: a, off: 0, ranges: [{when: {b: 1}, min: 5, max: 4}]}, {name: b, off: 1}", "}"), "min is above max"},
@@ -196,6 +205,9 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"ranges on a received field, a name of a number", tx("{name: a, off: 0, ranges: [{field: Navigation, in: [on], max: 2}]}", "}"), "on is not a value of Navigation"},
 		{"ranges on a received str", tx("{name: a, off: 0, ranges: [{field: Language, in: [en], max: 2}]}", "}"), "a str field cannot be a condition"},
 		{"ranges on a received field that is scaled", head + "messages: [{name: S, dir: from_micom, hdr: system_rx, cmd: 0x43, length: 1, fields: [{name: Sc, off: 0, scale: 0.1}]}, " +
+			"{name: m, dir: to_micom, hdr: audio_tx, cmd: 0x40, length: 1, status: code, ref: r, fields: [{name: a, off: 0, ranges: [{field: Sc, in: [3], max: 2}]}]}]\n", "Sc is scaled"},
+		{"ranges on a received field scaled only in another message", head + "messages: [{name: S, dir: from_micom, hdr: system_rx, cmd: 0x43, length: 1, fields: [{name: Sc, off: 0}]}, " +
+			"{name: T, dir: from_micom, hdr: system_rx, cmd: 0x44, length: 1, fields: [{name: Sc, off: 0, scale: 0.1}]}, " +
 			"{name: m, dir: to_micom, hdr: audio_tx, cmd: 0x40, length: 1, status: code, ref: r, fields: [{name: a, off: 0, ranges: [{field: Sc, in: [3], max: 2}]}]}]\n", "Sc is scaled"},
 		{"remap a number", tx("{name: a, off: 0, remap: [{field: Navigation, in: [1], to: {x: y}}]}", "}"), "remap is for enum fields"},
 		{"remap on from_micom", "enums: {e: {x: 1, y: 2}}\n" + rx("{name: a, off: 0, enum: e, remap: [{field: Navigation, in: [1], to: {x: y}}]}", ", min_length: 1}"), "remap is for to_micom"},
@@ -236,6 +248,48 @@ func TestLoadVariantRefuses(t *testing.T) {
 		_, err := loadVariantData([]byte(tc.yaml), "test")
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: error %v, want %q", tc.name, err, tc.want)
+		}
+	}
+}
+
+// A send entry built with msg: + set: inherits the message's status and
+// dangerous reason, never weaker than its own: its own status or dangerous
+// reason is kept only when it is at least as strict.
+func TestSendMsgInheritsMessageGates(t *testing.T) {
+	const head = "schema: 1\nname: t\nextends: hkmc-gen5w\n"
+	for _, tc := range []struct {
+		name                        string
+		msgStatus, msgDangerous     string
+		entryStatus, entryDangerous string
+		wantStatus, wantDangerous   string
+	}{
+		{"a weaker entry status inherits the message's", "code", "", "captured", "", "code", ""},
+		{"a stricter entry status is kept", "captured", "", "code", "", "code", ""},
+		{"an equal entry status is kept", "code", "", "code", "", "code", ""},
+		{"the message's dangerous reason is inherited", "captured", "writes an EEPROM", "captured", "", "captured", "writes an EEPROM"},
+		{"the entry's own dangerous reason is kept, the message not dangerous", "captured", "", "captured", "careful", "captured", "careful"},
+		{"both dangerous: the entry's own reason is kept", "captured", "message reason", "captured", "entry reason", "captured", "entry reason"},
+	} {
+		dangerLine, entryDangerLine := "", ""
+		if tc.msgDangerous != "" {
+			dangerLine = fmt.Sprintf(", dangerous: %q", tc.msgDangerous)
+		}
+		if tc.entryDangerous != "" {
+			entryDangerLine = fmt.Sprintf(", dangerous: %q", tc.entryDangerous)
+		}
+		yaml := fmt.Sprintf(head+"messages: [{name: m, dir: to_micom, hdr: audio_tx, cmd: 0x40, length: 1, status: %s, ref: r%s, fields: [{name: a, off: 0}]}]\n"+
+			"send: [{name: s, msg: m, set: {a: 1}, status: %s%s, ref: r}]\n",
+			tc.msgStatus, dangerLine, tc.entryStatus, entryDangerLine)
+		v, err := loadVariantData([]byte(yaml), "test")
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		i := slices.IndexFunc(v.sends, func(s sendSpec) bool { return s.name == "s" })
+		if i < 0 {
+			t.Fatalf("%s: no send entry s", tc.name)
+		}
+		if got := v.sends[i]; got.status != tc.wantStatus || got.dangerous != tc.wantDangerous {
+			t.Errorf("%s: status=%q dangerous=%q, want status=%q dangerous=%q", tc.name, got.status, got.dangerous, tc.wantStatus, tc.wantDangerous)
 		}
 	}
 }
