@@ -108,13 +108,6 @@ headers:
       status: captured,
       ref: "stock BCMService 0x8bc3/0x8bc7; 0x8bc3 seen unasked",
     }
-  body_tx:
-    {
-      hdr: "c1 44 00 44",
-      dir: to_micom,
-      status: code,
-      ref: "stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal)",
-    }
   usm_rx:
     {
       hdr: "11 92 01 91",

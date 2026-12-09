@@ -21,6 +21,22 @@ headers:
       status: code,
       ref: "stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest)",
     }
+  body_tx:
+    {
+      hdr: "c1 44 00 44",
+      dir: to_micom,
+      status: code,
+      ref: "stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal)",
+    }
+  # Stock's VRService (and the UNIVRProtocol TE_TX_IL table, cmd = its ordinal): the
+  # head unit acting as the VR node, the micom putting each on the car's CAN.
+  vr_tx:
+    {
+      hdr: "ca 55 00 55",
+      dir: to_micom,
+      status: code,
+      ref: "stock VRService.sendCommand: sendPacket(0xca, 0x55, 0, 0x55, TE_TX_IL ordinal, [value])",
+    }
   usm_tx:
     {
       hdr: "92 11 01 11",
@@ -1294,7 +1310,7 @@ messages:
     length: 2
     fields:
       - { name: item, off: 0, enum: usm_rearseat_h_item }
-      - { name: value, off: 1 }
+      - { name: value, off: 1, enum: seat_step }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
     status: code
     ref: "stock USMService (USM_RearSeat_H_C_REQ); items in the group's enum; not seen from a car"
@@ -1393,7 +1409,7 @@ messages:
     length: 2
     fields:
       - { name: item, off: 0, enum: usm_front_seat_heat_set_item }
-      - { name: value, off: 1 }
+      - { name: value, off: 1, enum: seat_step }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
     status: code
     ref: "stock USMService (USM_Front_Seat_Heat_SET_C_REQ); items in the group's enum; not seen from a car"
@@ -1508,6 +1524,57 @@ messages:
     status: code
     ref: "stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car"
 
+  # Door locks and the steering wheel heater, from stock code. BCMService.lockDoor
+  # sends tele-cranking (precrank) 1 at once, the lock relay 1 after 1 s and 0 after
+  # another 500 ms (unlock: the unlock relay the same way). Observed by third-party
+  # NEMESIS apps on an Ioniq 5: the car only honours it with ignition off or in P.
+  - name: body-precrank
+    dir: to_micom
+    hdr: body_tx
+    cmd: 0x07
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    dangerous: "C_PreCrankReq: stock sends it before every door lock or unlock; its own effect is not known"
+    status: code
+    ref: "stock BCMService.lockDoor (BODY$Bcan$TE_TX_IL ordinal 7, value 1); not seen from a car"
+  - name: body-door-unlock
+    dir: to_micom
+    hdr: body_tx
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    timeout: 500ms
+    end:
+      - { msg: body-door-unlock, set: { value: 0 } }
+    dangerous: "unlocks every door of the car"
+    status: code
+    ref: "stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; not seen from a car"
+  - name: body-door-lock
+    dir: to_micom
+    hdr: body_tx
+    cmd: 0x04
+    length: 1
+    fields:
+      - { name: value, off: 0 }
+    timeout: 500ms
+    end:
+      - { msg: body-door-lock, set: { value: 0 } }
+    dangerous: "locks every door of the car, a key fob inside included"
+    status: code
+    ref: "stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); not seen from the EV6"
+  - name: vr-wheel-heat
+    dir: to_micom
+    hdr: vr_tx
+    cmd: 0x07
+    length: 1
+    fields:
+      - { name: value, off: 0, enum: heater_cmd }
+    dangerous: "turns the steering wheel heater on or off"
+    status: code
+    ref: "stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car"
+
 send:
   # Inferred statically, never seen sent; -hev-status-request sends it.
   - { name: hev-status-request, frame: "ff 88 0c 01 0c 01 00 01 76", status: inferred, ref: "HEVService requestInitHevStatus: func 0x0c01, empty payload; answered by 0x8c01; the EV6 micom firmware answers it in emulation (cmd 0x01, 182 bytes)" }
@@ -1562,3 +1629,8 @@ enums:
   usm_eco_vehicle_etc_item: { deceleration: 0, linkto_navigation_route: 1 }
   usm_towmode_item: { drive_mode_tow_weight: 0 }
   usm_digitalkey_2nd_item: { digital_key2_card_key_enable: 0, digital_key2_owner_phone: 1, digital_key2_digital_key_profile: 2, digital_key2_valet_digital_key_reset: 3 }
+  # The seat heat and ventilation steps the USM seat groups take (stock: off 2, then
+  # ventilation 3-5 and heat 6-8 for levels 1-3; a two-level seat takes the first and
+  # last, and the rear seats only heat). Read back by BCM as the same numbers, 0x0f invalid.
+  seat_step: { "off": 2, vent_1: 3, vent_2: 4, vent_3: 5, heat_1: 6, heat_2: 7, heat_3: 8 }
+  heater_cmd: { "off": 0, "on": 1 }

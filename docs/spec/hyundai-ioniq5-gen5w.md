@@ -40,7 +40,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 3 |
-| 🟡 code | 231 |
+| 🟡 code | 235 |
 
 Not yet backed by a capture:
 
@@ -277,6 +277,10 @@ Not yet backed by a capture:
 | usm-eco-vehicle-etc | `usm_tx` | 0x31 | 🟡 code | stock USMService (USM_Eco_Vehicle_ETC_C_REQ); not seen from a car. Items 0 and 1 (deceleration, link to route) are numbered 1 and 2 in stock's table and readbacks: send what stock sends, confirm by readback |
 | usm-towmode | `usm_tx` | 0x33 | 🟡 code | stock USMService (USM_TOWMODE_C_REQ); items in the group's enum; not seen from a car |
 | usm-digitalkey-2nd | `usm_tx` | 0x34 | 🟡 code | stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car |
+| body-precrank | `body_tx` | 0x07 | 🟡 code | stock BCMService.lockDoor (BODY\$Bcan\$TE_TX_IL ordinal 7, value 1); not seen from a car |
+| body-door-unlock | `body_tx` | 0x03 | 🟡 code | stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; not seen from a car |
+| body-door-lock | `body_tx` | 0x04 | 🟡 code | stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); not seen from the EV6 |
+| vr-wheel-heat | `vr_tx` | 0x07 | 🟡 code | stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car |
 
 ## Match
 
@@ -291,6 +295,7 @@ Not yet backed by a capture:
 | Name | Header | Direction | Status | Ref |
 | --- | --- | --- | --- | --- |
 | audio_tx | `85 02 01 02` | to_micom | 🟢 captured | stock micomd strace, source switch |
+| body_tx | `c1 44 00 44` | to_micom | 🟡 code | stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal) |
 | hev | `0c 88 01 8c` | from_micom | 🟢 captured | logcat MicomD 2026-10-16 |
 | hev_tx | `88 0c 01 0c` | to_micom | 🟢 captured | the poll frame's; HEVService sendPacket(0x88, 0x0c, func) |
 | monitor_tx | `8c 08 01 08` | to_micom | 🟡 code | stock lights.tcc803x.so set_backlight_state; MicomHeader\$DeviceId MID_MONITOR = 8 |
@@ -298,6 +303,7 @@ Not yet backed by a capture:
 | system_tx | `8a 01 01 01` | to_micom | 🟢 captured | the CPU-alive reply |
 | tmu_tx | `c7 40 00 40` | to_micom | 🟡 code | stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest) |
 | usm_tx | `92 11 01 11` | to_micom | 🟡 code | stock USMService sendPacket(0x92, 0x11, func 0x11xx) |
+| vr_tx | `ca 55 00 55` | to_micom | 🟡 code | stock VRService.sendCommand: sendPacket(0xca, 0x55, 0, 0x55, TE_TX_IL ordinal, [value]) |
 
 ## Enums
 
@@ -317,11 +323,13 @@ Not yet backed by a capture:
 | dvd_region | **0** worldwide<br>**1** us<br>**2** eur<br>**3** kor<br>**4** c_s_america<br>**5** rus<br>**6** chn | Variant code: DVD region |
 | external_amp | **0** actune<br>**1** lexicon | Variant code: External amp |
 | fuel_type | **0** none<br>**1** gas<br>**2** lpg<br>**3** diesel<br>**4** ffv | Fuel type: Type |
+| heater_cmd | **0** off<br>**1** on | vr-wheel-heat: value |
 | hu_type | **0** daudio<br>**1** daudio_plus | Variant code: HU type |
 | hvac_type | **0** mtc<br>**1** fatc<br>**255** none | HVAC type: Type |
 | maneuver | 40 values, below |  |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
+| seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
 | usm_clu_right_gauge_item | 13 values, below | usm-clu-right-gauge: item |
@@ -5089,7 +5097,7 @@ cmd `0x1c`, length 2 · 🟡 code
 | Field | At | Enum |
 | --- | --- | --- |
 | item | byte 0 | usm_rearseat_h_item |
-| value | byte 1 |  |
+| value | byte 1 | seat_step |
 
 ```mermaid
 packet-beta
@@ -5242,7 +5250,7 @@ cmd `0x28`, length 2 · 🟡 code
 | Field | At | Enum |
 | --- | --- | --- |
 | item | byte 0 | usm_front_seat_heat_set_item |
-| value | byte 1 |  |
+| value | byte 1 | seat_step |
 
 ```mermaid
 packet-beta
@@ -5418,6 +5426,74 @@ cmd `0x34`, length 2 · 🟡 code
 packet-beta
 0-7: "item"
 8-15: "value"
+```
+
+### body_tx
+
+`c1 44 00 44`: stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal)
+
+#### body-precrank
+
+cmd `0x07`, length 1 · 🟡 code
+
+> stock BCMService.lockDoor (BODY\$Bcan\$TE_TX_IL ordinal 7, value 1); not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### body-door-unlock
+
+cmd `0x03`, length 1 · 🟡 code
+
+> stock BCMService.lockDoor(false) (C_CtrlDrUnlockRlyIBOX, ordinal 3): 1 after the precrank and 1 s, 0 after 500 ms; not seen from a car
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+#### body-door-lock
+
+cmd `0x04`, length 1 · 🟡 code
+
+> stock BCMService.lockDoor(true) (C_CtrlDrLockRlyIBOX, ordinal 4): 1 after the precrank and 1 s, 0 after 500 ms; an Ioniq 5 app sends this and sees the doors lock (its README); not seen from the EV6
+
+| Field | At |
+| --- | --- |
+| value | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "value"
+```
+
+### vr_tx
+
+`ca 55 00 55`: stock VRService.sendCommand: sendPacket(0xca, 0x55, 0, 0x55, TE_TX_IL ordinal, [value])
+
+#### vr-wheel-heat
+
+cmd `0x07`, length 1 · 🟡 code
+
+> stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car
+
+| Field | At | Enum |
+| --- | --- | --- |
+| value | byte 0 | heater_cmd |
+
+```mermaid
+packet-beta
+0-7: "value"
 ```
 
 ## Send (the control socket may send)
