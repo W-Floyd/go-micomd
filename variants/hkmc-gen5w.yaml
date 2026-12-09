@@ -65,6 +65,10 @@ identify:
 # The cluster's turn-by-turn tables, from the stock ClusterService$NaviCluster
 # packers and the GPM/DiPO maneuver setters (status code: never captured).
 enums:
+  # Two-choice USM settings (headlight delay, high beam assist, enable on driver approach): micom-tap on an EV6, 2026-12-08.
+  setting_off_on: { "off": 1, "on": 2 }
+  # Driver approach reads 3 while enable-on-door-unlock is off, and the car's menu blanks and disables it; writing 3 gets no reply.
+  setting_off_on_unavailable: { "off": 1, "on": 2, unavailable: 3 }
   # TBTInfo (0x0D04) display type. Byte 0 goes to the micom as the caller
   # gives it (ClusterService$NaviCluster.updateTBTInfo). 0x00-0x2e are
   # stock's own (Navigation$DisplayType: the native navigation's, a symbol
@@ -1075,10 +1079,10 @@ messages:
       - { name: "Item", off: 0 }
       - { name: "ONETOUCHTURNSIGNAL", off: 1, invalid: 0xfa }
       - { name: "SEQUENTIALTURNLAMP", off: 2, invalid: 0xfa }
-      - { name: "HEADLIGHTDELAY", off: 3, invalid: 0xfa }
+      - { name: "HEADLIGHTDELAY", off: 3, invalid: 0xfa, enum: setting_off_on }
       - { name: "TRAVELMODE", off: 4, invalid: 0xfa }
       - { name: "PROXIMITYSENSOR", off: 5, invalid: 0xfa }
-      - { name: "HIGHBEAMASSIST", off: 6, invalid: 0xfa }
+      - { name: "HIGHBEAMASSIST", off: 6, invalid: 0xfa, enum: setting_off_on }
       - { name: "AMBIENTLIGHTDIMMED", off: 7, invalid: 0xfa }
       - { name: "AMBIENTLIGHTDRIVEMODE", off: 8, invalid: 0xfa }
       - { name: "LHINTELLIGENTFRONTLIGHTINGSYSTEM", off: 9, invalid: 0xfa }
@@ -1099,8 +1103,8 @@ messages:
       - { name: "STEERINGEASYACCESS", off: 1, invalid: 0xfa }
       - { name: "SEATEASYACCESS", off: 2, invalid: 0xfa }
       - { name: "REAROCCUPANTALERT", off: 3, invalid: 0xfa }
-      - { name: "ENABLEONDOORUNLOCK", off: 4, invalid: 0xfa }
-      - { name: "ENABLEONDRIVERAPPROACH", off: 5, invalid: 0xfa }
+      - { name: "ENABLEONDOORUNLOCK", off: 4, invalid: 0xfa, enum: setting_off_on }
+      - { name: "ENABLEONDRIVERAPPROACH", off: 5, invalid: 0xfa, enum: setting_off_on_unavailable }
       - { name: "WIRELESSCHARGINGSYSTEMFRONT", off: 6, invalid: 0xfa }
       - { name: "WIRELESSCHARGINGSYSTEMREAR", off: 7, invalid: 0xfa }
       - { name: "AUTOMATICCONTROLBEFORETUNNEL", off: 8, invalid: 0xfa }

@@ -1225,7 +1225,7 @@ messages:
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
     status: code
-    ref: "stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car"
+    ref: "stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write"
   - name: usm-light-set-lamp
     dir: to_micom
     hdr: usm_tx
@@ -1235,8 +1235,8 @@ messages:
       - { name: item, off: 0, enum: usm_light_set_lamp_item }
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 3 takes 1 and 2 (the usm-lamp-* send entries), 3 gets no reply; the other items not tried"
   - name: usm-convenience-set-ventilated
     dir: to_micom
     hdr: usm_tx
@@ -1268,8 +1268,8 @@ messages:
       - { name: item, off: 0, enum: usm_unit_set_item }
       - { name: value, off: 1 }
     dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles"
-    status: code
-    ref: "stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; not seen from a car"
+    status: captured
+    ref: "stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): items 1 and 2 take values 1 and 2 (the usm-unit-* send entries), 0 gets no reply; fuel_efficiency_unit_km (item 3) and fuel_efficiency_unit_mile (item 4) values 1 to 3 got no reply and nothing changed; the other items' values not tried"
   - name: usm-userprofile-setting
     dir: to_micom
     hdr: usm_tx
@@ -1578,6 +1578,19 @@ messages:
 send:
   # Inferred statically, never seen sent; -hev-status-request sends it.
   - { name: hev-status-request, frame: "ff 88 0c 01 0c 01 00 01 76", status: inferred, ref: "HEVService requestInitHevStatus: func 0x0c01, empty payload; answered by 0x8c01; the EV6 micom firmware answers it in emulation (cmd 0x01, 182 bytes)" }
+  # Settings sent from micom-tap on an EV6 (2026-12-08, parked): each value took effect and was answered.
+  - { name: usm-unit-temperature-celsius, frame: "ff 92 11 01 11 11 00 03 02 01 7d", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "temperature_unit value 1; the display went to Celsius and the micom answered with a Units (USM) delta (temperature code 0)" }
+  - { name: usm-unit-temperature-fahrenheit, frame: "ff 92 11 01 11 11 00 03 02 02 7e", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "temperature_unit value 2; the display went to Fahrenheit and the micom answered with a Units (USM) delta (temperature code 1)" }
+  - { name: usm-unit-distance-miles, frame: "ff 92 11 01 11 11 00 03 01 01 7e", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "distance_speed_unit value 1; the cluster showed mph and the micom answered with a Units (USM) delta (distance code 1)" }
+  - { name: usm-unit-distance-km, frame: "ff 92 11 01 11 11 00 03 01 02 7d", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "distance_speed_unit value 2; the cluster showed kph and the micom answered with a Units (USM) delta (distance code 2)" }
+  - { name: usm-lamp-headlight-delay-off, frame: "ff 92 11 01 11 0d 00 03 03 01 60", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "lights_headlight_delay value 1; the setting went off and the micom answered with USM_Light_SET_Lamp_M_RESP" }
+  - { name: usm-lamp-headlight-delay-on, frame: "ff 92 11 01 11 0d 00 03 03 02 63", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "lights_headlight_delay value 2; the setting went on and the micom answered with USM_Light_SET_Lamp_M_RESP; value 3 gets no reply" }
+  - { name: usm-lamp-high-beam-assist-off, frame: "ff 92 11 01 11 0d 00 03 06 01 65", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "lights_high_beam_assist value 1; the setting went off and the micom answered with USM_Light_SET_Lamp_M_RESP" }
+  - { name: usm-lamp-high-beam-assist-on, frame: "ff 92 11 01 11 0d 00 03 06 02 66", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "lights_high_beam_assist value 2; the setting went on and the micom answered with USM_Light_SET_Lamp_M_RESP; value 3 gets no reply" }
+  - { name: usm-convenience-driver-approach-off, frame: "ff 92 11 01 11 0f 00 03 05 01 64", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_enable_on_driver_approach value 1; the setting went off and the micom answered with USM_Convenience_SET_ETC_M_RESP" }
+  - { name: usm-convenience-driver-approach-on, frame: "ff 92 11 01 11 0f 00 03 05 02 67", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_enable_on_driver_approach value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply" }
+  - { name: usm-convenience-door-unlock-off, frame: "ff 92 11 01 11 0f 00 03 04 01 65", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_enable_on_door_unlock value 1; the setting went off and the micom answered with USM_Convenience_SET_ETC_M_RESP" }
+  - { name: usm-convenience-door-unlock-on, frame: "ff 92 11 01 11 0f 00 03 04 02 66", status: captured, dangerous: "writes a vehicle setting through the USM, which can move hardware or change keys and profiles", ref: "convenience_enable_on_door_unlock value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply; with it off the micom reports driver approach as 3 and the menu blanks and disables it, back to 2 when on" }
 
 enums:
   # HEVManager.setBatteryConditioning's mode; "default" is what stock sends

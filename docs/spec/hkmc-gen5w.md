@@ -172,6 +172,8 @@ Not yet backed by a capture:
 | maneuver | 40 values, below |  |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200 | Variant code: Radio region |
 | reset_reason | 20 values, below |  |
+| setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
+| setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
 
@@ -1424,23 +1426,23 @@ cmd `0x0d`, length ≥ 15 · 🟡 code
 
 > stock USM\$ table Lights; the EV6 firmware answers its request (0x110d) in emulation with 15 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| ONETOUCHTURNSIGNAL | byte 1 | invalid 250 |
-| SEQUENTIALTURNLAMP | byte 2 | invalid 250 |
-| HEADLIGHTDELAY | byte 3 | invalid 250 |
-| TRAVELMODE | byte 4 | invalid 250 |
-| PROXIMITYSENSOR | byte 5 | invalid 250 |
-| HIGHBEAMASSIST | byte 6 | invalid 250 |
-| AMBIENTLIGHTDIMMED | byte 7 | invalid 250 |
-| AMBIENTLIGHTDRIVEMODE | byte 8 | invalid 250 |
-| LHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 9 | invalid 250 |
-| RHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 10 | invalid 250 |
-| AMBIENTLIGHTBRIGHTONLY | byte 11 | invalid 250 |
-| AMBIENTFADEINOUT | byte 12 | invalid 250 |
-| AMBIENTAIVOICE | byte 13 | invalid 250 |
-| AMBIENTILLUMISTA | byte 14 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| ONETOUCHTURNSIGNAL | byte 1 |  | invalid 250 |
+| SEQUENTIALTURNLAMP | byte 2 |  | invalid 250 |
+| HEADLIGHTDELAY | byte 3 | setting_off_on | invalid 250 |
+| TRAVELMODE | byte 4 |  | invalid 250 |
+| PROXIMITYSENSOR | byte 5 |  | invalid 250 |
+| HIGHBEAMASSIST | byte 6 | setting_off_on | invalid 250 |
+| AMBIENTLIGHTDIMMED | byte 7 |  | invalid 250 |
+| AMBIENTLIGHTDRIVEMODE | byte 8 |  | invalid 250 |
+| LHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 9 |  | invalid 250 |
+| RHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 10 |  | invalid 250 |
+| AMBIENTLIGHTBRIGHTONLY | byte 11 |  | invalid 250 |
+| AMBIENTFADEINOUT | byte 12 |  | invalid 250 |
+| AMBIENTAIVOICE | byte 13 |  | invalid 250 |
+| AMBIENTILLUMISTA | byte 14 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -1467,26 +1469,26 @@ cmd `0x0f`, length ≥ 18 · 🟡 code
 
 > stock USM\$ table ConvenienceEtc; the EV6 firmware answers its request (0x110f) in emulation with 18 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| STEERINGEASYACCESS | byte 1 | invalid 250 |
-| SEATEASYACCESS | byte 2 | invalid 250 |
-| REAROCCUPANTALERT | byte 3 | invalid 250 |
-| ENABLEONDOORUNLOCK | byte 4 | invalid 250 |
-| ENABLEONDRIVERAPPROACH | byte 5 | invalid 250 |
-| WIRELESSCHARGINGSYSTEMFRONT | byte 6 | invalid 250 |
-| WIRELESSCHARGINGSYSTEMREAR | byte 7 | invalid 250 |
-| AUTOMATICCONTROLBEFORETUNNEL | byte 8 | invalid 250 |
-| TUNNELINDICATE | byte 9 | invalid 250 |
-| DATCTUNFUNCOFFADS | byte 10 | invalid 250 |
-| WELCOMEMIRRORLIGHTTITLE | byte 11 | invalid 250 |
-| AUTOREARWIPER | byte 12 | invalid 250 |
-| SEATEASYACCESSUPDOWN | byte 13 | invalid 250 |
-| SECONDARYBATTERYSAVER | byte 14 | invalid 250 |
-| POWERAUTOOFFTIME | byte 15 | invalid 250 |
-| ADVANCEDANTITHEFT | byte 16 | invalid 250 |
-| ENABLEONDOORDRIVER | byte 17 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| STEERINGEASYACCESS | byte 1 |  | invalid 250 |
+| SEATEASYACCESS | byte 2 |  | invalid 250 |
+| REAROCCUPANTALERT | byte 3 |  | invalid 250 |
+| ENABLEONDOORUNLOCK | byte 4 | setting_off_on | invalid 250 |
+| ENABLEONDRIVERAPPROACH | byte 5 | setting_off_on_unavailable | invalid 250 |
+| WIRELESSCHARGINGSYSTEMFRONT | byte 6 |  | invalid 250 |
+| WIRELESSCHARGINGSYSTEMREAR | byte 7 |  | invalid 250 |
+| AUTOMATICCONTROLBEFORETUNNEL | byte 8 |  | invalid 250 |
+| TUNNELINDICATE | byte 9 |  | invalid 250 |
+| DATCTUNFUNCOFFADS | byte 10 |  | invalid 250 |
+| WELCOMEMIRRORLIGHTTITLE | byte 11 |  | invalid 250 |
+| AUTOREARWIPER | byte 12 |  | invalid 250 |
+| SEATEASYACCESSUPDOWN | byte 13 |  | invalid 250 |
+| SECONDARYBATTERYSAVER | byte 14 |  | invalid 250 |
+| POWERAUTOOFFTIME | byte 15 |  | invalid 250 |
+| ADVANCEDANTITHEFT | byte 16 |  | invalid 250 |
+| ENABLEONDOORDRIVER | byte 17 |  | invalid 250 |
 
 ```mermaid
 packet-beta

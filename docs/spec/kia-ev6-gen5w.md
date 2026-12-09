@@ -42,8 +42,8 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 
 | Status | Messages |
 | --- | --- |
-| 🟢 captured | 23 |
-| 🟡 code | 353 |
+| 🟢 captured | 27 |
+| 🟡 code | 351 |
 | 🟠 inferred | 3 |
 
 Not yet backed by a capture:
@@ -251,11 +251,9 @@ Not yet backed by a capture:
 | usm-driver-assi-set-warn | `usm_tx` | 0x07 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Warn_C_REQ); items in the group's enum; not seen from a car |
 | usm-driver-assi-set-safety | `usm_tx` | 0x08 | 🟡 code | stock USMService (USM_Driver_Assi_SET_Safety_C_REQ); items in the group's enum; not seen from a car |
 | usm-drtk-set | `usm_tx` | 0x09 | 🟡 code | stock USMService (USM_DrTk_SET_C_REQ); items in the group's enum; not seen from a car |
-| usm-cluster-set-content-vol | `usm_tx` | 0x0c | 🟡 code | stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car |
-| usm-light-set-lamp | `usm_tx` | 0x0d | 🟡 code | stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; not seen from a car |
+| usm-cluster-set-content-vol | `usm_tx` | 0x0c | 🟡 code | stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write |
 | usm-convenience-set-ventilated | `usm_tx` | 0x0e | 🟡 code | stock USMService (USM_Convenience_SET_Ventilated_C_REQ); items in the group's enum; not seen from a car |
 | usm-convenience-set-etc | `usm_tx` | 0x0f | 🟡 code | stock USMService (USM_Convenience_SET_ETC_C_REQ); items in the group's enum; not seen from a car |
-| usm-unit-set | `usm_tx` | 0x11 | 🟡 code | stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; not seen from a car |
 | usm-userprofile-setting | `usm_tx` | 0x15 | 🟡 code | stock USMService (USM_UserProfile_Setting_C); items in the group's enum; not seen from a car |
 | usm-pwr-folding | `usm_tx` | 0x1a | 🟡 code | stock USMService (USM_Pwr_Folding_C_REQ); items in the group's enum; not seen from a car |
 | usm-eco-vehicle | `usm_tx` | 0x1b | 🟡 code | stock USMService (USM_Eco_Vehicle_C_REQ); not seen from a car. Stock TAppEV3: connector lock mode (item 5) 2 always, 1 while charging, 3 do not lock; smart regeneration (4) toggles 1/2, which is on is unproven; tow weight (0xb) also has a second setter, usm-towmode item 0, and which one the EV6 honours is unknown |
@@ -466,6 +464,7 @@ Not yet backed by a capture:
 | dct_warning | **0** normal_display<br>**1** clutch_off<br>**2** none_eol<br>**3** start_hold<br>**255** none | DCT warning: Warning |
 | dim_mode | **0** auto<br>**1** day<br>**2** night<br>**3** manual | Boot record (full): Dim mode; Boot record: Dim mode; backlight-dim-mode: mode |
 | distance_unit | **0** m<br>**1** km<br>**2** mi<br>**3** ft<br>**4** yd | tbt-turn: unit; tbt-points: p1_unit; tbt-points: p2_unit; tbt-points: p3_unit; cluster-sub-info: remaining_unit |
+| distance_unit_code | **1** miles<br>**2** km | Units (USM): Distance unit code; Units (USM) distance delta: Distance unit code |
 | dvd_region | **0** worldwide<br>**1** us<br>**2** eur<br>**3** kor<br>**4** c_s_america<br>**5** rus<br>**6** chn | Variant code: DVD region |
 | external_amp | **0** actune<br>**1** lexicon | Variant code: External amp |
 | fuel_type | **0** none<br>**1** gas<br>**2** lpg<br>**3** diesel<br>**4** ffv | Fuel type: Type |
@@ -482,8 +481,11 @@ Not yet backed by a capture:
 | reset_reason | 20 values, below | Boot record (full): Reset reason; Boot record: Reset reason |
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
+| setting_off_on | **1** off<br>**2** on | USM_Light_SET_Lamp_M_RESP: HEADLIGHTDELAY; USM_Light_SET_Lamp_M_RESP: HIGHBEAMASSIST; USM_Convenience_SET_ETC_M_RESP: ENABLEONDOORUNLOCK |
+| setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | shutdown_ack | **1** power_off_request<br>**2** rail_off | shutdown-ack: stage |
 | smk_engine | **1** running | C_SMKTeleEngineRunning: C_SMKTeleEngineRunning |
+| temperature_unit_code | **0** celsius<br>**1** fahrenheit | Units (USM): Temperature unit code; Units (USM) temperature delta: Temperature unit code |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | usm_all_seat_moving_set_item | 15 values, below | usm-all-seat-moving-set: item |
 | usm_clu_right_gauge_item | 13 values, below | usm-clu-right-gauge: item |
@@ -2019,23 +2021,23 @@ cmd `0x0d`, length ≥ 15 · 🟡 code
 
 > stock USM\$ table Lights; the EV6 firmware answers its request (0x110d) in emulation with 15 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| ONETOUCHTURNSIGNAL | byte 1 | invalid 250 |
-| SEQUENTIALTURNLAMP | byte 2 | invalid 250 |
-| HEADLIGHTDELAY | byte 3 | invalid 250 |
-| TRAVELMODE | byte 4 | invalid 250 |
-| PROXIMITYSENSOR | byte 5 | invalid 250 |
-| HIGHBEAMASSIST | byte 6 | invalid 250 |
-| AMBIENTLIGHTDIMMED | byte 7 | invalid 250 |
-| AMBIENTLIGHTDRIVEMODE | byte 8 | invalid 250 |
-| LHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 9 | invalid 250 |
-| RHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 10 | invalid 250 |
-| AMBIENTLIGHTBRIGHTONLY | byte 11 | invalid 250 |
-| AMBIENTFADEINOUT | byte 12 | invalid 250 |
-| AMBIENTAIVOICE | byte 13 | invalid 250 |
-| AMBIENTILLUMISTA | byte 14 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| ONETOUCHTURNSIGNAL | byte 1 |  | invalid 250 |
+| SEQUENTIALTURNLAMP | byte 2 |  | invalid 250 |
+| HEADLIGHTDELAY | byte 3 | setting_off_on | invalid 250 |
+| TRAVELMODE | byte 4 |  | invalid 250 |
+| PROXIMITYSENSOR | byte 5 |  | invalid 250 |
+| HIGHBEAMASSIST | byte 6 | setting_off_on | invalid 250 |
+| AMBIENTLIGHTDIMMED | byte 7 |  | invalid 250 |
+| AMBIENTLIGHTDRIVEMODE | byte 8 |  | invalid 250 |
+| LHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 9 |  | invalid 250 |
+| RHINTELLIGENTFRONTLIGHTINGSYSTEM | byte 10 |  | invalid 250 |
+| AMBIENTLIGHTBRIGHTONLY | byte 11 |  | invalid 250 |
+| AMBIENTFADEINOUT | byte 12 |  | invalid 250 |
+| AMBIENTAIVOICE | byte 13 |  | invalid 250 |
+| AMBIENTILLUMISTA | byte 14 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -2062,26 +2064,26 @@ cmd `0x0f`, length ≥ 18 · 🟡 code
 
 > stock USM\$ table ConvenienceEtc; the EV6 firmware answers its request (0x110f) in emulation with 18 bytes
 
-| Field | At | Notes |
-| --- | --- | --- |
-| Item | byte 0 |  |
-| STEERINGEASYACCESS | byte 1 | invalid 250 |
-| SEATEASYACCESS | byte 2 | invalid 250 |
-| REAROCCUPANTALERT | byte 3 | invalid 250 |
-| ENABLEONDOORUNLOCK | byte 4 | invalid 250 |
-| ENABLEONDRIVERAPPROACH | byte 5 | invalid 250 |
-| WIRELESSCHARGINGSYSTEMFRONT | byte 6 | invalid 250 |
-| WIRELESSCHARGINGSYSTEMREAR | byte 7 | invalid 250 |
-| AUTOMATICCONTROLBEFORETUNNEL | byte 8 | invalid 250 |
-| TUNNELINDICATE | byte 9 | invalid 250 |
-| DATCTUNFUNCOFFADS | byte 10 | invalid 250 |
-| WELCOMEMIRRORLIGHTTITLE | byte 11 | invalid 250 |
-| AUTOREARWIPER | byte 12 | invalid 250 |
-| SEATEASYACCESSUPDOWN | byte 13 | invalid 250 |
-| SECONDARYBATTERYSAVER | byte 14 | invalid 250 |
-| POWERAUTOOFFTIME | byte 15 | invalid 250 |
-| ADVANCEDANTITHEFT | byte 16 | invalid 250 |
-| ENABLEONDOORDRIVER | byte 17 | invalid 250 |
+| Field | At | Enum | Notes |
+| --- | --- | --- | --- |
+| Item | byte 0 |  |  |
+| STEERINGEASYACCESS | byte 1 |  | invalid 250 |
+| SEATEASYACCESS | byte 2 |  | invalid 250 |
+| REAROCCUPANTALERT | byte 3 |  | invalid 250 |
+| ENABLEONDOORUNLOCK | byte 4 | setting_off_on | invalid 250 |
+| ENABLEONDRIVERAPPROACH | byte 5 | setting_off_on_unavailable | invalid 250 |
+| WIRELESSCHARGINGSYSTEMFRONT | byte 6 |  | invalid 250 |
+| WIRELESSCHARGINGSYSTEMREAR | byte 7 |  | invalid 250 |
+| AUTOMATICCONTROLBEFORETUNNEL | byte 8 |  | invalid 250 |
+| TUNNELINDICATE | byte 9 |  | invalid 250 |
+| DATCTUNFUNCOFFADS | byte 10 |  | invalid 250 |
+| WELCOMEMIRRORLIGHTTITLE | byte 11 |  | invalid 250 |
+| AUTOREARWIPER | byte 12 |  | invalid 250 |
+| SEATEASYACCESSUPDOWN | byte 13 |  | invalid 250 |
+| SECONDARYBATTERYSAVER | byte 14 |  | invalid 250 |
+| POWERAUTOOFFTIME | byte 15 |  | invalid 250 |
+| ADVANCEDANTITHEFT | byte 16 |  | invalid 250 |
+| ENABLEONDOORDRIVER | byte 17 |  | invalid 250 |
 
 ```mermaid
 packet-beta
@@ -5437,13 +5439,13 @@ cmd `0x11`, length ≥ 8 · 🟡 code
 
 > stock USMService Unit_SET (0x9111)
 
-| Field | At |
-| --- | --- |
-| Distance unit code | byte 1 |
-| Temperature unit code | byte 2 |
-| Efficiency unit code (km) | byte 3 |
-| Efficiency unit code (mi) | byte 4 |
-| Tire pressure unit code | byte 5 |
+| Field | At | Enum |
+| --- | --- | --- |
+| Distance unit code | byte 1 | distance_unit_code |
+| Temperature unit code | byte 2 | temperature_unit_code |
+| Efficiency unit code (km) | byte 3 |  |
+| Efficiency unit code (mi) | byte 4 |  |
+| Tire pressure unit code | byte 5 |  |
 
 ```mermaid
 packet-beta
@@ -5453,6 +5455,38 @@ packet-beta
 24-31: "Efficiency unit code (km)"
 32-39: "Efficiency unit code (mi)"
 40-47: "Tire pressure unit code"
+```
+
+#### Units (USM) distance delta
+
+cmd `0x11`, length ≥ 8 · 🟢 captured
+
+> sent distance_speed_unit 1 and 2 from micom-tap on an EV6 (2026-12-08): each was answered by a delta with the value as the code
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Distance unit code | byte 1 | distance_unit_code |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Distance unit code"
+```
+
+#### Units (USM) temperature delta
+
+cmd `0x11`, length ≥ 8 · 🟢 captured
+
+> sent temperature_unit 1 and 2 from micom-tap on an EV6 (2026-12-08): the delta's code was 0 for Celsius and 1 for Fahrenheit
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Temperature unit code | byte 2 | temperature_unit_code |
+
+```mermaid
+packet-beta
+0-15: "?"
+16-23: "Temperature unit code"
 ```
 
 ### climate_panel
@@ -6965,7 +6999,7 @@ packet-beta
 
 cmd `0x0c`, length 2 · 🟡 code
 
-> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Cluster_SET_Content_Vol_C_REQ); items in the group's enum; not seen from a car; micom-tap on an EV6 (2026-12-08): items 1 (values 1, 2) and 8 (values 0 to 2) got no reply and nothing changed: the micom answered no cluster write
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -6980,9 +7014,9 @@ packet-beta
 
 #### usm-light-set-lamp
 
-cmd `0x0d`, length 2 · 🟡 code
+cmd `0x0d`, length 2 · 🟢 captured
 
-> stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Light_SET_Lamp_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): item 3 takes 1 and 2 (the usm-lamp-* send entries), 3 gets no reply; the other items not tried
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -7031,9 +7065,9 @@ packet-beta
 
 #### usm-unit-set
 
-cmd `0x11`, length 2 · 🟡 code
+cmd `0x11`, length 2 · 🟢 captured
 
-> stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; not seen from a car
+> stock USMService (USM_Unit_SET_C_REQ); items in the group's enum; micom-tap on an EV6 (2026-12-08): items 1 and 2 take values 1 and 2 (the usm-unit-* send entries), 0 gets no reply; fuel_efficiency_unit_km (item 3) and fuel_efficiency_unit_mile (item 4) values 1 to 3 got no reply and nothing changed; the other items' values not tried
 
 | Field | At | Enum |
 | --- | --- | --- |
@@ -8092,6 +8126,18 @@ packet-beta
 | audio-mic-volume-set |  | `ff 85 02 01 02 20 00 02 [20-62] ..` | 🟡 code | stock MicomAudioService\$DspMicThreadRunner: sendPacket func 0x0220 (AUDIO_SET_MIC_VOLUME_C) with level step*2+0x20, 0x34 for step 100; never captured |
 | micom-charge-request |  | `ff 8a 01 01 01 76 00 02 [00-01] ..` | 🟡 code | stock HKMC_DMClient_OTA: IMicomDataService.sendMicomData(0x8a, 1, 1, 1, 0x76, [1 or 0]) from IMicomDataServiceHandler.reqeustMicomToCharge(true/false); never captured, and the EV6 firmware sends no reply in emulation (only its periodic 0x1a and 0x9c frames follow) |
 | hev-status-request | `ff 88 0c 01 0c 01 00 01 76` |  | 🟠 inferred | HEVService requestInitHevStatus: func 0x0c01, empty payload; answered by 0x8c01; the EV6 micom firmware answers it in emulation (cmd 0x01, 182 bytes) |
+| usm-unit-temperature-celsius | `ff 92 11 01 11 11 00 03 02 01 7d` |  | 🟢 captured | temperature_unit value 1; the display went to Celsius and the micom answered with a Units (USM) delta (temperature code 0) |
+| usm-unit-temperature-fahrenheit | `ff 92 11 01 11 11 00 03 02 02 7e` |  | 🟢 captured | temperature_unit value 2; the display went to Fahrenheit and the micom answered with a Units (USM) delta (temperature code 1) |
+| usm-unit-distance-miles | `ff 92 11 01 11 11 00 03 01 01 7e` |  | 🟢 captured | distance_speed_unit value 1; the cluster showed mph and the micom answered with a Units (USM) delta (distance code 1) |
+| usm-unit-distance-km | `ff 92 11 01 11 11 00 03 01 02 7d` |  | 🟢 captured | distance_speed_unit value 2; the cluster showed kph and the micom answered with a Units (USM) delta (distance code 2) |
+| usm-lamp-headlight-delay-off | `ff 92 11 01 11 0d 00 03 03 01 60` |  | 🟢 captured | lights_headlight_delay value 1; the setting went off and the micom answered with USM_Light_SET_Lamp_M_RESP |
+| usm-lamp-headlight-delay-on | `ff 92 11 01 11 0d 00 03 03 02 63` |  | 🟢 captured | lights_headlight_delay value 2; the setting went on and the micom answered with USM_Light_SET_Lamp_M_RESP; value 3 gets no reply |
+| usm-lamp-high-beam-assist-off | `ff 92 11 01 11 0d 00 03 06 01 65` |  | 🟢 captured | lights_high_beam_assist value 1; the setting went off and the micom answered with USM_Light_SET_Lamp_M_RESP |
+| usm-lamp-high-beam-assist-on | `ff 92 11 01 11 0d 00 03 06 02 66` |  | 🟢 captured | lights_high_beam_assist value 2; the setting went on and the micom answered with USM_Light_SET_Lamp_M_RESP; value 3 gets no reply |
+| usm-convenience-driver-approach-off | `ff 92 11 01 11 0f 00 03 05 01 64` |  | 🟢 captured | convenience_enable_on_driver_approach value 1; the setting went off and the micom answered with USM_Convenience_SET_ETC_M_RESP |
+| usm-convenience-driver-approach-on | `ff 92 11 01 11 0f 00 03 05 02 67` |  | 🟢 captured | convenience_enable_on_driver_approach value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply |
+| usm-convenience-door-unlock-off | `ff 92 11 01 11 0f 00 03 04 01 65` |  | 🟢 captured | convenience_enable_on_door_unlock value 1; the setting went off and the micom answered with USM_Convenience_SET_ETC_M_RESP |
+| usm-convenience-door-unlock-on | `ff 92 11 01 11 0f 00 03 04 02 66` |  | 🟢 captured | convenience_enable_on_door_unlock value 2; the setting went on and the micom answered with USM_Convenience_SET_ETC_M_RESP; value 3 gets no reply; with it off the micom reports driver approach as 3 and the menu blanks and disables it, back to 2 when on |
 | av-mute-set | `ff 85 02 01 02 0b 00 03 02 01 70` |  | 🟢 captured | stock micomd strace, source switch |
 | mode-bt-stream | `ff 85 02 01 02 01 00 03 0e 00 77` |  | 🟢 captured | stock micomd strace, source switch (Media); AudioMode BT_STREAM |
 | mode-am | `ff 85 02 01 02 01 00 03 01 00 78` |  | 🟢 captured | stock micomd strace, source switch (Radio); AudioMode AM |

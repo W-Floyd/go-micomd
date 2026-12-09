@@ -2181,7 +2181,7 @@ messages:
   # Unit_SET as a whole (byte 0 fa): the distance/speed, temperature,
   # efficiency (km, mile), tire pressure, torque and turbo units. A delta
   # (byte 0 the field's index) carries that field alone, the rest stale.
-  # The codes are not known.
+  # Only the temperature and distance codes are known (micom-tap on an EV6, 2026-12-08).
   - name: "Units (USM)"
     dir: from_micom
     hdr: usm_rx
@@ -2189,13 +2189,33 @@ messages:
     min_length: 8
     when: [{ off: 0, eq: 0xfa }]
     fields:
-      - { name: "Distance unit code", off: 1 }
-      - { name: "Temperature unit code", off: 2 }
+      - { name: "Distance unit code", off: 1, enum: distance_unit_code }
+      - { name: "Temperature unit code", off: 2, enum: temperature_unit_code }
       - { name: "Efficiency unit code (km)", off: 3 }
       - { name: "Efficiency unit code (mi)", off: 4 }
       - { name: "Tire pressure unit code", off: 5 }
     status: code
     ref: "stock USMService Unit_SET (0x9111)"
+  - name: "Units (USM) distance delta"
+    dir: from_micom
+    hdr: usm_rx
+    cmd: 0x11
+    min_length: 8
+    when: [{ off: 0, eq: 1 }]
+    fields:
+      - { name: "Distance unit code", off: 1, enum: distance_unit_code }
+    status: captured
+    ref: "sent distance_speed_unit 1 and 2 from micom-tap on an EV6 (2026-12-08): each was answered by a delta with the value as the code"
+  - name: "Units (USM) temperature delta"
+    dir: from_micom
+    hdr: usm_rx
+    cmd: 0x11
+    min_length: 8
+    when: [{ off: 0, eq: 2 }]
+    fields:
+      - { name: "Temperature unit code", off: 2, enum: temperature_unit_code }
+    status: captured
+    ref: "sent temperature_unit 1 and 2 from micom-tap on an EV6 (2026-12-08): the delta's code was 0 for Celsius and 1 for Fahrenheit"
 
   # The backlight. Off from power-up until the first on; on is refused while
   # the supply is low. The micom writes a config byte to EEPROM on every
@@ -2994,6 +3014,8 @@ messages:
 
 # The power and backlight tables of the micom firmware.
 enums:
+  distance_unit_code: { miles: 1, km: 2 }
+  temperature_unit_code: { celsius: 0, fahrenheit: 1 }
   # 0 (not set) and 2 are unnamed: stock only tests 1, and 3 is the invalid marker.
   warning_flag: { warning: 1 }
   smk_engine: { running: 1 }
