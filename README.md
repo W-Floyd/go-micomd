@@ -119,7 +119,9 @@ that mean it.
 
 The car is chosen from the kernel command line's `vehicle_info` (the EV6
 otherwise), or by `-variant NAME` or `-variant-file PATH`; `-list-variants`,
-`-show-variant` and `-variant-check` inspect them. `-keys` injects the
+`-show-variant` and `-variant-check` inspect them. `-country` prints the
+car's market from `country_info` (US, CA so far) for the Wi-Fi regulatory
+domain. `-keys` injects the
 variant's keys and `-allow-variant` lets the control socket send its captured
 frames (`-allow-inferred` adds the inferred ones). A variant that fails to load
 leaves the keepalive running. `-identify-request` asks the micom for its

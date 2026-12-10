@@ -16,6 +16,21 @@ import (
 // unit's own.
 type Identity map[string]int
 
+// countries are the country codes known, as ISO 3166-1 alpha-2, each from a
+// car seen: 0x01 an EV6 sold in the US, 0x06 an Ioniq 5 in Canada.
+var countries = map[int]string{0x01: "US", 0x06: "CA"}
+
+// Country is the car's market as ISO 3166-1 alpha-2; false when the country
+// code is absent or not in countries.
+func (id Identity) Country() (string, bool) {
+	c, ok := id["country_info"]
+	if !ok {
+		return "", false
+	}
+	iso, ok := countries[c]
+	return iso, ok
+}
+
 // identityKeys are the command-line keys a variant may match on.
 var identityKeys = []string{"vehicle_info", "country_info", "daudio_hw_ver", "cabin_camera_type"}
 

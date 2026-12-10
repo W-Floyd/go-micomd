@@ -437,7 +437,7 @@ func TestMainFamilySeedsOptions(t *testing.T) {
 	}
 }
 
-// The variant commands print and exit, without a device.
+// The variant commands print and exit, without a device; so does -country.
 func TestMainVariantCommands(t *testing.T) {
 	good := writeFile(t, "good.yaml", "schema: 1\nname: good\nextends: kia-ev6-gen5w\ntitle: An EV6 with a test title\n")
 	bad := writeFile(t, "bad.yaml", "schema: 1\nname: bad\nextends: kia-ev6-gen5w\nprofile: [{name: p, every: 1s, frame: \"ff 8a 01 01 01 07 00 01 72\", status: captured, ref: r}]\n")
@@ -447,6 +447,7 @@ func TestMainVariantCommands(t *testing.T) {
 		code     int
 		out, err string
 	}{
+		{"country", []string{"-country"}, 0, "US\n", ""},
 		{"list", []string{"-list-variants"}, 0, "kia-ev6-gen5w\tKia EV6 (CV), Mobis DAudio Plus Gen5 Wide (extends hkmc-gen5w-ev; matches vehicle_info=[0xcc])", ""},
 		{"list the base", []string{"-list-variants"}, 0, "hkmc-gen5w\t", ""},
 		{"show the default", []string{"-show-variant"}, 0, "name: kia-ev6-gen5w", ""},
@@ -466,7 +467,9 @@ func TestMainVariantCommands(t *testing.T) {
 		{"allow an unknown dangerous message, checking files", []string{"-variant-check", "-allow-dangerous-msg", "nope", good}, 1, "", "nope: no dangerous message or send entry of good"},
 	} {
 		var out, errb bytes.Buffer
-		if code := Main(tc.args, &out, &errb); code != tc.code {
+		// No vehicle_info: no variant is chosen by it.
+		env := runEnv{cmdline: func() (string, error) { return "country_info=0x01", nil }}
+		if code := run(tc.args, &out, &errb, env); code != tc.code {
 			t.Errorf("%s: exit %d, want %d; stderr %q", tc.name, code, tc.code, errb.String())
 		}
 		if !strings.Contains(out.String(), tc.out) {

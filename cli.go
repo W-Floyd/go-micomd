@@ -109,6 +109,7 @@ func run(args []string, stdout, stderr io.Writer, env runEnv) int {
 	variantFile := fs.String("variant-file", "", "read the car's variant from this file instead (it may extend an embedded one)")
 	listVariants := fs.Bool("list-variants", false, "list the embedded variants and exit")
 	variantCheck := fs.Bool("variant-check", false, "check the variant files given as arguments, or the chosen variant, and exit")
+	country := fs.Bool("country", false, "print the car's market as ISO 3166-1 alpha-2 (US), from the kernel command line's country_info, and exit; exit 1 when it is absent or unmapped")
 	showVariant := fs.Bool("show-variant", false, "print the chosen variant, its parents merged in, and exit")
 	keys := fs.Bool("keys", false, "inject the variant's keys: its key frame and keymap (-keyfunc and -keymap override)")
 	allowVariant := fs.Bool("allow-variant", false, "the control socket may also send the variant's captured send entries")
@@ -165,6 +166,21 @@ func run(args []string, stdout, stderr io.Writer, env runEnv) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
+		return 0
+	}
+	if *country {
+		line, err := env.cmdline()
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		id := ParseIdentity(line)
+		iso, ok := id.Country()
+		if !ok {
+			fmt.Fprintf(stderr, "no known country for %s\n", identityString(id))
+			return 1
+		}
+		fmt.Fprintln(stdout, iso)
 		return 0
 	}
 	if *listVariants {

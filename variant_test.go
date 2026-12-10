@@ -320,15 +320,18 @@ func TestParseIdentity(t *testing.T) {
 		name, cmdline string
 		record        string // a variant record's payload in hex, read in place of cmdline
 		want          Identity
+		country       string // Country's; "" when it has none
 	}{
-		{"stock EV6", stock, "", Identity{"vehicle_info": 0xcc, "country_info": 1, "daudio_hw_ver": 526087, "cabin_camera_type": 0}},
-		{"read failed", "vehicle_info=0xff country_info=0xff", "", Identity{}},
-		{"not a number", "vehicle_info=zz country_info=1", "", Identity{"country_info": 1}},
-		{"none", "console=ttyAMA0 root=/dev/sda1", "", Identity{}},
-		{"empty", "", "", Identity{}},
-		{"record, EV6 US", "", "cc 01 a0 00 00 00 00 65 6e 00 00 00 00", Identity{"vehicle_info": 0xcc, "country_info": 1}},
-		{"record, Ioniq 5 Korea", "", "bd 00 00 00 00 00 00 6b 6f 00 00 00 00", Identity{"vehicle_info": 0xbd, "country_info": 0}},
-		{"record unread", "", "ff ff 00 00 00 00 00 65 6e 00 00 00 00", Identity{}},
+		{"stock EV6", stock, "", Identity{"vehicle_info": 0xcc, "country_info": 1, "daudio_hw_ver": 526087, "cabin_camera_type": 0}, "US"},
+		// From an Ioniq 5's /proc/cmdline in Canada (2026-12-09).
+		{"Ioniq 5 Canada", "vehicle_info=0xbd country_info=0x06", "", Identity{"vehicle_info": 0xbd, "country_info": 6}, "CA"},
+		{"read failed", "vehicle_info=0xff country_info=0xff", "", Identity{}, ""},
+		{"not a number", "vehicle_info=zz country_info=1", "", Identity{"country_info": 1}, "US"},
+		{"none", "console=ttyAMA0 root=/dev/sda1", "", Identity{}, ""},
+		{"empty", "", "", Identity{}, ""},
+		{"record, EV6 US", "", "cc 01 a0 00 00 00 00 65 6e 00 00 00 00", Identity{"vehicle_info": 0xcc, "country_info": 1}, "US"},
+		{"record, Ioniq 5 Korea", "", "bd 00 00 00 00 00 00 6b 6f 00 00 00 00", Identity{"vehicle_info": 0xbd, "country_info": 0}, ""},
+		{"record unread", "", "ff ff 00 00 00 00 00 65 6e 00 00 00 00", Identity{}, ""},
 	} {
 		got := ParseIdentity(tc.cmdline)
 		if tc.record != "" {
@@ -340,6 +343,9 @@ func TestParseIdentity(t *testing.T) {
 		}
 		if !reflect.DeepEqual(got, tc.want) {
 			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
+		}
+		if iso, ok := got.Country(); iso != tc.country || ok != (tc.country != "") {
+			t.Errorf("%s: country %q %v, want %q", tc.name, iso, ok, tc.country)
 		}
 	}
 	if _, ok := v.ReplyIdentity(Frame{Hdr: hdrAliveReq, Cmd: cmdAlive, Payload: []byte{0}}); ok {
