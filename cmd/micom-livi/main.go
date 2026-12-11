@@ -67,6 +67,7 @@ func main() {
 	schedWrites := flag.Bool("ev-schedule-writes", false, "with -input, send LIVI's edits of the car's departure timers, off-peak window and charging mode, and scheduled climate (the variant's ev-departures and ev-off-peak, read-modify-write; micomd needs -allow-inferred and -allow-dangerous-msg ev-departures,ev-off-peak), only while parked; off, LIVI shows them read-only")
 	schedConfirm := flag.Duration("ev-schedule-confirm", 10*time.Second, "how long the car may take to report an edit back before it counts as failed (-ev-schedule-writes, -ev-charge-writes)")
 	utilityWrites := flag.Bool("ev-utility-writes", false, "with -input, send LIVI's request to turn the car's utility mode on (the variant's ev-utility-mode; micomd needs -allow-dangerous-msg ev-utility-mode), only while parked; the car keeps it until it is restarted, and nothing turns it off")
+	unitWrites := flag.Bool("usm-unit-writes", false, "with -input, send LIVI's changes of the car's speed and temperature units as stock's settings do (the variant's usm-unit-set; micomd needs -allow-dangerous-msg usm-unit-set), confirmed by the car's reply; off, LIVI keeps its units to itself")
 	chargeWrites := flag.Bool("ev-charge-writes", false, "with -input, send LIVI's changes of the car's AC and DC charge limits and AC charging current as stock does, one setting per frame (the variant's ev-charge-limits and ev-charging-current; micomd needs -allow-inferred and -allow-dangerous-msg ev-charge-limits,ev-charging-current), only while parked; off, LIVI shows them read-only")
 	flag.Parse()
 
@@ -80,11 +81,12 @@ func main() {
 	if err != nil {
 		lg.Fatal(err)
 	}
-	car := &carState{sched: newSchedule(v), charge: newCharge(v)}
+	car := &carState{sched: newSchedule(v), charge: newCharge(v), units: newUnits(v)}
 	p := newPoster(*url, *every, lg.Printf)
 	p.set("evScheduleWrites", *input != "" && *schedWrites)
 	p.set("evChargeWrites", *input != "" && *chargeWrites)
 	p.set("evUtilityWrites", *input != "" && *utilityWrites)
+	p.set("carUnitWrites", *input != "" && *unitWrites)
 	car.charge.limits, car.charge.utility = *chargeWrites, *utilityWrites
 	navDone, pcDone := make(chan struct{}), make(chan struct{})
 	var observers []func(*navigation)
@@ -116,8 +118,15 @@ func main() {
 			// Utility mode rides the charge settings' request.
 			{what: "ev charge", flag: "-ev-charge-writes or -ev-utility-writes", key: "evChargeWrite", writes: *chargeWrites || *utilityWrites,
 				pick: func(n *navigation) *writeRequest { return n.EvChargeRequest }, plan: car.charge.planRequest},
+			// Stock changes the units while driving too.
+			{what: "units", flag: "-usm-unit-writes", key: "carUnitsWrite", writes: *unitWrites,
+				pick: func(n *navigation) *writeRequest { return n.CarUnitsRequest }, plan: car.units.planRequest,
+				parked: func() (bool, string) { return true, "" }},
 		} {
-			r.input, r.confirm, r.parked, r.logf, r.post, r.now = *input, *schedConfirm, parkedFrom(car), lg.Printf, p.set, time.Now
+			if r.parked == nil {
+				r.parked = parkedFrom(car)
+			}
+			r.input, r.confirm, r.logf, r.post, r.now = *input, *schedConfirm, lg.Printf, p.set, time.Now
 			go r.run(ctx)
 			observers = append(observers, r.observe)
 		}
@@ -169,6 +178,7 @@ type carState struct {
 	gear       latest[string]  // P, R, N or D
 	sched      *schedule
 	charge     *charge
+	units      *units
 }
 
 // follow reads the tap until it ends, posting the climate when a burst of
@@ -228,6 +238,11 @@ func follow(path string, settle time.Duration, p *poster, car *carState) error {
 				}
 				if car.charge != nil && car.charge.take(f) {
 					for k, v := range car.charge.telemetry() {
+						p.set(k, v)
+					}
+				}
+				if car.units != nil && car.units.take(f) {
+					for k, v := range car.units.telemetry() {
 						p.set(k, v)
 					}
 				}

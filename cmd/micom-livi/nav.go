@@ -61,6 +61,9 @@ type navigation struct {
 	// EvChargeRequest is LIVI's change of the car's charge limits or AC
 	// charging current, nil while none stands.
 	EvChargeRequest *writeRequest `json:"evChargeRequest"`
+	// CarUnitsRequest is LIVI's change of the car's units, nil while none
+	// stands.
+	CarUnitsRequest *writeRequest `json:"carUnitsRequest"`
 	// Appearance is "day" or "night" as LIVI's shell shows it, nil while
 	// the shell has not said.
 	Appearance *string `json:"appearance"`
