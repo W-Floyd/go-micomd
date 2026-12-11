@@ -5188,10 +5188,10 @@ cmd `0x02`, length ≥ 1 · 🟢 captured
 
 > 5e against the cluster's 54 F
 
-| Field | At | Scale | Offset | Unit |
-| --- | --- | --- | --- | --- |
-| Outdoor temperature | byte 0 | 0.5555555555555556 | -40 | C |
-| Outdoor temperature (F) | byte 0 |  | -40 | F |
+| Field | At | Scale | Offset | Unit | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Outdoor temperature | byte 0 | 0.5555555555555556 | -40 | C | invalid 255 |
+| Outdoor temperature (F) | byte 0 |  | -40 | F | invalid 255 |
 
 ### tuner_rx
 

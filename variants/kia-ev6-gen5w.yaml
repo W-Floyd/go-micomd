@@ -2208,7 +2208,8 @@ messages:
     ref: "06 c4 0c (44340.4 km) against the cluster's 27551 mi"
     examples:
       - { payload: "06c40c", expect: { "Odometer": 44340.4 } }
-  # °F + 40 in one byte.
+  # °F + 40 in one byte; 0xff none (read as 215 °F while micomd restarted,
+  # 2026-12-10).
   - name: "Outdoor temperature"
     dir: from_micom
     hdr: climate_panel
@@ -2221,12 +2222,14 @@ messages:
           scale: 0.5555555555555556,
           offset: -40,
           unit: " C",
+          invalid: 0xff,
         }
-      - { name: "Outdoor temperature (F)", off: 0, offset: -40, unit: " F" }
+      - { name: "Outdoor temperature (F)", off: 0, offset: -40, unit: " F", invalid: 0xff }
     status: captured
     ref: "5e against the cluster's 54 F"
     examples:
       - { payload: "5e", expect: { "Outdoor temperature": 12.2222, "Outdoor temperature (F)": 54 } }
+      - { payload: "ff", expect: { "Outdoor temperature": n/a, "Outdoor temperature (F)": n/a } }
   - name: "Radio sub tuner frequency"
     dir: from_micom
     hdr: tuner_rx
