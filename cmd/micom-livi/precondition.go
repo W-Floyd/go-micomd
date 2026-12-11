@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"net"
+	"slices"
 	"sync"
 	"time"
 )
@@ -67,9 +68,12 @@ const (
 	opStart             // the route, then the station event
 	opRefresh           // the route again, every precondRefresh
 	opStop              // the cancel
-	// LIVI's request, as the car's own EV settings toggle does it: its
-	// battery conditioning mode on, then off. The car holds the mode, so
-	// nothing is refreshed.
+	// LIVI's request: sent as opStart, opRefresh and opStop are; the ops
+	// differ in what ends the run. Every start also turns the car's battery
+	// conditioning mode on (its EV settings toggle) unless it reports it on:
+	// the mode alone only allows conditioning (on an EV6, READY at 7 °C, the
+	// car took it and did not condition in 4.5 min, and started 68 s after
+	// the route and the station event).
 	opModeOn
 	opModeOff
 )
@@ -145,7 +149,6 @@ func (p *precond) step(n *navigation, soc *float64, now time.Time) precondOp {
 	case p.running && !ok:
 		p.running = false
 		return opStop
-	case p.running && p.byMode:
 	case p.running && now.Sub(p.sentAt) >= precondRefresh:
 		p.sentAt = now
 		return opRefresh
@@ -221,7 +224,10 @@ type precondRunner struct {
 	input string
 	soc   func() *float64
 	cond  func() *bool // the car's own conditioning status, nil unknown
-	logf  func(string, ...any)
+	// mode is the car's battery conditioning mode as it last reported it
+	// (true on), nil unknown. The car keeps it, as its EV settings' toggle.
+	mode func() *bool
+	logf func(string, ...any)
 	// post tells LIVI's telemetry preconditionState (precond.state) and
 	// preconditionWhy, on change.
 	post func(key string, v any)
@@ -246,6 +252,9 @@ func (r *precondRunner) run(ctx context.Context) {
 		carSaid *bool
 		askedAt time.Time // the last start
 		warned  bool      // that the car has not followed it
+		// modeOurs: the car's mode went on for this run and was off
+		// before, so it goes off at the end.
+		modeOurs bool
 	)
 	send := func(lines ...string) error {
 		for _, l := range lines {
@@ -273,24 +282,36 @@ func (r *precondRunner) run(ctx context.Context) {
 	exec := func(op precondOp, n *navigation) {
 		var err error
 		switch op {
-		case opStart:
-			if cs := n.ChargingStop; cs != nil && cs.DistanceM != nil && cs.TimeS != nil {
+		case opStart, opModeOn:
+			switch {
+			case op == opModeOn:
+				r.logf("battery conditioning: start, asked for in LIVI")
+			case n.ChargingStop != nil && n.ChargingStop.DistanceM != nil && n.ChargingStop.TimeS != nil:
+				cs := n.ChargingStop
 				r.logf("battery conditioning: start, the %d kW charger %d m and %d s away", cs.PowerW/1000, *cs.DistanceM, *cs.TimeS)
-			} else {
+			default:
 				r.logf("battery conditioning: start")
 			}
-			err = send(append(routeFor(n), stationStart, "", stationInvalid)...)
-		case opModeOn:
-			r.logf("battery conditioning: the car's mode on, asked for in LIVI")
-			err = send(modeOn)
-		case opModeOff:
-			r.logf("battery conditioning: the car's mode off (%s)", cmp.Or(r.p.why, "the request in LIVI ended"))
-			err = send(modeOff)
+			lines := slices.Concat(routeFor(n), []string{stationStart, "", stationInvalid})
+			// The start alone did not condition with the mode off (as far as
+			// is known): the mode goes on first unless the car says it is.
+			if m := r.mode(); m == nil || !*m {
+				lines = append([]string{modeOn}, lines...)
+				// Off again at the end only if the car said it was off: an
+				// unknown one may be the user's own setting.
+				modeOurs = m != nil
+			}
+			err = send(lines...)
 		case opRefresh:
 			err = send(routeFor(n)...)
-		case opStop:
-			r.logf("battery conditioning: stop (%s)", r.p.why)
-			err = send(append(routeNone, stationStop, "", stationInvalid)...)
+		case opStop, opModeOff:
+			r.logf("battery conditioning: stop (%s)", cmp.Or(r.p.why, "the request in LIVI ended"))
+			lines := slices.Concat(routeNone, []string{stationStop, "", stationInvalid})
+			if modeOurs {
+				lines = append([]string{modeOff}, lines...)
+				modeOurs = false
+			}
+			err = send(lines...)
 		}
 		if err != nil {
 			r.logf("battery conditioning: %v", err)

@@ -96,7 +96,7 @@ func main() {
 				minPowerW: *pcMinKw * 1000, maxTime: *pcMaxTime, minDistM: 200, minSoC: *pcMinSoC,
 				minArrival: *pcMinArrival, capacityWh: *capacity * 1000, maxStarts: 3,
 			}},
-			input: *input, soc: car.soc.get, cond: car.cond.get, logf: lg.Printf, post: p.set,
+			input: *input, soc: car.soc.get, cond: car.cond.get, mode: car.condMode.get, logf: lg.Printf, post: p.set,
 		}
 		go func() {
 			r.run(ctx)
@@ -160,6 +160,7 @@ type carState struct {
 	night      latest[bool]
 	soc        latest[float64] // %
 	cond       latest[bool]    // battery conditioning running
+	condMode   latest[bool]    // the car's battery conditioning mode on
 	regulation latest[bool]    // the driving regulation: out of Park
 	gear       latest[string]  // P, R, N or D
 	sched      *schedule
@@ -230,6 +231,9 @@ func follow(path string, settle time.Duration, p *poster, car *carState) error {
 					if fl.Name == "Battery conditioning" && fl.Valid {
 						car.cond.set(fl.Value != 0)
 						p.set("batteryConditioning", fl.Value != 0)
+					}
+					if fl.Name == "Battery conditioning mode" && fl.Valid && (fl.Value == 1 || fl.Value == 2) {
+						car.condMode.set(fl.Value == 2)
 					}
 				}
 				switch state.Apply(f) {

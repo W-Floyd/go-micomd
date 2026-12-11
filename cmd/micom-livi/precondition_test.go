@@ -1,8 +1,15 @@
 package main
 
 import (
+	"bufio"
+	"context"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -53,7 +60,7 @@ func TestPrecondition(t *testing.T) {
 		{"arrived: stop", 19 * time.Second, stop(150, 150, 10, nil), soc, opStop, "at the charger", "armed"},
 		// LIVI's settings.
 		{"asked for, no route: the car's mode on", 20 * time.Second, prefs(&navigation{Active: ptr(false)}, "auto", true), soc, opModeOn, "", "running"},
-		{"asked for: the car holds the mode", 25 * time.Second, prefs(&navigation{Active: ptr(false)}, "auto", true), soc, opNone, "", "running"},
+		{"asked for: the route again", 25 * time.Second, prefs(&navigation{Active: ptr(false)}, "auto", true), soc, opRefresh, "", "running"},
 		{"asked for, charge low: mode off", 26 * time.Second, prefs(&navigation{Active: ptr(false)}, "auto", true), ptr(15.0), opModeOff, "15 %", "armed"},
 		{"the request ends", 27 * time.Second, prefs(&navigation{Active: ptr(false)}, "auto", false), soc, opNone, "the request in LIVI ended", "armed"},
 		{"asked for again", 27500 * time.Millisecond, prefs(&navigation{Active: ptr(true)}, "auto", true), soc, opModeOn, "", "running"},
@@ -91,5 +98,83 @@ func TestRouteInputs(t *testing.T) {
 		if got := routeInputs(&chargingStop{DistanceM: i(tc.m), TimeS: i(tc.s)}); !slices.Equal(got, tc.want) {
 			t.Errorf("%d m, %d s: %q, want %q", tc.m, tc.s, got, tc.want)
 		}
+	}
+}
+
+// What a run sends micomd, from its start to micom-livi stopping: the route
+// and the station event, and the car's mode on unless it reports it on (the
+// mode alone did not start conditioning on an EV6). The mode goes off again
+// only if the car had said it was off: an unknown one may be the user's.
+func TestPreconditionSends(t *testing.T) {
+	i := func(v int64) *int64 { return &v }
+	route := []string{`{"msg":"batt-cond-route-distance","km":9}`, `{"msg":"batt-cond-remain-time","minutes":18}`}
+	charger := []string{`{"msg":"batt-cond-route-distance","km":30}`, `{"msg":"batt-cond-remain-time","minutes":20}`}
+	start := []string{stationStart, stationInvalid}
+	stop := slices.Concat(routeNone, []string{stationStop, stationInvalid})
+	manual := &navigation{Active: ptr(false), Precondition: &preconditionPrefs{Mode: "auto", Manual: true}}
+	auto := &navigation{Active: ptr(true), Precondition: &preconditionPrefs{Mode: "auto"},
+		ChargingStop: &chargingStop{PowerW: 350000, DistanceM: i(30000), TimeS: i(1200)}}
+	for _, tc := range []struct {
+		name string
+		n    *navigation
+		mode *bool
+		want []string
+	}{
+		{"asked for, the mode off", manual, ptr(false), slices.Concat([]string{modeOn}, route, start, []string{modeOff}, stop)},
+		{"asked for, the mode on", manual, ptr(true), slices.Concat(route, start, stop)},
+		{"asked for, the mode unknown: left on", manual, nil, slices.Concat([]string{modeOn}, route, start, stop)},
+		{"a charger on the route, the mode off", auto, ptr(false), slices.Concat([]string{modeOn}, charger, start, []string{modeOff}, stop)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// t.TempDir's path, with the subtest's name, is too long for a
+			// socket on macOS.
+			dir, err := os.MkdirTemp("", "pc")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer os.RemoveAll(dir)
+			sock := filepath.Join(dir, "input")
+			ln, err := net.Listen("unix", sock)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer ln.Close()
+			var (
+				mu  sync.Mutex
+				got []string
+			)
+			go func() {
+				c, err := ln.Accept()
+				if err != nil {
+					return
+				}
+				defer c.Close()
+				sc := bufio.NewScanner(c)
+				for sc.Scan() {
+					mu.Lock()
+					got = append(got, sc.Text())
+					mu.Unlock()
+					fmt.Fprintln(c, `{"ok":true}`)
+				}
+			}()
+			soc := 69.0
+			r := &precondRunner{
+				p:     precond{rules: precondRules{minPowerW: 50e3, maxTime: time.Hour, minDistM: 200, minSoC: 20, maxStarts: 2}},
+				input: sock,
+				soc:   func() *float64 { return &soc },
+				cond:  func() *bool { return nil },
+				mode:  func() *bool { return tc.mode },
+				logf:  func(string, ...any) {},
+			}
+			r.observe(tc.n)
+			ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
+			defer cancel()
+			r.run(ctx)
+			mu.Lock()
+			defer mu.Unlock()
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("sent\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
 	}
 }
