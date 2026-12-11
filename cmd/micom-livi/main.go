@@ -66,6 +66,7 @@ func main() {
 	pcMinArrival := flag.Float64("precondition-min-arrival", 5, "% of -capacity-kwh the forecast must leave on arrival")
 	schedWrites := flag.Bool("ev-schedule-writes", false, "with -input, send LIVI's edits of the car's departure timers, off-peak window and charging mode, and scheduled climate (the variant's ev-departures and ev-off-peak, read-modify-write; micomd needs -allow-inferred and -allow-dangerous-msg ev-departures,ev-off-peak), only while parked; off, LIVI shows them read-only")
 	schedConfirm := flag.Duration("ev-schedule-confirm", 10*time.Second, "how long the car may take to report an edit back before it counts as failed (-ev-schedule-writes, -ev-charge-writes)")
+	utilityWrites := flag.Bool("ev-utility-writes", false, "with -input, send LIVI's request to turn the car's utility mode on (the variant's ev-utility-mode; micomd needs -allow-dangerous-msg ev-utility-mode), only while parked; the car keeps it until it is restarted, and nothing turns it off")
 	chargeWrites := flag.Bool("ev-charge-writes", false, "with -input, send LIVI's changes of the car's AC and DC charge limits and AC charging current as stock does, one setting per frame (the variant's ev-charge-limits and ev-charging-current; micomd needs -allow-inferred and -allow-dangerous-msg ev-charge-limits,ev-charging-current), only while parked; off, LIVI shows them read-only")
 	flag.Parse()
 
@@ -83,6 +84,8 @@ func main() {
 	p := newPoster(*url, *every, lg.Printf)
 	p.set("evScheduleWrites", *input != "" && *schedWrites)
 	p.set("evChargeWrites", *input != "" && *chargeWrites)
+	p.set("evUtilityWrites", *input != "" && *utilityWrites)
+	car.charge.limits, car.charge.utility = *chargeWrites, *utilityWrites
 	navDone, pcDone := make(chan struct{}), make(chan struct{})
 	var observers []func(*navigation)
 	observe := func(n *navigation) {
@@ -110,7 +113,8 @@ func main() {
 		for _, r := range []*writeRunner{
 			{what: "ev schedule", flag: "-ev-schedule-writes", key: "evScheduleWrite", writes: *schedWrites,
 				pick: func(n *navigation) *writeRequest { return n.EvScheduleRequest }, plan: car.sched.planRequest},
-			{what: "ev charge", flag: "-ev-charge-writes", key: "evChargeWrite", writes: *chargeWrites,
+			// Utility mode rides the charge settings' request.
+			{what: "ev charge", flag: "-ev-charge-writes or -ev-utility-writes", key: "evChargeWrite", writes: *chargeWrites || *utilityWrites,
 				pick: func(n *navigation) *writeRequest { return n.EvChargeRequest }, plan: car.charge.planRequest},
 		} {
 			r.input, r.confirm, r.parked, r.logf, r.post, r.now = *input, *schedConfirm, parkedFrom(car), lg.Printf, p.set, time.Now

@@ -24,6 +24,8 @@ const (
 	fLimitDC      = "Charge limit, DC"
 	fCurrent      = "AC charging current"
 	fChargerReady = "Charger ready"
+	// The car's utility mode, item 0x58: 1 off, 2 on.
+	fUtility = "VCU_UTILMODUSMSTA"
 )
 
 // currents are the AC charging current's choices, %, as the variant's
@@ -44,6 +46,11 @@ func currentPct(code uint64) int {
 // charge is what the car last reported of its charge settings, as raw codes
 // by read field, from whichever message carries them (items, 0x8C01).
 type charge struct {
+	// limits and utility are which of LIVI's changes go to the car: the
+	// charge limits and current (-ev-charge-writes), utility mode
+	// (-ev-utility-writes).
+	limits, utility bool
+
 	v   *micom.Variant
 	mu  sync.Mutex
 	raw map[string]uint64
@@ -55,12 +62,12 @@ func newCharge(v *micom.Variant) *charge { return &charge{v: v, raw: map[string]
 func (c *charge) take(f micom.Frame) bool {
 	got := false
 	for _, fs := range c.v.ReceivedFields(f) {
-		for _, name := range []string{fLimitAC, fLimitDC, fCurrent, fChargerReady} {
+		for _, name := range []string{fLimitAC, fLimitDC, fCurrent, fChargerReady, fUtility} {
 			if r, ok := fs[name]; ok && r.Valid {
 				c.mu.Lock()
 				c.raw[name] = r.Raw
 				c.mu.Unlock()
-				got = got || name == fCurrent
+				got = got || name == fCurrent || name == fUtility
 			}
 		}
 	}
@@ -74,13 +81,17 @@ func (c *charge) get(name string) (uint64, bool) {
 	return x, ok
 }
 
-// telemetry is the AC charging current, null until the car reports it.
+// telemetry is the AC charging current and whether utility mode is on, each
+// null until the car reports it.
 func (c *charge) telemetry() map[string]any {
-	var pct any
+	var pct, utility any
 	if x, ok := c.get(fCurrent); ok {
 		pct = float64(currentPct(x))
 	}
-	return map[string]any{"acChargingCurrentPct": pct}
+	if x, ok := c.get(fUtility); ok && (x == 1 || x == 2) {
+		utility = x == 2
+	}
+	return map[string]any{"acChargingCurrentPct": pct, "utilityMode": utility}
 }
 
 // chargeEdit is LIVI's change: each setting it names, in %.
@@ -88,6 +99,9 @@ type chargeEdit struct {
 	LimitAC *int `json:"chargeLimitAcPct,omitempty"`
 	LimitDC *int `json:"chargeLimitDcPct,omitempty"`
 	Current *int `json:"chargingCurrentPct,omitempty"`
+	// Utility is utility mode on, alone: the car latches it until it is
+	// restarted, and nothing turns it off (stock's app sends only on).
+	Utility *bool `json:"utilityMode,omitempty"`
 }
 
 // planRequest is what to send for LIVI's change: a frame per setting it
@@ -96,6 +110,12 @@ func (c *charge) planRequest(set json.RawMessage) ([]carWrite, error) {
 	var e chargeEdit
 	if err := strictJSON(set, &e); err != nil {
 		return nil, err
+	}
+	if e.Utility != nil {
+		return c.planUtility(e)
+	}
+	if !c.limits {
+		return nil, fmt.Errorf("charge settings are off: micom-livi runs without -ev-charge-writes")
 	}
 	var bad []string
 	var out []carWrite
@@ -146,6 +166,24 @@ func (c *charge) planRequest(set json.RawMessage) ([]carWrite, error) {
 		return nil, fmt.Errorf("nothing to change")
 	}
 	return out, nil
+}
+
+// planUtility is utility mode on: stock's frame, confirmed by the car's
+// item 0x58; nothing when the car already reports it on.
+func (c *charge) planUtility(e chargeEdit) ([]carWrite, error) {
+	switch {
+	case e.LimitAC != nil || e.LimitDC != nil || e.Current != nil:
+		return nil, fmt.Errorf("utility mode goes alone")
+	case !*e.Utility:
+		return nil, fmt.Errorf("utility mode only turns on: the car's start button turns it off")
+	case !c.utility:
+		return nil, fmt.Errorf("utility mode is off: micom-livi runs without -ev-utility-writes")
+	}
+	if x, ok := c.get(fUtility); ok && x == 2 {
+		return nil, nil
+	}
+	on := func(got uint64) bool { return got == 2 }
+	return []carWrite{{"ev-utility-mode", `{"mode":"on","msg":"ev-utility-mode"}`, map[string]uint64{fUtility: 2}, c.unconfirmed(fUtility, on)}}, nil
 }
 
 // unconfirmed is whether the car has yet to report name as ok takes it.
