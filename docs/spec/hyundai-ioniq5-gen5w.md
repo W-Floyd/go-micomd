@@ -56,7 +56,7 @@ Not yet backed by a capture:
 | Ambient temperature (C) | `system_rx` | 0x2b | 🟡 code | SYS_AMBIENT_TEMP_C_STATUS_M 0x812b -> onAmbientCelciusTempChanged; scaling not read |
 | Ambient temperature (F) | `system_rx` | 0x2c | 🟡 code | SYS_AMBIENT_TEMP_F_STATUS_M 0x812c -> onAmbientFahrenheitTempChanged; scaling not read |
 | Audio error log, FRAM | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 0 TYPE_FRAM; codes MicomAudioManagerConstant.SoundErrorCode |
-| Audio error log, CAN | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode; via emulation: overrun and full_can alternate every 50 ms for 15-90 s after the micom is reloaded, as the rest of the bus comes back |
+| Audio error log, CAN | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode |
 | Audio error log, internal amp | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 2 TYPE_INTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode |
 | Audio error log, external amp | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 3 TYPE_EXTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode |
 | Audio error log, DSP | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 4 TYPE_DSP; codes MicomAudioManagerConstant.SoundErrorCode |
@@ -1165,7 +1165,7 @@ packet-beta
 
 cmd `0x1a`, length 2 · 🟡 code
 
-> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode; via emulation: overrun and full_can alternate every 50 ms for 15-90 s after the micom is reloaded, as the rest of the bus comes back
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode
 
 | Field | At | Enum |
 | --- | --- | --- |

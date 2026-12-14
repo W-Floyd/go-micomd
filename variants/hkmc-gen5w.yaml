@@ -715,7 +715,7 @@ messages:
     fields:
       - { name: "Error", off: 1, enum: audio_can_error }
     status: code
-    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode; via emulation: overrun and full_can alternate every 50 ms for 15-90 s after the micom is reloaded, as the rest of the bus comes back"
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode"
     examples:
       - { payload: "01 03", expect: { "Error": "overrun" } }
       - { payload: "01 04", expect: { "Error": "full_can" } }
