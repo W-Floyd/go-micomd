@@ -43,7 +43,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 82 |
-| 🟡 code | 323 |
+| 🟡 code | 404 |
 | 🟠 inferred | 8 |
 
 Not yet backed by a capture:
@@ -141,6 +141,13 @@ Not yet backed by a capture:
 | DATC_Variant | `43 c2 00 c3` | 0x26 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 38 (func 0xc326); the DE_22_E firmware sends it in emulation when CAN 0x133 byte 7 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
 | CF_DATC_Option1 | `43 c2 00 c3` | 0x30 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 48 (func 0xc330); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 4 bits 0..7 changes; same source in TM_PE_H, SK3_22_E |
 | CF_DATC_Option3 | `43 c2 00 c3` | 0x39 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 57 (func 0xc339); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 6 bits 0..7 changes; same source in TM_PE_H |
+| Drive mode data | `system_rx` | 0x40 | 🟡 code | stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code |
+| DATC seat and wheel heat status | `system_rx` | 0x55 | 🟡 code | stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat |
+| Rheostat step | `system_rx` | 0x79 | 🟡 code | stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP) |
+| Additional drive mode status | `system_rx` | 0x81 | 🟡 code | stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue |
+| MKBD illumination | `system_rx` | 0x85 | 🟡 code | stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE |
+| screensaver-status | `system_tx` | 0x49 | 🟡 code | stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status]) |
+| beep-volume | `audio_tx` | 0x23 | 🟡 code | stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode |
 | Status flag | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService status-flag setter; seen live as 57 00 NN |
 | Charge time estimate, DC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x0e QC_REM_TIME: a DC fast charge's time to full, while not charging; 10-41 seen |
 | Charge time estimate, AC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x13 SC_REM_TIME_EVSE_PHEV, an EV's NOT_CHAR_EVSE_REM_TIME (CAN DB generation > 0): a wallbox's time to full, while not charging; 20-220 seen, rising as the charge fell |
@@ -260,6 +267,7 @@ Not yet backed by a capture:
 | usm-digitalkey-2nd | `usm_tx` | 0x34 | 🟡 code | stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car |
 | body-precrank | `body_tx` | 0x07 | 🟡 code | stock BCMService.lockDoor (BODY\$Bcan\$TE_TX_IL ordinal 7, value 1); not seen from a car |
 | vr-wheel-heat | `vr_tx` | 0x07 | 🟡 code | stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car |
+| EV message timeout info | `hev` | 0x67 | 🟡 code | stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing |
 | tbt-turn | `cluster_tx` | 0x04 | 🟡 code | stock ClusterService\$NaviCluster TBTInfo packer (byte 0 straight from the caller); GPM GpmNaviTBTManager.releaseGuidance; nemesis-report worked example "turn right, 0.3 km" |
 | tbt-points | `cluster_tx` | 0x02 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo2C packer |
 | cluster-sub-info | `cluster_tx` | 0x03 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo packer; the captured ack frame |
@@ -381,6 +389,79 @@ Not yet backed by a capture:
 | SVM_FrViewBtn_Sta | `gear_node` | 0x42 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 66 (func 0xd042); the EV6 firmware sends it in emulation when CAN 0x476 byte 2 bits 0..2 changes |
 | SVM_RrViewBtn_Sta | `gear_node` | 0x43 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 67 (func 0xd043); the EV6 firmware sends it in emulation when CAN 0x476 byte 2 bits 3..5 changes |
 | SVM_DRVViewBtn_Sta | `gear_node` | 0x44 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 68 (func 0xd044); the EV6 firmware sends it in emulation when CAN 0x476 byte 2 bits 6..7 changes |
+| Batt_SoCWarningAlertMsgReq | `body` | 0x13 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 19 (func 0xc413); the EV6 firmware sends it in emulation when CAN 0x418 changes |
+| ICUPowerAutoCutMode | `body` | 0x15 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 21 (func 0xc415); the EV6 firmware sends it in emulation when CAN 0x418 changes |
+| Batt_SoCWarningValue | `body` | 0x16 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 22 (func 0xc416); the EV6 firmware sends it in emulation when CAN 0x48F changes |
+| CF_Clu_SPEED_UNIT | `body` | 0x21 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 33 (func 0xc421); the EV6 firmware sends it in emulation when CAN 0x1AB changes |
+| C_RLWindowActState | `body` | 0x28 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 40 (func 0xc428); the EV6 firmware sends it in emulation when CAN 0x464 changes |
+| C_RRWindowActState | `body` | 0x29 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 41 (func 0xc429); the EV6 firmware sends it in emulation when CAN 0x464 changes |
+| C_RLWdwDetailOpenState | `body` | 0x2a | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 42 (func 0xc42a); the EV6 firmware sends it in emulation when CAN 0x464 changes |
+| C_RRWdwDetailOpenState | `body` | 0x2b | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 43 (func 0xc42b); the EV6 firmware sends it in emulation when CAN 0x464 changes |
+| Warn_SunRoofOpnSta | `body` | 0x2e | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 46 (func 0xc42e); the EV6 firmware sends it in emulation when CAN 0x422 changes |
+| CF_Bms_BatEvtAlarm | `body` | 0x3d | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 61 (func 0xc43d); the EV6 firmware sends it in emulation when CAN 0x237 or 0x490 changes |
+| DVRS_Prk_Crash_Prk | `body` | 0x3e | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 62 (func 0xc43e); the EV6 firmware sends it in emulation when CAN 0x3EA changes |
+| DVRS_Prk_Crash_Event_Count | `body` | 0x3f | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 63 (func 0xc43f); the EV6 firmware sends it in emulation when CAN 0x3EA changes |
+| DVRS_Prk_time | `body` | 0x40 | 🟡 code | stock BODY\$Bcan\$TE_RX_IL ordinal 64 (func 0xc440); the EV6 firmware sends it in emulation when CAN 0x3EA changes |
+| DATC_Text_PopupReq | `climate_panel` | 0x10 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 16 (func 0xc310); the EV6 firmware sends it in emulation when CAN 0x3B2 changes |
+| DATC_SmartVentDisp | `climate_panel` | 0x17 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 23 (func 0xc317); the EV6 firmware sends it in emulation when CAN 0x383 changes |
+| DATC_TempDisp_Sts | `climate_panel` | 0x32 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 50 (func 0xc332); the EV6 firmware sends it in emulation when CAN 0x380 changes |
+| C_SunroofOpt | `seat_node` | 0x00 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 0 (func 0xd500); the EV6 firmware sends it in emulation when CAN 0x442 changes |
+| C_GlassPositionState | `seat_node` | 0x01 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 1 (func 0xd501); the EV6 firmware sends it in emulation when CAN 0x442 changes |
+| C_GlassErrorState | `seat_node` | 0x02 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 2 (func 0xd502); the EV6 firmware sends it in emulation when CAN 0x442 changes |
+| C_BlindPositionState | `seat_node` | 0x03 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 3 (func 0xd503); the EV6 firmware sends it in emulation when CAN 0x442 changes |
+| C_BlindErrorState | `seat_node` | 0x04 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 4 (func 0xd504); the EV6 firmware sends it in emulation when CAN 0x442 changes |
+| C_SafetyWDWOpt (seat node) | `seat_node` | 0x05 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 5 (func 0xd505); the EV6 firmware sends it in emulation when CAN 0x442 changes |
+| C_RLWdwDetailOpenState (seat node) | `seat_node` | 0x0c | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 12 (func 0xd50c); the EV6 firmware sends it in emulation when CAN 0x442 or 0x464 changes |
+| C_RLWindowActState (seat node) | `seat_node` | 0x0e | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 14 (func 0xd50e); the EV6 firmware sends it in emulation when CAN 0x464 changes |
+| C_RRWdwDetailOpenState (seat node) | `seat_node` | 0x0f | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 15 (func 0xd50f); the EV6 firmware sends it in emulation when CAN 0x442 or 0x464 changes |
+| C_RRWindowActState (seat node) | `seat_node` | 0x11 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 17 (func 0xd511); the EV6 firmware sends it in emulation when CAN 0x464 changes |
+| C_IMSOption (seat node) | `seat_node` | 0x12 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 18 (func 0xd512); the EV6 firmware sends it in emulation when CAN 0x386 changes |
+| C_PTGMOpt | `seat_node` | 0x14 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 20 (func 0xd514); the EV6 firmware sends it in emulation when CAN 0x3A6 changes |
+| C_PTGAntiPinchSnsr | `seat_node` | 0x15 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 21 (func 0xd515); the EV6 firmware sends it in emulation when CAN 0x3A6 changes |
+| C_PTGCmdWarn | `seat_node` | 0x16 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 22 (func 0xd516); the EV6 firmware sends it in emulation when CAN 0x3A6 changes |
+| C_PTGOpnClsState | `seat_node` | 0x17 | 🟡 code | stock UNIVRProtocol TE_RX_IL ordinal 23 (func 0xd517); the EV6 firmware sends it in emulation when CAN 0x3A6 changes |
+| AVM_View | `gear_node` | 0x01 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 1 (func 0xd001); the EV6 firmware sends it in emulation when CAN 0x477 changes |
+| AVM_Display_Message | `gear_node` | 0x03 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 3 (func 0xd003); the EV6 firmware sends it in emulation when CAN 0x477 changes |
+| AVM_HU_RearView_Option | `gear_node` | 0x09 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 9 (func 0xd009); the EV6 firmware sends it in emulation when CAN 0x477 changes |
+| AVM_HU_FrontView_Option | `gear_node` | 0x0a | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 10 (func 0xd00a); the EV6 firmware sends it in emulation when CAN 0x477 changes |
+| AVM_Option2 | `gear_node` | 0x10 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 16 (func 0xd010); the EV6 firmware sends it in emulation when CAN 0x477 changes |
+| AVM_HU_TopView_Option | `gear_node` | 0x11 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 17 (func 0xd011); the EV6 firmware sends it in emulation when CAN 0x477 changes |
+| SVM_CamAngle_FRPitch | `gear_node` | 0x1a | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 26 (func 0xd01a); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_RRPitch | `gear_node` | 0x1b | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 27 (func 0xd01b); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_LHPitch | `gear_node` | 0x1c | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 28 (func 0xd01c); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_LHYaw | `gear_node` | 0x1d | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 29 (func 0xd01d); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_LHRoll | `gear_node` | 0x1e | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 30 (func 0xd01e); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_RHPitch | `gear_node` | 0x1f | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 31 (func 0xd01f); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_RHYaw | `gear_node` | 0x20 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 32 (func 0xd020); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_CamAngle_RHRoll | `gear_node` | 0x21 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 33 (func 0xd021); the EV6 firmware sends it in emulation when CAN 0x409 changes |
+| SVM_TopViewInfoA | `gear_node` | 0x22 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 34 (func 0xd022); the EV6 firmware sends it in emulation when CAN 0x476 changes |
+| SVM_TopViewInfoB | `gear_node` | 0x23 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 35 (func 0xd023); the EV6 firmware sends it in emulation when CAN 0x476 changes |
+| SVM_TopViewInfoC | `gear_node` | 0x24 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 36 (func 0xd024); the EV6 firmware sends it in emulation when CAN 0x476 changes |
+| SVM_TopViewInfoD | `gear_node` | 0x25 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 37 (func 0xd025); the EV6 firmware sends it in emulation when CAN 0x476 changes |
+| SVM_Typ3 | `gear_node` | 0x41 | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 65 (func 0xd041); the EV6 firmware sends it in emulation when CAN 0x476 changes |
+| AVM_Version | `gear_node` | 0x0b | 🟡 code | stock UNICameraProtocol TE_RX_IL ordinal 11 (func 0xd00b); the EV6 firmware sends it in emulation when CAN 0x477 changes, each byte from its own CAN byte |
+| CF_CLU_WelcomeStartReq | `status_rx` | 0x01 | 🟡 code | stock UNIClusterProtocol TE_RX_IL ordinal 1 (func 0xcd01); the EV6 firmware sends it in emulation when CAN 0x478 changes |
+| TMU_eCall | `tmu_rx` | 0x00 | 🟡 code | stock TMUService TMU\$TMUcan RES_ECALL_STATE (func 0xcb00) -> mECallRequest; the EV6 firmware sends it in emulation when CAN 0x3E7 changes |
+| TMU_eCall_Fail | `tmu_rx` | 0x02 | 🟡 code | stock TMUService TMU\$TMUcan RES_ECALL_FAIL (func 0xcb02) -> mECallFailState; the EV6 firmware sends it in emulation when CAN 0x3E8 changes |
+| ADP_MAKER_ID | `active_sound` | 0x01 | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 1; the EV6 firmware sends it in emulation when CAN 0x61D changes |
+| ADP_SUPPORT_ACTIVE_SOUND | `active_sound` | 0x02 | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 2; the EV6 firmware sends it in emulation when CAN 0x61D changes |
+| ADP_ASD_MASTER_VOLUME_STATE | `active_sound` | 0x03 | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 3; the EV6 firmware sends it in emulation when CAN 0x61A changes |
+| ADP_EV_ASD_MODE_STATE | `active_sound` | 0x0b | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 11; the EV6 firmware sends it in emulation when CAN 0x61A changes |
+| ADP_EV_ASD_CUSTOM_MODE_STATE | `active_sound` | 0x0c | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 12; the EV6 firmware sends it in emulation when CAN 0x61A changes |
+| ADP_EV_ASD_CUSTOM_VOLUME_STATE | `active_sound` | 0x0d | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 13; the EV6 firmware sends it in emulation when CAN 0x61A changes |
+| ADP_EV_ASD_APS_STATE | `active_sound` | 0x0e | 🟡 code | HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 14; the EV6 firmware sends it in emulation when CAN 0x61A changes |
+| Smart IMS data | `system_rx` | 0x4b | 🟡 code | stock SystemService SYS_IMS_DATA_M_RESP 0x814b -> ISmartIMSListener.onIMSDataReceived; layout of HKMC_VehicleSetting SmartIMSService.r() for CAN DB generation > 0 (another layout for 0); bytes 7, 8 and 10 unnamed; the relax warnings 1-5 pick a popup. In emulation CAN 0x386 bits 8..9 drive SmartIMSOption, 0x2A6 bits 0..2 the passenger relax warning |
+| Seat positioning | `system_rx` | 0x4f | 🟡 code | stock SystemService SYS_SEAT_POSITIONING_M_RESP 0x814f -> onSeatPositioningDataReceived; layout of HKMC_VehicleSetting SmartIMSService for record type 0 and CAN DB generation > 0, names from its log strings; bytes 9 and 10 unread. In emulation CAN 0x387 bit 0 sets Driver slide forward, 0x386 bits 43..46 the byte 11 fields |
+| Mood lamp status | `system_rx` | 0x5d | 🟡 code | stock SystemService SYS_SML_STATUS_M_RESP 0x815d -> broadcast com.mobis.intent.action.SML_STATUS_CHANGED; layout of HKMC_VehicleSetting LightService for CAN DB generation > 0. In emulation from CAN 0x455: 10-bit colours, 5-bit brightness |
+| RVM and AVM support | `camera` | 0x52 | 🟡 code | stock PgsService SYS_RVM_AVM_SUPPORT_M 0x8152: RVM support 1 = supported; RVM type flags 1 dynamic guideline, 2 driving rear view, 4 trailer view, 8 camera screen change; RVM type 2 1 DRVM soft key, 4 children school vehicle; Button state 1 off, 2 on; Rear view button state 1 rear top view, 2 rear view; the AVM/LVS path reads only AVM type (the SVM type). In emulation CAN 0x409 bits 0..3 drive AVM type, 0x415 the rest |
+| ADAS parking option info | `camera` | 0x7c | 🟡 code | stock PgsService SYS_ADAS_PRK_OPT_INFO_M 0x817c -> mIsADASPrkOptionInfo, 4 flags; 0x2 is PCA new spec (isSupportPcaNewSpec). In emulation from CAN 0x167 bits 48..51 |
+| RSPA info | `rspa_rx` | 0x02 | 🟡 code | stock PgsService RSPA_INFO_M_RESP 0x9302 -> onRspaInfoChanged(info, value); value codes per item in com.hkmc.pgs.RspaConstants. The answer to rspa-info-request. In emulation from CAN 0x16B |
+| DVRS status | `dvrs_rx` | 0x03 | 🟡 code | stock DVRSService DVRS_STATUS_M_RESP 0x9203, the CAN DB generation 2 layout (generation 0 mirrors the bits); display request 5 starts a DVRS update, 8 a special mode. In emulation CAN 0x3EA byte for byte |
+| User profile phone number | `usm_rx` | 0x19 | 🟡 code | stock USMService USM_UserProfile_Rx_NFC_1_Long_M 0x9119 -> strUserProfile_PhoneNumberOnWPC, the 48-bit little-endian number in hex. In emulation from CAN 0x430 |
+| tele-communication-start | `tele_tx` | 0xc0 | 🟡 code | stock TM_HSCANPacketRunner.sendCommunicationStartFrame (com.infobank, TAppService): [c0] every 500 ms until an answer with cmd 0xc0 comes back on the hscan_mux socket, which hscand fills from SPI, not from this link |
+| bcan-validity-request | `tele_tx` | 0xc7 | 🟡 code | stock BCMService.isBcanValid: sendPacket(0x8e, 0x0b, 1, 0x0b, 0xc7, [c7]) at micom ready, then every 1 s until B-CAN validity reports byte 1 = 1 (as send: bcan-valid-request) |
+| datc-clock | `clock_tx` | 0x33 | 🟡 code | stock DATCService.sendTimer: HU_DATC_CLOCK_C_REQ (TE_TX_IL ordinal 51), every 1 s from micom ready; getClockCanData fills the calendar only once real time is set, else 0 or the source, 3, ff ff ff 0f 3 ff ff 3 and the source again (seen in emulation as 00 03 ff ff ff 0f 03 ff ff 03 00) |
+| rspa-info-request | `rspa_tx` | 0x02 | 🟡 code | stock PgsService.requestRspaInfo: RSPA_INFO_C_REQ sendPacket(0x94, 0x1302, [info]), a binder call from HKMC_RearCamera; answered by RSPA info |
 
 ## Match
 
@@ -394,6 +475,7 @@ Not yet backed by a capture:
 
 | Name | Header | Direction | Status | Ref |
 | --- | --- | --- | --- | --- |
+| active_sound | `57 cc 00 d7` | from_micom | 🟡 code | HKMC_VehicleSetting ActiveSoundService |
 | audio_tx | `85 02 01 02` | to_micom | 🟢 captured | stock micomd strace, source switch |
 | body | `44 c1 00 c4` | from_micom | 🟢 captured | doors; repeats seat heat and windows |
 | body_tx | `c1 44 00 44` | to_micom | 🟡 code | stock BCMService sendPacket(0xc1, 0x44, 0, 0x44, ordinal) |
@@ -407,12 +489,15 @@ Not yet backed by a capture:
 | diag_relay | `40 c7 80 c0` | from_micom | 🟢 captured | stock HscanMicomService (rcvId 0xc7); seen only in logs taken while Car Scanner polled over OBD. Its requests (c7 40 80 40 cmd 0xad, UDS 22 01 02-05 and 0a-0c) also go out every 5 minutes from the SoC with no tester attached (EV6 logs 2026-12-08, 22:28-00:15), most likely from the stock hscand, which HscanMicomService starts and which sends through HscanMicomService.sendPacket; not confirmed which process |
 | display_rx | `08 8c 01 88` | from_micom | 🟡 code | EV6 micom firmware V002.208, firmware emulation |
 | display_tx | `8c 08 01 08` | to_micom | 🟡 code | EV6 micom firmware V002.208, firmware emulation |
+| dvrs_rx | `12 93 01 92` | from_micom | 🟡 code | stock DVRSService (rcvId 0x93) |
 | gear_node | `50 c4 00 d0` | from_micom | 🟢 captured | micomd capture, 2026-11-10, P/D/N/R shifts |
 | hev | `0c 88 01 8c` | from_micom | 🟢 captured | logcat MicomD 2026-10-16 |
 | hev_tx | `88 0c 01 0c` | to_micom | 🟢 captured | the poll frame's; HEVService sendPacket(0x88, 0x0c, func) |
 | keys | `07 84 01 87` | from_micom | 🟢 captured |  |
 | monitor_tx | `8c 08 01 08` | to_micom | 🟡 code | stock lights.tcc803x.so set_backlight_state; MicomHeader\$DeviceId MID_MONITOR = 8 |
 | poll_tx | `88 0c 01 0c` | to_micom | 🟢 captured |  |
+| rspa_rx | `13 94 01 93` | from_micom | 🟡 code | stock PgsService RSPA_INFO_M_RESP |
+| rspa_tx | `94 13 01 13` | to_micom | 🟡 code | stock PgsService.requestRspaInfo / requestRspaControl |
 | seat_node | `55 ca 00 d5` | from_micom | 🟢 captured | seat heat; the driver's door switches |
 | status_rx | `4d c3 00 cd` | from_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08: the brightness button |
 | status_tx | `c3 4d 00 4d` | to_micom | 🟢 captured |  |
@@ -420,6 +505,7 @@ Not yet backed by a capture:
 | system_tx | `8a 01 01 01` | to_micom | 🟢 captured | the CPU-alive reply |
 | tele_rx | `0b 8e 01 8b` | from_micom | 🟢 captured | stock BCMService 0x8bc3/0x8bc7; 0x8bc3 seen unasked |
 | tele_tx | `8e 0b 01 0b` | to_micom | 🟡 code | stock BCMService CAN validity requests (sendPacket(0x8e, 0x0b, func 0x0bxx)) |
+| tmu_rx | `4b c5 00 cb` | from_micom | 🟡 code | stock TMUService (rcvId 0xc5) |
 | tmu_tx | `c7 40 00 40` | to_micom | 🟡 code | stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest) |
 | tuner_rx | `03 87 01 83` | from_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08: the echo of every tuner_tx frame |
 | tuner_tx | `87 03 01 03` | to_micom | 🟢 captured | micom-tap strace on an EV6, 2026-12-08, 224 frames; stock RadioService.sendSetSubFrequencyCommand (func 0x0304) |
@@ -459,6 +545,10 @@ Not yet backed by a capture:
 | cluster_theme | **1** theme_a<br>**2** theme_b<br>**3** theme_c | USM_CLU_SET_ETC_M_RESP: THEMESTATUSNEW |
 | country | 23 values, below | Variant code: Country; Version info: Micom region |
 | cruise | **0** inactive<br>**2** active | Cruise control: Cruise control |
+| datc_am_pm | **0** none<br>**1** am<br>**2** pm<br>**3** not_set | datc-clock: am_pm |
+| datc_century | **0** other<br>**1** c20<br>**2** c21<br>**3** not_set | datc-clock: century |
+| datc_time_format | **0** other<br>**1** h12<br>**2** h24<br>**3** not_set | datc-clock: time_format |
+| datc_time_source | **0** not_set<br>**1** manual<br>**2** gps_auto | datc-clock: time_source; datc-clock: time_source_repeat |
 | day_night | **0** day<br>**1** night | cluster-day-night: mode |
 | dct_warning | **0** normal_display<br>**1** clutch_off<br>**2** none_eol<br>**3** start_hold<br>**255** none | DCT warning: Warning |
 | dim_mode | **0** auto<br>**1** day<br>**2** night<br>**3** manual | Boot record (full): Dim mode; Boot record: Dim mode; backlight-dim-mode: mode |
@@ -483,6 +573,7 @@ Not yet backed by a capture:
 | press | **1** press | climate-auto-press: press |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200<br>**5** khz_9_100_am_522<br>**6** khz_10_100_fm_76 | Variant code: Radio region |
 | reset_reason | 20 values, below | Boot record (full): Reset reason; Boot record: Reset reason |
+| rspa_info | 19 values, below | RSPA info: Info; rspa-info-request: info |
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
 | seat_step | **2** off<br>**3** vent_1<br>**4** vent_2<br>**5** vent_3<br>**6** heat_1<br>**7** heat_2<br>**8** heat_3 | usm-rearseat-h: value; usm-front-seat-heat-set: value |
@@ -724,6 +815,30 @@ Not yet backed by a capture:
 | 17 | dsp_init_error |
 | 18 | stuck_cpu_boot_pin |
 | 19 | stuck_cpu_boot_msg |
+
+### rspa_info
+
+| Value | Name |
+| --- | --- |
+| 1 | avn_dis |
+| 2 | avnmod_dis |
+| 3 | avnmod_num_dis |
+| 4 | avnsub_view_dis |
+| 5 | avnhmi_dis |
+| 6 | avnmod_pl_dis |
+| 7 | avnmod_pr_dis |
+| 8 | avnmod_pdfl_dis |
+| 9 | avnmod_pdfr_dis |
+| 10 | avnmod_pdrl_dis |
+| 11 | avnmod_pdrr_dis |
+| 12 | avnmod_adl_dis |
+| 13 | avnmod_adr_dis |
+| 14 | pdw_swind_on_req |
+| 15 | rspa_var |
+| 16 | upper_left_type_dis |
+| 17 | lower_left_type_dis |
+| 18 | upper_right_type_dis |
+| 19 | lower_right_type_dis |
 
 ### usm_all_seat_moving_set_item
 
@@ -3342,6 +3457,101 @@ packet-beta
 0-7: "CF_Datc_DefLogic_USM_State"
 ```
 
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
+
+#### Drive mode data
+
+cmd `0x40`, length ≥ 16 · 🟡 code
+
+> stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code
+
+| Field | At | Type |
+| --- | --- | --- |
+| ASD mode | byte 0 |  |
+| Valid | byte 1 |  |
+| Current drive mode | byte 2 |  |
+| Drive mode type | byte 3 |  |
+| Device on status | byte 4 | u16 |
+| Individual mode feedback 0 | byte 6 bits 7:4 |  |
+| Individual mode feedback 1 | byte 6 bits 3:0 |  |
+| Individual mode feedback 2 | byte 7 bits 7:4 |  |
+| Individual mode feedback 3 | byte 7 bits 3:0 |  |
+| Individual mode feedback 4 | byte 8 bits 7:4 |  |
+| Individual mode feedback 5 | byte 8 bits 3:0 |  |
+| Individual mode feedback 6 | byte 9 bits 7:4 |  |
+| Individual mode feedback 7 | byte 9 bits 3:0 |  |
+| Individual mode feedback 8 | byte 10 bits 7:4 |  |
+| Individual mode feedback 9 | byte 10 bits 3:0 |  |
+| Individual mode feedback 10 | byte 11 bits 7:4 |  |
+| Individual mode feedback 11 | byte 11 bits 3:0 |  |
+| Individual mode feedback 12 | byte 12 bits 7:4 |  |
+| Individual mode feedback 13 | byte 12 bits 3:0 |  |
+| Individual mode feedback 14 | byte 13 bits 7:4 |  |
+| Individual mode feedback 15 | byte 13 bits 3:0 |  |
+| Fault status | byte 14 | u16 |
+
+#### DATC seat and wheel heat status
+
+cmd `0x55`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat
+
+| Field | At |
+| --- | --- |
+| Status | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Status"
+```
+
+#### Rheostat step
+
+cmd `0x79`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP)
+
+| Field | At |
+| --- | --- |
+| Step | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Step"
+```
+
+#### Additional drive mode status
+
+cmd `0x81`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue
+
+| Field | At |
+| --- | --- |
+| Brake pedal mode | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Brake pedal mode"
+```
+
+#### MKBD illumination
+
+cmd `0x85`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE
+
+| Field | At |
+| --- | --- |
+| State | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
 ### 0c 88 ?? 8c
 
 
@@ -4798,6 +5008,27 @@ packet-beta
 0-15: "?"
 16-23: "CCM_PCIDDISP_OPT"
 ```
+
+### hev
+
+`0c 88 01 8c`: logcat MicomD 2026-10-16
+
+#### EV message timeout info
+
+cmd `0x67`, length 1 · 🟡 code
+
+> stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing
+
+| Field | At |
+| --- | --- |
+| DISPLAY_SOC timeout | byte 0 bits 7 |
+| VCU_DTEOFFDISPSTA timeout | byte 0 bits 6 |
+| TOTAL_DTE timeout | byte 0 bits 5 |
+| ELECTRIC_DTE timeout | byte 0 bits 4 |
+
+### 0c 88 ?? 8c
+
+
 
 #### Schedule settings
 
@@ -6792,7 +7023,1196 @@ packet-beta
 0-7: "SVM_DRVViewBtn_Sta"
 ```
 
+### body
+
+`44 c1 00 c4`: doors; repeats seat heat and windows
+
+#### Batt_SoCWarningAlertMsgReq
+
+cmd `0x13`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 19 (func 0xc413); the EV6 firmware sends it in emulation when CAN 0x418 changes
+
+| Field | At |
+| --- | --- |
+| Batt_SoCWarningAlertMsgReq | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Batt_SoCWarningAlertMsgReq"
+```
+
+#### ICUPowerAutoCutMode
+
+cmd `0x15`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 21 (func 0xc415); the EV6 firmware sends it in emulation when CAN 0x418 changes
+
+| Field | At |
+| --- | --- |
+| ICUPowerAutoCutMode | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ICUPowerAutoCutMode"
+```
+
+#### Batt_SoCWarningValue
+
+cmd `0x16`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 22 (func 0xc416); the EV6 firmware sends it in emulation when CAN 0x48F changes
+
+| Field | At |
+| --- | --- |
+| Batt_SoCWarningValue | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Batt_SoCWarningValue"
+```
+
+#### CF_Clu_SPEED_UNIT
+
+cmd `0x21`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 33 (func 0xc421); the EV6 firmware sends it in emulation when CAN 0x1AB changes
+
+| Field | At |
+| --- | --- |
+| CF_Clu_SPEED_UNIT | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "CF_Clu_SPEED_UNIT"
+```
+
+#### C_RLWindowActState
+
+cmd `0x28`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 40 (func 0xc428); the EV6 firmware sends it in emulation when CAN 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RLWindowActState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RLWindowActState"
+```
+
+#### C_RRWindowActState
+
+cmd `0x29`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 41 (func 0xc429); the EV6 firmware sends it in emulation when CAN 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RRWindowActState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RRWindowActState"
+```
+
+#### C_RLWdwDetailOpenState
+
+cmd `0x2a`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 42 (func 0xc42a); the EV6 firmware sends it in emulation when CAN 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RLWdwDetailOpenState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RLWdwDetailOpenState"
+```
+
+#### C_RRWdwDetailOpenState
+
+cmd `0x2b`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 43 (func 0xc42b); the EV6 firmware sends it in emulation when CAN 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RRWdwDetailOpenState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RRWdwDetailOpenState"
+```
+
+#### Warn_SunRoofOpnSta
+
+cmd `0x2e`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 46 (func 0xc42e); the EV6 firmware sends it in emulation when CAN 0x422 changes
+
+| Field | At |
+| --- | --- |
+| Warn_SunRoofOpnSta | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Warn_SunRoofOpnSta"
+```
+
+#### CF_Bms_BatEvtAlarm
+
+cmd `0x3d`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 61 (func 0xc43d); the EV6 firmware sends it in emulation when CAN 0x237 or 0x490 changes
+
+| Field | At |
+| --- | --- |
+| CF_Bms_BatEvtAlarm | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "CF_Bms_BatEvtAlarm"
+```
+
+#### DVRS_Prk_Crash_Prk
+
+cmd `0x3e`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 62 (func 0xc43e); the EV6 firmware sends it in emulation when CAN 0x3EA changes
+
+| Field | At |
+| --- | --- |
+| DVRS_Prk_Crash_Prk | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "DVRS_Prk_Crash_Prk"
+```
+
+#### DVRS_Prk_Crash_Event_Count
+
+cmd `0x3f`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 63 (func 0xc43f); the EV6 firmware sends it in emulation when CAN 0x3EA changes
+
+| Field | At |
+| --- | --- |
+| DVRS_Prk_Crash_Event_Count | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "DVRS_Prk_Crash_Event_Count"
+```
+
+#### DVRS_Prk_time
+
+cmd `0x40`, length 1 · 🟡 code
+
+> stock BODY\$Bcan\$TE_RX_IL ordinal 64 (func 0xc440); the EV6 firmware sends it in emulation when CAN 0x3EA changes
+
+| Field | At |
+| --- | --- |
+| DVRS_Prk_time | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "DVRS_Prk_time"
+```
+
+### climate_panel
+
+`43 c2 00 c3`
+
+#### DATC_Text_PopupReq
+
+cmd `0x10`, length 1 · 🟡 code
+
+> stock UNIDatcProtocol TE_RX_IL ordinal 16 (func 0xc310); the EV6 firmware sends it in emulation when CAN 0x3B2 changes
+
+| Field | At |
+| --- | --- |
+| DATC_Text_PopupReq | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "DATC_Text_PopupReq"
+```
+
+#### DATC_SmartVentDisp
+
+cmd `0x17`, length 1 · 🟡 code
+
+> stock UNIDatcProtocol TE_RX_IL ordinal 23 (func 0xc317); the EV6 firmware sends it in emulation when CAN 0x383 changes
+
+| Field | At |
+| --- | --- |
+| DATC_SmartVentDisp | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "DATC_SmartVentDisp"
+```
+
+#### DATC_TempDisp_Sts
+
+cmd `0x32`, length 1 · 🟡 code
+
+> stock UNIDatcProtocol TE_RX_IL ordinal 50 (func 0xc332); the EV6 firmware sends it in emulation when CAN 0x380 changes
+
+| Field | At |
+| --- | --- |
+| DATC_TempDisp_Sts | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "DATC_TempDisp_Sts"
+```
+
+### seat_node
+
+`55 ca 00 d5`: seat heat; the driver's door switches
+
+#### C_SunroofOpt
+
+cmd `0x00`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 0 (func 0xd500); the EV6 firmware sends it in emulation when CAN 0x442 changes
+
+| Field | At |
+| --- | --- |
+| C_SunroofOpt | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_SunroofOpt"
+```
+
+#### C_GlassPositionState
+
+cmd `0x01`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 1 (func 0xd501); the EV6 firmware sends it in emulation when CAN 0x442 changes
+
+| Field | At |
+| --- | --- |
+| C_GlassPositionState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_GlassPositionState"
+```
+
+#### C_GlassErrorState
+
+cmd `0x02`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 2 (func 0xd502); the EV6 firmware sends it in emulation when CAN 0x442 changes
+
+| Field | At |
+| --- | --- |
+| C_GlassErrorState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_GlassErrorState"
+```
+
+#### C_BlindPositionState
+
+cmd `0x03`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 3 (func 0xd503); the EV6 firmware sends it in emulation when CAN 0x442 changes
+
+| Field | At |
+| --- | --- |
+| C_BlindPositionState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_BlindPositionState"
+```
+
+#### C_BlindErrorState
+
+cmd `0x04`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 4 (func 0xd504); the EV6 firmware sends it in emulation when CAN 0x442 changes
+
+| Field | At |
+| --- | --- |
+| C_BlindErrorState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_BlindErrorState"
+```
+
+#### C_SafetyWDWOpt (seat node)
+
+cmd `0x05`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 5 (func 0xd505); the EV6 firmware sends it in emulation when CAN 0x442 changes
+
+| Field | At |
+| --- | --- |
+| C_SafetyWDWOpt | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_SafetyWDWOpt"
+```
+
+#### C_RLWdwDetailOpenState (seat node)
+
+cmd `0x0c`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 12 (func 0xd50c); the EV6 firmware sends it in emulation when CAN 0x442 or 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RLWdwDetailOpenState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RLWdwDetailOpenState"
+```
+
+#### C_RLWindowActState (seat node)
+
+cmd `0x0e`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 14 (func 0xd50e); the EV6 firmware sends it in emulation when CAN 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RLWindowActState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RLWindowActState"
+```
+
+#### C_RRWdwDetailOpenState (seat node)
+
+cmd `0x0f`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 15 (func 0xd50f); the EV6 firmware sends it in emulation when CAN 0x442 or 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RRWdwDetailOpenState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RRWdwDetailOpenState"
+```
+
+#### C_RRWindowActState (seat node)
+
+cmd `0x11`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 17 (func 0xd511); the EV6 firmware sends it in emulation when CAN 0x464 changes
+
+| Field | At |
+| --- | --- |
+| C_RRWindowActState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_RRWindowActState"
+```
+
+#### C_IMSOption (seat node)
+
+cmd `0x12`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 18 (func 0xd512); the EV6 firmware sends it in emulation when CAN 0x386 changes
+
+| Field | At |
+| --- | --- |
+| C_IMSOption | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_IMSOption"
+```
+
+#### C_PTGMOpt
+
+cmd `0x14`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 20 (func 0xd514); the EV6 firmware sends it in emulation when CAN 0x3A6 changes
+
+| Field | At |
+| --- | --- |
+| C_PTGMOpt | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_PTGMOpt"
+```
+
+#### C_PTGAntiPinchSnsr
+
+cmd `0x15`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 21 (func 0xd515); the EV6 firmware sends it in emulation when CAN 0x3A6 changes
+
+| Field | At |
+| --- | --- |
+| C_PTGAntiPinchSnsr | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_PTGAntiPinchSnsr"
+```
+
+#### C_PTGCmdWarn
+
+cmd `0x16`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 22 (func 0xd516); the EV6 firmware sends it in emulation when CAN 0x3A6 changes
+
+| Field | At |
+| --- | --- |
+| C_PTGCmdWarn | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_PTGCmdWarn"
+```
+
+#### C_PTGOpnClsState
+
+cmd `0x17`, length 1 · 🟡 code
+
+> stock UNIVRProtocol TE_RX_IL ordinal 23 (func 0xd517); the EV6 firmware sends it in emulation when CAN 0x3A6 changes
+
+| Field | At |
+| --- | --- |
+| C_PTGOpnClsState | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "C_PTGOpnClsState"
+```
+
+### gear_node
+
+`50 c4 00 d0`: micomd capture, 2026-11-10, P/D/N/R shifts
+
+#### AVM_View
+
+cmd `0x01`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 1 (func 0xd001); the EV6 firmware sends it in emulation when CAN 0x477 changes
+
+| Field | At |
+| --- | --- |
+| AVM_View | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "AVM_View"
+```
+
+#### AVM_Display_Message
+
+cmd `0x03`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 3 (func 0xd003); the EV6 firmware sends it in emulation when CAN 0x477 changes
+
+| Field | At |
+| --- | --- |
+| AVM_Display_Message | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "AVM_Display_Message"
+```
+
+#### AVM_HU_RearView_Option
+
+cmd `0x09`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 9 (func 0xd009); the EV6 firmware sends it in emulation when CAN 0x477 changes
+
+| Field | At |
+| --- | --- |
+| AVM_HU_RearView_Option | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "AVM_HU_RearView_Option"
+```
+
+#### AVM_HU_FrontView_Option
+
+cmd `0x0a`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 10 (func 0xd00a); the EV6 firmware sends it in emulation when CAN 0x477 changes
+
+| Field | At |
+| --- | --- |
+| AVM_HU_FrontView_Option | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "AVM_HU_FrontView_Option"
+```
+
+#### AVM_Option2
+
+cmd `0x10`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 16 (func 0xd010); the EV6 firmware sends it in emulation when CAN 0x477 changes
+
+| Field | At |
+| --- | --- |
+| AVM_Option2 | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "AVM_Option2"
+```
+
+#### AVM_HU_TopView_Option
+
+cmd `0x11`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 17 (func 0xd011); the EV6 firmware sends it in emulation when CAN 0x477 changes
+
+| Field | At |
+| --- | --- |
+| AVM_HU_TopView_Option | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "AVM_HU_TopView_Option"
+```
+
+#### SVM_CamAngle_FRPitch
+
+cmd `0x1a`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 26 (func 0xd01a); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_FRPitch | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_FRPitch"
+```
+
+#### SVM_CamAngle_RRPitch
+
+cmd `0x1b`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 27 (func 0xd01b); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_RRPitch | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_RRPitch"
+```
+
+#### SVM_CamAngle_LHPitch
+
+cmd `0x1c`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 28 (func 0xd01c); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_LHPitch | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_LHPitch"
+```
+
+#### SVM_CamAngle_LHYaw
+
+cmd `0x1d`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 29 (func 0xd01d); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_LHYaw | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_LHYaw"
+```
+
+#### SVM_CamAngle_LHRoll
+
+cmd `0x1e`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 30 (func 0xd01e); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_LHRoll | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_LHRoll"
+```
+
+#### SVM_CamAngle_RHPitch
+
+cmd `0x1f`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 31 (func 0xd01f); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_RHPitch | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_RHPitch"
+```
+
+#### SVM_CamAngle_RHYaw
+
+cmd `0x20`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 32 (func 0xd020); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_RHYaw | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_RHYaw"
+```
+
+#### SVM_CamAngle_RHRoll
+
+cmd `0x21`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 33 (func 0xd021); the EV6 firmware sends it in emulation when CAN 0x409 changes
+
+| Field | At |
+| --- | --- |
+| SVM_CamAngle_RHRoll | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_CamAngle_RHRoll"
+```
+
+#### SVM_TopViewInfoA
+
+cmd `0x22`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 34 (func 0xd022); the EV6 firmware sends it in emulation when CAN 0x476 changes
+
+| Field | At |
+| --- | --- |
+| SVM_TopViewInfoA | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_TopViewInfoA"
+```
+
+#### SVM_TopViewInfoB
+
+cmd `0x23`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 35 (func 0xd023); the EV6 firmware sends it in emulation when CAN 0x476 changes
+
+| Field | At |
+| --- | --- |
+| SVM_TopViewInfoB | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_TopViewInfoB"
+```
+
+#### SVM_TopViewInfoC
+
+cmd `0x24`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 36 (func 0xd024); the EV6 firmware sends it in emulation when CAN 0x476 changes
+
+| Field | At |
+| --- | --- |
+| SVM_TopViewInfoC | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_TopViewInfoC"
+```
+
+#### SVM_TopViewInfoD
+
+cmd `0x25`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 37 (func 0xd025); the EV6 firmware sends it in emulation when CAN 0x476 changes
+
+| Field | At |
+| --- | --- |
+| SVM_TopViewInfoD | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_TopViewInfoD"
+```
+
+#### SVM_Typ3
+
+cmd `0x41`, length 1 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 65 (func 0xd041); the EV6 firmware sends it in emulation when CAN 0x476 changes
+
+| Field | At |
+| --- | --- |
+| SVM_Typ3 | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "SVM_Typ3"
+```
+
+#### AVM_Version
+
+cmd `0x0b`, length 2 · 🟡 code
+
+> stock UNICameraProtocol TE_RX_IL ordinal 11 (func 0xd00b); the EV6 firmware sends it in emulation when CAN 0x477 changes, each byte from its own CAN byte
+
+| Field | At | Type |
+| --- | --- | --- |
+| AVM_Version | byte 0 | u16 |
+
+```mermaid
+packet-beta
+0-15: "AVM_Version"
+```
+
+### status_rx
+
+`4d c3 00 cd`: micom-tap strace on an EV6, 2026-12-08: the brightness button
+
+#### CF_CLU_WelcomeStartReq
+
+cmd `0x01`, length 1 · 🟡 code
+
+> stock UNIClusterProtocol TE_RX_IL ordinal 1 (func 0xcd01); the EV6 firmware sends it in emulation when CAN 0x478 changes
+
+| Field | At |
+| --- | --- |
+| CF_CLU_WelcomeStartReq | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "CF_CLU_WelcomeStartReq"
+```
+
+### tmu_rx
+
+`4b c5 00 cb`: stock TMUService (rcvId 0xc5)
+
+#### TMU_eCall
+
+cmd `0x00`, length 1 · 🟡 code
+
+> stock TMUService TMU\$TMUcan RES_ECALL_STATE (func 0xcb00) -> mECallRequest; the EV6 firmware sends it in emulation when CAN 0x3E7 changes
+
+| Field | At |
+| --- | --- |
+| TMU_eCall | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "TMU_eCall"
+```
+
+#### TMU_eCall_Fail
+
+cmd `0x02`, length 1 · 🟡 code
+
+> stock TMUService TMU\$TMUcan RES_ECALL_FAIL (func 0xcb02) -> mECallFailState; the EV6 firmware sends it in emulation when CAN 0x3E8 changes
+
+| Field | At |
+| --- | --- |
+| TMU_eCall_Fail | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "TMU_eCall_Fail"
+```
+
+### active_sound
+
+`57 cc 00 d7`: HKMC_VehicleSetting ActiveSoundService
+
+#### ADP_MAKER_ID
+
+cmd `0x01`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 1; the EV6 firmware sends it in emulation when CAN 0x61D changes
+
+| Field | At |
+| --- | --- |
+| ADP_MAKER_ID | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_MAKER_ID"
+```
+
+#### ADP_SUPPORT_ACTIVE_SOUND
+
+cmd `0x02`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 2; the EV6 firmware sends it in emulation when CAN 0x61D changes
+
+| Field | At |
+| --- | --- |
+| ADP_SUPPORT_ACTIVE_SOUND | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_SUPPORT_ACTIVE_SOUND"
+```
+
+#### ADP_ASD_MASTER_VOLUME_STATE
+
+cmd `0x03`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 3; the EV6 firmware sends it in emulation when CAN 0x61A changes
+
+| Field | At |
+| --- | --- |
+| ADP_ASD_MASTER_VOLUME_STATE | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_ASD_MASTER_VOLUME_STATE"
+```
+
+#### ADP_EV_ASD_MODE_STATE
+
+cmd `0x0b`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 11; the EV6 firmware sends it in emulation when CAN 0x61A changes
+
+| Field | At |
+| --- | --- |
+| ADP_EV_ASD_MODE_STATE | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_EV_ASD_MODE_STATE"
+```
+
+#### ADP_EV_ASD_CUSTOM_MODE_STATE
+
+cmd `0x0c`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 12; the EV6 firmware sends it in emulation when CAN 0x61A changes
+
+| Field | At |
+| --- | --- |
+| ADP_EV_ASD_CUSTOM_MODE_STATE | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_EV_ASD_CUSTOM_MODE_STATE"
+```
+
+#### ADP_EV_ASD_CUSTOM_VOLUME_STATE
+
+cmd `0x0d`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 13; the EV6 firmware sends it in emulation when CAN 0x61A changes
+
+| Field | At |
+| --- | --- |
+| ADP_EV_ASD_CUSTOM_VOLUME_STATE | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_EV_ASD_CUSTOM_VOLUME_STATE"
+```
+
+#### ADP_EV_ASD_APS_STATE
+
+cmd `0x0e`, length 1 · 🟡 code
+
+> HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 14; the EV6 firmware sends it in emulation when CAN 0x61A changes
+
+| Field | At |
+| --- | --- |
+| ADP_EV_ASD_APS_STATE | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "ADP_EV_ASD_APS_STATE"
+```
+
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
+
+#### Smart IMS data
+
+cmd `0x4b`, length ≥ 14 · 🟡 code
+
+> stock SystemService SYS_IMS_DATA_M_RESP 0x814b -> ISmartIMSListener.onIMSDataReceived; layout of HKMC_VehicleSetting SmartIMSService.r() for CAN DB generation > 0 (another layout for 0); bytes 7, 8 and 10 unnamed; the relax warnings 1-5 pick a popup. In emulation CAN 0x386 bits 8..9 drive SmartIMSOption, 0x2A6 bits 0..2 the passenger relax warning
+
+| Field | At | Type |
+| --- | --- | --- |
+| SmartIMSOption | byte 0 bits 7:4 |  |
+| Exit condition | byte 0 bits 3:0 |  |
+| HC IMS stage | byte 1 bits 7:4 |  |
+| Smart IMS on | byte 1 bits 3:0 |  |
+| IMS image DB | byte 2 |  |
+| Height code | byte 3 bits 7:4 |  |
+| Weight code | byte 3 bits 3:0 |  |
+| Sit height | byte 4 | u16 |
+| Memory P1 request | byte 6 bits 7:4 |  |
+| Memory P2 request | byte 6 bits 3:0 |  |
+| Playback P1 request | byte 9 bits 7:4 |  |
+| Playback P2 request | byte 9 bits 3:0 |  |
+| Memory set enable state | byte 11 bits 7:4 |  |
+| Playback stop request | byte 11 bits 3:0 |  |
+| Error warning | byte 12 bits 7:4 |  |
+| Driver auto relax warning | byte 13 bits 7:4 |  |
+| Passenger auto relax warning | byte 13 bits 3:0 |  |
+
+#### Seat positioning
+
+cmd `0x4f`, length ≥ 12 · 🟡 code
+
+> stock SystemService SYS_SEAT_POSITIONING_M_RESP 0x814f -> onSeatPositioningDataReceived; layout of HKMC_VehicleSetting SmartIMSService for record type 0 and CAN DB generation > 0, names from its log strings; bytes 9 and 10 unread. In emulation CAN 0x387 bit 0 sets Driver slide forward, 0x386 bits 43..46 the byte 11 fields
+
+| Field | At |
+| --- | --- |
+| Record type | byte 0 |
+| Driver slide forward | byte 1 bits 7:6 |
+| Driver slide backward | byte 1 bits 5:4 |
+| Driver recline forward | byte 1 bits 3:2 |
+| Driver recline backward | byte 1 bits 1:0 |
+| Driver tilt up | byte 2 bits 7:6 |
+| Driver tilt down | byte 2 bits 5:4 |
+| Driver height up | byte 2 bits 3:2 |
+| Driver height down | byte 2 bits 1:0 |
+| Driver headrest up | byte 3 bits 7:6 |
+| Driver headrest middle | byte 3 bits 5:4 |
+| Driver headrest low | byte 3 bits 3:2 |
+| Driver headrest default | byte 3 bits 1:0 |
+| Driver bolster inflate | byte 4 bits 7:6 |
+| Driver bolster default | byte 4 bits 5:4 |
+| Driver shoulder forward | byte 4 bits 3:2 |
+| Driver shoulder backward | byte 4 bits 1:0 |
+| Driver cushion extension forward | byte 5 bits 7:6 |
+| Driver cushion extension backward | byte 5 bits 5:4 |
+| Driver lumbar up | byte 5 bits 3:2 |
+| Driver lumbar middle | byte 5 bits 1:0 |
+| Driver lumbar low | byte 6 bits 7:6 |
+| Driver lumbar default | byte 6 bits 5:4 |
+| PSM lumbar option | byte 6 bits 3:2 |
+| DLCBU lumbar up | byte 7 bits 7:6 |
+| DLCBU lumbar middle | byte 7 bits 5:4 |
+| DLCBU lumbar low | byte 7 bits 3:2 |
+| DLCBU lumbar default | byte 7 bits 1:0 |
+| DLCBU bolster inflate | byte 8 bits 7:6 |
+| DLCBU bolster default | byte 8 bits 5:4 |
+| DLCBU cushion inflate display | byte 8 bits 3:2 |
+| DLCBU cushion deflate display | byte 8 bits 1:0 |
+| Driver leg rest up | byte 11 bits 7:6 |
+| Driver leg rest down | byte 11 bits 5:4 |
+| Driver relaxation tilt up | byte 11 bits 3:2 |
+| Driver relaxation tilt down | byte 11 bits 1:0 |
+
+#### Mood lamp status
+
+cmd `0x5d`, length ≥ 9 · 🟡 code
+
+> stock SystemService SYS_SML_STATUS_M_RESP 0x815d -> broadcast com.mobis.intent.action.SML_STATUS_CHANGED; layout of HKMC_VehicleSetting LightService for CAN DB generation > 0. In emulation from CAN 0x455: 10-bit colours, 5-bit brightness
+
+| Field | At | Type |
+| --- | --- | --- |
+| Red | byte 0 | u16 |
+| Green | byte 2 | u16 |
+| Blue | byte 4 | u16 |
+| Brightness | byte 6 |  |
+| Driving value | byte 7 |  |
+| Drive mode light | byte 8 |  |
+
+```mermaid
+packet-beta
+0-15: "Red"
+16-31: "Green"
+32-47: "Blue"
+48-55: "Brightness"
+56-63: "Driving value"
+64-71: "Drive mode light"
+```
+
+### camera
+
+`01 c4 01 81`
+
+#### RVM and AVM support
+
+cmd `0x52`, length ≥ 6 · 🟡 code
+
+> stock PgsService SYS_RVM_AVM_SUPPORT_M 0x8152: RVM support 1 = supported; RVM type flags 1 dynamic guideline, 2 driving rear view, 4 trailer view, 8 camera screen change; RVM type 2 1 DRVM soft key, 4 children school vehicle; Button state 1 off, 2 on; Rear view button state 1 rear top view, 2 rear view; the AVM/LVS path reads only AVM type (the SVM type). In emulation CAN 0x409 bits 0..3 drive AVM type, 0x415 the rest
+
+| Field | At |
+| --- | --- |
+| RVM support | byte 0 |
+| RVM type | byte 1 |
+| AVM type | byte 2 |
+| RVM type 2 | byte 3 |
+| Button state | byte 4 |
+| Rear view button state | byte 5 |
+
+```mermaid
+packet-beta
+0-7: "RVM support"
+8-15: "RVM type"
+16-23: "AVM type"
+24-31: "RVM type 2"
+32-39: "Button state"
+40-47: "Rear view button state"
+```
+
+#### ADAS parking option info
+
+cmd `0x7c`, length 1 · 🟡 code
+
+> stock PgsService SYS_ADAS_PRK_OPT_INFO_M 0x817c -> mIsADASPrkOptionInfo, 4 flags; 0x2 is PCA new spec (isSupportPcaNewSpec). In emulation from CAN 0x167 bits 48..51
+
+| Field | At | Notes |
+| --- | --- | --- |
+| Options | byte 0 | invalid 15 |
+
+```mermaid
+packet-beta
+0-7: "Options"
+```
+
+### rspa_rx
+
+`13 94 01 93`: stock PgsService RSPA_INFO_M_RESP
+
+#### RSPA info
+
+cmd `0x02`, length 2 · 🟡 code
+
+> stock PgsService RSPA_INFO_M_RESP 0x9302 -> onRspaInfoChanged(info, value); value codes per item in com.hkmc.pgs.RspaConstants. The answer to rspa-info-request. In emulation from CAN 0x16B
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Info | byte 0 | rspa_info |
+| Value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "Info"
+8-15: "Value"
+```
+
+### dvrs_rx
+
+`12 93 01 92`: stock DVRSService (rcvId 0x93)
+
+#### DVRS status
+
+cmd `0x03`, length ≥ 5 · 🟡 code
+
+> stock DVRSService DVRS_STATUS_M_RESP 0x9203, the CAN DB generation 2 layout (generation 0 mirrors the bits); display request 5 starts a DVRS update, 8 a special mode. In emulation CAN 0x3EA byte for byte
+
+| Field | At |
+| --- | --- |
+| Display request | byte 0 bits 7:4 |
+| Recording normal | byte 0 bits 3:2 |
+| Recording crash | byte 0 bits 1:0 |
+| Recording manual | byte 1 bits 7:6 |
+| Timelapse | byte 1 bits 5:4 |
+| Recording normal, parked | byte 1 bits 3:2 |
+| Recording crash, parked | byte 1 bits 1:0 |
+| Parking time | byte 2 |
+| Parked crash events | byte 3 |
+| Beep sound | byte 4 bits 7:6 |
+| Event sound | byte 4 bits 5:4 |
+
+### usm_rx
+
+`11 92 01 91`: stock USMService; deltas seen at IGN on
+
+#### User profile phone number
+
+cmd `0x19`, length 6 · 🟡 code
+
+> stock USMService USM_UserProfile_Rx_NFC_1_Long_M 0x9119 -> strUserProfile_PhoneNumberOnWPC, the 48-bit little-endian number in hex. In emulation from CAN 0x430
+
+| Field | At | Type |
+| --- | --- | --- |
+| Phone number | byte 0 | str little |
+
+```mermaid
+packet-beta
+0-47: "Phone number"
+```
+
 ## Messages to micom
+
+### system_tx
+
+`8a 01 01 01`: the CPU-alive reply
+
+#### screensaver-status
+
+cmd `0x49`, length 1 · 🟡 code
+
+> stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status])
+
+| Field | At |
+| --- | --- |
+| status | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "status"
+```
+
+### audio_tx
+
+`85 02 01 02`: stock micomd strace, source switch
+
+#### beep-volume
+
+cmd `0x23`, length 1 · 🟡 code
+
+> stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode
+
+| Field | At |
+| --- | --- |
+| level | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "level"
+```
 
 ### tmu_tx
 
@@ -8638,6 +10058,98 @@ cmd `0x1b`, length 1 · 🟢 captured
 ```mermaid
 packet-beta
 0-7: "state"
+```
+
+### tele_tx
+
+`8e 0b 01 0b`: stock BCMService CAN validity requests (sendPacket(0x8e, 0x0b, func 0x0bxx))
+
+#### tele-communication-start
+
+cmd `0xc0`, length 1 · 🟡 code
+
+> stock TM_HSCANPacketRunner.sendCommunicationStartFrame (com.infobank, TAppService): [c0] every 500 ms until an answer with cmd 0xc0 comes back on the hscan_mux socket, which hscand fills from SPI, not from this link
+
+| Field | At | Range |
+| --- | --- | --- |
+| echo | byte 0 | 192..192 |
+
+```mermaid
+packet-beta
+0-7: "echo"
+```
+
+#### bcan-validity-request
+
+cmd `0xc7`, length 1 · 🟡 code
+
+> stock BCMService.isBcanValid: sendPacket(0x8e, 0x0b, 1, 0x0b, 0xc7, [c7]) at micom ready, then every 1 s until B-CAN validity reports byte 1 = 1 (as send: bcan-valid-request)
+
+| Field | At | Range |
+| --- | --- | --- |
+| echo | byte 0 | 199..199 |
+
+```mermaid
+packet-beta
+0-7: "echo"
+```
+
+### clock_tx
+
+`c2 43 00 43`
+
+#### datc-clock
+
+cmd `0x33`, length 11 · 🟡 code
+
+> stock DATCService.sendTimer: HU_DATC_CLOCK_C_REQ (TE_TX_IL ordinal 51), every 1 s from micom ready; getClockCanData fills the calendar only once real time is set, else 0 or the source, 3, ff ff ff 0f 3 ff ff 3 and the source again (seen in emulation as 00 03 ff ff ff 0f 03 ff ff 03 00)
+
+| Field | At | Enum | Range | Notes |
+| --- | --- | --- | --- | --- |
+| time_source | byte 0 | datc_time_source |  |  |
+| time_format | byte 1 | datc_time_format |  |  |
+| hour | byte 2 |  | ..23 | invalid 255 |
+| minute | byte 3 |  | ..59 | invalid 255 |
+| second | byte 4 |  | ..59 | invalid 255 |
+| month | byte 5 |  | 1..12 | invalid 15 |
+| century | byte 6 | datc_century |  |  |
+| year | byte 7 |  | ..99 | invalid 255 |
+| day | byte 8 |  | 1..31 | invalid 255 |
+| am_pm | byte 9 | datc_am_pm |  |  |
+| time_source_repeat | byte 10 | datc_time_source |  |  |
+
+```mermaid
+packet-beta
+0-7: "time_source"
+8-15: "time_format"
+16-23: "hour"
+24-31: "minute"
+32-39: "second"
+40-47: "month"
+48-55: "century"
+56-63: "year"
+64-71: "day"
+72-79: "am_pm"
+80-87: "time_source_repeat"
+```
+
+### rspa_tx
+
+`94 13 01 13`: stock PgsService.requestRspaInfo / requestRspaControl
+
+#### rspa-info-request
+
+cmd `0x02`, length 1 · 🟡 code
+
+> stock PgsService.requestRspaInfo: RSPA_INFO_C_REQ sendPacket(0x94, 0x1302, [info]), a binder call from HKMC_RearCamera; answered by RSPA info
+
+| Field | At | Enum |
+| --- | --- | --- |
+| info | byte 0 | rspa_info |
+
+```mermaid
+packet-beta
+0-7: "info"
 ```
 
 ## Signals

@@ -39,7 +39,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 20 |
-| 🟡 code | 225 |
+| 🟡 code | 233 |
 
 Not yet backed by a capture:
 
@@ -149,6 +149,13 @@ Not yet backed by a capture:
 | CF_DATC_Option3 | `43 c2 00 c3` | 0x39 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 57 (func 0xc339); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 6 bits 0..7 changes; same source in TM_PE_H |
 | DATC_MltAutoBlrTxt | `43 c2 00 c3` | 0x4f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
 | DATC_AutoStep | `43 c2 00 c3` | 0x50 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5) |
+| Drive mode data | `system_rx` | 0x40 | 🟡 code | stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code |
+| DATC seat and wheel heat status | `system_rx` | 0x55 | 🟡 code | stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat |
+| Rheostat step | `system_rx` | 0x79 | 🟡 code | stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP) |
+| Additional drive mode status | `system_rx` | 0x81 | 🟡 code | stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue |
+| MKBD illumination | `system_rx` | 0x85 | 🟡 code | stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE |
+| screensaver-status | `system_tx` | 0x49 | 🟡 code | stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status]) |
+| beep-volume | `audio_tx` | 0x23 | 🟡 code | stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode |
 | Status flag | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService status-flag setter; seen live as 57 00 NN |
 | Charge time estimate, DC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x0e QC_REM_TIME: a DC fast charge's time to full, while not charging; 10-41 seen |
 | Charge time estimate, AC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x13 SC_REM_TIME_EVSE_PHEV, an EV's NOT_CHAR_EVSE_REM_TIME (CAN DB generation > 0): a wallbox's time to full, while not charging; 20-220 seen, rising as the charge fell |
@@ -270,6 +277,7 @@ Not yet backed by a capture:
 | usm-digitalkey-2nd | `usm_tx` | 0x34 | 🟡 code | stock USMService (USM_DIGITALKEY_2nd_C_REQ); items in the group's enum; not seen from a car |
 | body-precrank | `body_tx` | 0x07 | 🟡 code | stock BCMService.lockDoor (BODY\$Bcan\$TE_TX_IL ordinal 7, value 1); not seen from a car |
 | vr-wheel-heat | `vr_tx` | 0x07 | 🟡 code | stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car |
+| EV message timeout info | `hev` | 0x67 | 🟡 code | stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing |
 
 ## Headers
 
@@ -3316,6 +3324,101 @@ packet-beta
 0-7: "DATC_AutoStep"
 ```
 
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
+
+#### Drive mode data
+
+cmd `0x40`, length ≥ 16 · 🟡 code
+
+> stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code
+
+| Field | At | Type |
+| --- | --- | --- |
+| ASD mode | byte 0 |  |
+| Valid | byte 1 |  |
+| Current drive mode | byte 2 |  |
+| Drive mode type | byte 3 |  |
+| Device on status | byte 4 | u16 |
+| Individual mode feedback 0 | byte 6 bits 7:4 |  |
+| Individual mode feedback 1 | byte 6 bits 3:0 |  |
+| Individual mode feedback 2 | byte 7 bits 7:4 |  |
+| Individual mode feedback 3 | byte 7 bits 3:0 |  |
+| Individual mode feedback 4 | byte 8 bits 7:4 |  |
+| Individual mode feedback 5 | byte 8 bits 3:0 |  |
+| Individual mode feedback 6 | byte 9 bits 7:4 |  |
+| Individual mode feedback 7 | byte 9 bits 3:0 |  |
+| Individual mode feedback 8 | byte 10 bits 7:4 |  |
+| Individual mode feedback 9 | byte 10 bits 3:0 |  |
+| Individual mode feedback 10 | byte 11 bits 7:4 |  |
+| Individual mode feedback 11 | byte 11 bits 3:0 |  |
+| Individual mode feedback 12 | byte 12 bits 7:4 |  |
+| Individual mode feedback 13 | byte 12 bits 3:0 |  |
+| Individual mode feedback 14 | byte 13 bits 7:4 |  |
+| Individual mode feedback 15 | byte 13 bits 3:0 |  |
+| Fault status | byte 14 | u16 |
+
+#### DATC seat and wheel heat status
+
+cmd `0x55`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat
+
+| Field | At |
+| --- | --- |
+| Status | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Status"
+```
+
+#### Rheostat step
+
+cmd `0x79`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP)
+
+| Field | At |
+| --- | --- |
+| Step | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Step"
+```
+
+#### Additional drive mode status
+
+cmd `0x81`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue
+
+| Field | At |
+| --- | --- |
+| Brake pedal mode | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Brake pedal mode"
+```
+
+#### MKBD illumination
+
+cmd `0x85`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE
+
+| Field | At |
+| --- | --- |
+| State | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
 ### 0c 88 ?? 8c
 
 
@@ -4759,7 +4862,62 @@ packet-beta
 16-23: "CCM_PCIDDISP_OPT"
 ```
 
+### hev
+
+`0c 88 01 8c`: logcat MicomD 2026-10-16
+
+#### EV message timeout info
+
+cmd `0x67`, length 1 · 🟡 code
+
+> stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing
+
+| Field | At |
+| --- | --- |
+| DISPLAY_SOC timeout | byte 0 bits 7 |
+| VCU_DTEOFFDISPSTA timeout | byte 0 bits 6 |
+| TOTAL_DTE timeout | byte 0 bits 5 |
+| ELECTRIC_DTE timeout | byte 0 bits 4 |
+
 ## Messages to micom
+
+### system_tx
+
+`8a 01 01 01`: the CPU-alive reply
+
+#### screensaver-status
+
+cmd `0x49`, length 1 · 🟡 code
+
+> stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status])
+
+| Field | At |
+| --- | --- |
+| status | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "status"
+```
+
+### audio_tx
+
+`85 02 01 02`: stock micomd strace, source switch
+
+#### beep-volume
+
+cmd `0x23`, length 1 · 🟡 code
+
+> stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode
+
+| Field | At |
+| --- | --- |
+| level | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "level"
+```
 
 ### tmu_tx
 

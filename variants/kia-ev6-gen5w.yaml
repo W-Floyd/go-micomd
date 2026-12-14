@@ -123,6 +123,13 @@ headers:
       status: captured,
       ref: "stock USMService; deltas seen at IGN on",
     }
+  # PgsService's RSPA path (CID 0x94, MID 0x13).
+  rspa_tx: { hdr: "94 13 01 13", dir: to_micom, status: code, ref: "stock PgsService.requestRspaInfo / requestRspaControl" }
+  rspa_rx: { hdr: "13 94 01 93", dir: from_micom, status: code, ref: "stock PgsService RSPA_INFO_M_RESP" }
+  dvrs_rx: { hdr: "12 93 01 92", dir: from_micom, status: code, ref: "stock DVRSService (rcvId 0x93)" }
+  tmu_rx: { hdr: "4b c5 00 cb", dir: from_micom, status: code, ref: "stock TMUService (rcvId 0xc5)" }
+  # No automotive-service handler: HKMC_VehicleSetting's ActiveSoundService registers rcvId 0xcc ("ADP_IL_C").
+  active_sound: { hdr: "57 cc 00 d7", dir: from_micom, status: code, ref: "HKMC_VehicleSetting ActiveSoundService" }
 
 keys:
   frame: { hdr: keys, cmd: 0x01 } # Func 0x8701
@@ -3554,6 +3561,749 @@ messages:
       - { name: "SVM_DRVViewBtn_Sta", off: 0 }
     status: code
     ref: "stock UNICameraProtocol TE_RX_IL ordinal 68 (func 0xd044); the EV6 firmware sends it in emulation when CAN 0x476 byte 2 bits 6..7 changes"
+  - name: "Batt_SoCWarningAlertMsgReq"
+    dir: from_micom
+    hdr: body
+    cmd: 0x13
+    length: 1
+    fields:
+      - { name: "Batt_SoCWarningAlertMsgReq", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 19 (func 0xc413); the EV6 firmware sends it in emulation when CAN 0x418 changes"
+  - name: "ICUPowerAutoCutMode"
+    dir: from_micom
+    hdr: body
+    cmd: 0x15
+    length: 1
+    fields:
+      - { name: "ICUPowerAutoCutMode", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 21 (func 0xc415); the EV6 firmware sends it in emulation when CAN 0x418 changes"
+  - name: "Batt_SoCWarningValue"
+    dir: from_micom
+    hdr: body
+    cmd: 0x16
+    length: 1
+    fields:
+      - { name: "Batt_SoCWarningValue", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 22 (func 0xc416); the EV6 firmware sends it in emulation when CAN 0x48F changes"
+  - name: "CF_Clu_SPEED_UNIT"
+    dir: from_micom
+    hdr: body
+    cmd: 0x21
+    length: 1
+    fields:
+      - { name: "CF_Clu_SPEED_UNIT", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 33 (func 0xc421); the EV6 firmware sends it in emulation when CAN 0x1AB changes"
+  - name: "C_RLWindowActState"
+    dir: from_micom
+    hdr: body
+    cmd: 0x28
+    length: 1
+    fields:
+      - { name: "C_RLWindowActState", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 40 (func 0xc428); the EV6 firmware sends it in emulation when CAN 0x464 changes"
+  - name: "C_RRWindowActState"
+    dir: from_micom
+    hdr: body
+    cmd: 0x29
+    length: 1
+    fields:
+      - { name: "C_RRWindowActState", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 41 (func 0xc429); the EV6 firmware sends it in emulation when CAN 0x464 changes"
+  - name: "C_RLWdwDetailOpenState"
+    dir: from_micom
+    hdr: body
+    cmd: 0x2a
+    length: 1
+    fields:
+      - { name: "C_RLWdwDetailOpenState", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 42 (func 0xc42a); the EV6 firmware sends it in emulation when CAN 0x464 changes"
+  - name: "C_RRWdwDetailOpenState"
+    dir: from_micom
+    hdr: body
+    cmd: 0x2b
+    length: 1
+    fields:
+      - { name: "C_RRWdwDetailOpenState", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 43 (func 0xc42b); the EV6 firmware sends it in emulation when CAN 0x464 changes"
+  - name: "Warn_SunRoofOpnSta"
+    dir: from_micom
+    hdr: body
+    cmd: 0x2e
+    length: 1
+    fields:
+      - { name: "Warn_SunRoofOpnSta", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 46 (func 0xc42e); the EV6 firmware sends it in emulation when CAN 0x422 changes"
+  - name: "CF_Bms_BatEvtAlarm"
+    dir: from_micom
+    hdr: body
+    cmd: 0x3d
+    length: 1
+    fields:
+      - { name: "CF_Bms_BatEvtAlarm", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 61 (func 0xc43d); the EV6 firmware sends it in emulation when CAN 0x237 or 0x490 changes"
+  - name: "DVRS_Prk_Crash_Prk"
+    dir: from_micom
+    hdr: body
+    cmd: 0x3e
+    length: 1
+    fields:
+      - { name: "DVRS_Prk_Crash_Prk", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 62 (func 0xc43e); the EV6 firmware sends it in emulation when CAN 0x3EA changes"
+  - name: "DVRS_Prk_Crash_Event_Count"
+    dir: from_micom
+    hdr: body
+    cmd: 0x3f
+    length: 1
+    fields:
+      - { name: "DVRS_Prk_Crash_Event_Count", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 63 (func 0xc43f); the EV6 firmware sends it in emulation when CAN 0x3EA changes"
+  - name: "DVRS_Prk_time"
+    dir: from_micom
+    hdr: body
+    cmd: 0x40
+    length: 1
+    fields:
+      - { name: "DVRS_Prk_time", off: 0 }
+    status: code
+    ref: "stock BODY$Bcan$TE_RX_IL ordinal 64 (func 0xc440); the EV6 firmware sends it in emulation when CAN 0x3EA changes"
+  - name: "DATC_Text_PopupReq"
+    dir: from_micom
+    hdr: climate_panel
+    cmd: 0x10
+    length: 1
+    fields:
+      - { name: "DATC_Text_PopupReq", off: 0 }
+    status: code
+    ref: "stock UNIDatcProtocol TE_RX_IL ordinal 16 (func 0xc310); the EV6 firmware sends it in emulation when CAN 0x3B2 changes"
+  - name: "DATC_SmartVentDisp"
+    dir: from_micom
+    hdr: climate_panel
+    cmd: 0x17
+    length: 1
+    fields:
+      - { name: "DATC_SmartVentDisp", off: 0 }
+    status: code
+    ref: "stock UNIDatcProtocol TE_RX_IL ordinal 23 (func 0xc317); the EV6 firmware sends it in emulation when CAN 0x383 changes"
+  - name: "DATC_TempDisp_Sts"
+    dir: from_micom
+    hdr: climate_panel
+    cmd: 0x32
+    length: 1
+    fields:
+      - { name: "DATC_TempDisp_Sts", off: 0 }
+    status: code
+    ref: "stock UNIDatcProtocol TE_RX_IL ordinal 50 (func 0xc332); the EV6 firmware sends it in emulation when CAN 0x380 changes"
+  - name: "C_SunroofOpt"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x00
+    length: 1
+    fields:
+      - { name: "C_SunroofOpt", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 0 (func 0xd500); the EV6 firmware sends it in emulation when CAN 0x442 changes"
+  - name: "C_GlassPositionState"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x01
+    length: 1
+    fields:
+      - { name: "C_GlassPositionState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 1 (func 0xd501); the EV6 firmware sends it in emulation when CAN 0x442 changes"
+  - name: "C_GlassErrorState"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x02
+    length: 1
+    fields:
+      - { name: "C_GlassErrorState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 2 (func 0xd502); the EV6 firmware sends it in emulation when CAN 0x442 changes"
+  - name: "C_BlindPositionState"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: "C_BlindPositionState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 3 (func 0xd503); the EV6 firmware sends it in emulation when CAN 0x442 changes"
+  - name: "C_BlindErrorState"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x04
+    length: 1
+    fields:
+      - { name: "C_BlindErrorState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 4 (func 0xd504); the EV6 firmware sends it in emulation when CAN 0x442 changes"
+  - name: "C_SafetyWDWOpt (seat node)"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x05
+    length: 1
+    fields:
+      - { name: "C_SafetyWDWOpt", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 5 (func 0xd505); the EV6 firmware sends it in emulation when CAN 0x442 changes"
+  - name: "C_RLWdwDetailOpenState (seat node)"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x0c
+    length: 1
+    fields:
+      - { name: "C_RLWdwDetailOpenState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 12 (func 0xd50c); the EV6 firmware sends it in emulation when CAN 0x442 or 0x464 changes"
+  - name: "C_RLWindowActState (seat node)"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x0e
+    length: 1
+    fields:
+      - { name: "C_RLWindowActState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 14 (func 0xd50e); the EV6 firmware sends it in emulation when CAN 0x464 changes"
+  - name: "C_RRWdwDetailOpenState (seat node)"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x0f
+    length: 1
+    fields:
+      - { name: "C_RRWdwDetailOpenState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 15 (func 0xd50f); the EV6 firmware sends it in emulation when CAN 0x442 or 0x464 changes"
+  - name: "C_RRWindowActState (seat node)"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x11
+    length: 1
+    fields:
+      - { name: "C_RRWindowActState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 17 (func 0xd511); the EV6 firmware sends it in emulation when CAN 0x464 changes"
+  - name: "C_IMSOption (seat node)"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x12
+    length: 1
+    fields:
+      - { name: "C_IMSOption", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 18 (func 0xd512); the EV6 firmware sends it in emulation when CAN 0x386 changes"
+  - name: "C_PTGMOpt"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x14
+    length: 1
+    fields:
+      - { name: "C_PTGMOpt", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 20 (func 0xd514); the EV6 firmware sends it in emulation when CAN 0x3A6 changes"
+  - name: "C_PTGAntiPinchSnsr"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x15
+    length: 1
+    fields:
+      - { name: "C_PTGAntiPinchSnsr", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 21 (func 0xd515); the EV6 firmware sends it in emulation when CAN 0x3A6 changes"
+  - name: "C_PTGCmdWarn"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x16
+    length: 1
+    fields:
+      - { name: "C_PTGCmdWarn", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 22 (func 0xd516); the EV6 firmware sends it in emulation when CAN 0x3A6 changes"
+  - name: "C_PTGOpnClsState"
+    dir: from_micom
+    hdr: seat_node
+    cmd: 0x17
+    length: 1
+    fields:
+      - { name: "C_PTGOpnClsState", off: 0 }
+    status: code
+    ref: "stock UNIVRProtocol TE_RX_IL ordinal 23 (func 0xd517); the EV6 firmware sends it in emulation when CAN 0x3A6 changes"
+  - name: "AVM_View"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x01
+    length: 1
+    fields:
+      - { name: "AVM_View", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 1 (func 0xd001); the EV6 firmware sends it in emulation when CAN 0x477 changes"
+  - name: "AVM_Display_Message"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: "AVM_Display_Message", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 3 (func 0xd003); the EV6 firmware sends it in emulation when CAN 0x477 changes"
+  - name: "AVM_HU_RearView_Option"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x09
+    length: 1
+    fields:
+      - { name: "AVM_HU_RearView_Option", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 9 (func 0xd009); the EV6 firmware sends it in emulation when CAN 0x477 changes"
+  - name: "AVM_HU_FrontView_Option"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x0a
+    length: 1
+    fields:
+      - { name: "AVM_HU_FrontView_Option", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 10 (func 0xd00a); the EV6 firmware sends it in emulation when CAN 0x477 changes"
+  - name: "AVM_Option2"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x10
+    length: 1
+    fields:
+      - { name: "AVM_Option2", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 16 (func 0xd010); the EV6 firmware sends it in emulation when CAN 0x477 changes"
+  - name: "AVM_HU_TopView_Option"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x11
+    length: 1
+    fields:
+      - { name: "AVM_HU_TopView_Option", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 17 (func 0xd011); the EV6 firmware sends it in emulation when CAN 0x477 changes"
+  - name: "SVM_CamAngle_FRPitch"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x1a
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_FRPitch", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 26 (func 0xd01a); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_RRPitch"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x1b
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_RRPitch", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 27 (func 0xd01b); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_LHPitch"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x1c
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_LHPitch", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 28 (func 0xd01c); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_LHYaw"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x1d
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_LHYaw", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 29 (func 0xd01d); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_LHRoll"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x1e
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_LHRoll", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 30 (func 0xd01e); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_RHPitch"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x1f
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_RHPitch", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 31 (func 0xd01f); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_RHYaw"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x20
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_RHYaw", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 32 (func 0xd020); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_CamAngle_RHRoll"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x21
+    length: 1
+    fields:
+      - { name: "SVM_CamAngle_RHRoll", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 33 (func 0xd021); the EV6 firmware sends it in emulation when CAN 0x409 changes"
+  - name: "SVM_TopViewInfoA"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x22
+    length: 1
+    fields:
+      - { name: "SVM_TopViewInfoA", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 34 (func 0xd022); the EV6 firmware sends it in emulation when CAN 0x476 changes"
+  - name: "SVM_TopViewInfoB"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x23
+    length: 1
+    fields:
+      - { name: "SVM_TopViewInfoB", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 35 (func 0xd023); the EV6 firmware sends it in emulation when CAN 0x476 changes"
+  - name: "SVM_TopViewInfoC"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x24
+    length: 1
+    fields:
+      - { name: "SVM_TopViewInfoC", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 36 (func 0xd024); the EV6 firmware sends it in emulation when CAN 0x476 changes"
+  - name: "SVM_TopViewInfoD"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x25
+    length: 1
+    fields:
+      - { name: "SVM_TopViewInfoD", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 37 (func 0xd025); the EV6 firmware sends it in emulation when CAN 0x476 changes"
+  - name: "SVM_Typ3"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x41
+    length: 1
+    fields:
+      - { name: "SVM_Typ3", off: 0 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 65 (func 0xd041); the EV6 firmware sends it in emulation when CAN 0x476 changes"
+  - name: "AVM_Version"
+    dir: from_micom
+    hdr: gear_node
+    cmd: 0x0b
+    length: 2
+    fields:
+      - { name: "AVM_Version", off: 0, type: u16 }
+    status: code
+    ref: "stock UNICameraProtocol TE_RX_IL ordinal 11 (func 0xd00b); the EV6 firmware sends it in emulation when CAN 0x477 changes, each byte from its own CAN byte"
+  - name: "CF_CLU_WelcomeStartReq"
+    dir: from_micom
+    hdr: status_rx
+    cmd: 0x01
+    length: 1
+    fields:
+      - { name: "CF_CLU_WelcomeStartReq", off: 0 }
+    status: code
+    ref: "stock UNIClusterProtocol TE_RX_IL ordinal 1 (func 0xcd01); the EV6 firmware sends it in emulation when CAN 0x478 changes"
+  - name: "TMU_eCall"
+    dir: from_micom
+    hdr: tmu_rx
+    cmd: 0x00
+    length: 1
+    fields:
+      - { name: "TMU_eCall", off: 0 }
+    status: code
+    ref: "stock TMUService TMU$TMUcan RES_ECALL_STATE (func 0xcb00) -> mECallRequest; the EV6 firmware sends it in emulation when CAN 0x3E7 changes"
+  - name: "TMU_eCall_Fail"
+    dir: from_micom
+    hdr: tmu_rx
+    cmd: 0x02
+    length: 1
+    fields:
+      - { name: "TMU_eCall_Fail", off: 0 }
+    status: code
+    ref: "stock TMUService TMU$TMUcan RES_ECALL_FAIL (func 0xcb02) -> mECallFailState; the EV6 firmware sends it in emulation when CAN 0x3E8 changes"
+  - name: "ADP_MAKER_ID"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x01
+    length: 1
+    fields:
+      - { name: "ADP_MAKER_ID", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 1; the EV6 firmware sends it in emulation when CAN 0x61D changes"
+  - name: "ADP_SUPPORT_ACTIVE_SOUND"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x02
+    length: 1
+    fields:
+      - { name: "ADP_SUPPORT_ACTIVE_SOUND", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 2; the EV6 firmware sends it in emulation when CAN 0x61D changes"
+  - name: "ADP_ASD_MASTER_VOLUME_STATE"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x03
+    length: 1
+    fields:
+      - { name: "ADP_ASD_MASTER_VOLUME_STATE", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 3; the EV6 firmware sends it in emulation when CAN 0x61A changes"
+  - name: "ADP_EV_ASD_MODE_STATE"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x0b
+    length: 1
+    fields:
+      - { name: "ADP_EV_ASD_MODE_STATE", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 11; the EV6 firmware sends it in emulation when CAN 0x61A changes"
+  - name: "ADP_EV_ASD_CUSTOM_MODE_STATE"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x0c
+    length: 1
+    fields:
+      - { name: "ADP_EV_ASD_CUSTOM_MODE_STATE", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 12; the EV6 firmware sends it in emulation when CAN 0x61A changes"
+  - name: "ADP_EV_ASD_CUSTOM_VOLUME_STATE"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x0d
+    length: 1
+    fields:
+      - { name: "ADP_EV_ASD_CUSTOM_VOLUME_STATE", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 13; the EV6 firmware sends it in emulation when CAN 0x61A changes"
+  - name: "ADP_EV_ASD_APS_STATE"
+    dir: from_micom
+    hdr: active_sound
+    cmd: 0x0e
+    length: 1
+    fields:
+      - { name: "ADP_EV_ASD_APS_STATE", off: 0 }
+    status: code
+    ref: "HKMC_VehicleSetting ActiveSoundService (rcvId 0xcc, funcH 0xd7), ActiveSoundUtils ADP_IL_M_* index 14; the EV6 firmware sends it in emulation when CAN 0x61A changes"
+  - name: "Smart IMS data"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x4b
+    min_length: 14
+    fields:
+      - { name: "SmartIMSOption", off: 0, bits: "7:4" }
+      - { name: "Exit condition", off: 0, bits: "3:0" }
+      - { name: "HC IMS stage", off: 1, bits: "7:4" }
+      - { name: "Smart IMS on", off: 1, bits: "3:0" }
+      - { name: "IMS image DB", off: 2 }
+      - { name: "Height code", off: 3, bits: "7:4" }
+      - { name: "Weight code", off: 3, bits: "3:0" }
+      - { name: "Sit height", off: 4, type: u16 }
+      - { name: "Memory P1 request", off: 6, bits: "7:4" }
+      - { name: "Memory P2 request", off: 6, bits: "3:0" }
+      - { name: "Playback P1 request", off: 9, bits: "7:4" }
+      - { name: "Playback P2 request", off: 9, bits: "3:0" }
+      - { name: "Memory set enable state", off: 11, bits: "7:4" }
+      - { name: "Playback stop request", off: 11, bits: "3:0" }
+      - { name: "Error warning", off: 12, bits: "7:4" }
+      - { name: "Driver auto relax warning", off: 13, bits: "7:4" }
+      - { name: "Passenger auto relax warning", off: 13, bits: "3:0" }
+    status: code
+    ref: "stock SystemService SYS_IMS_DATA_M_RESP 0x814b -> ISmartIMSListener.onIMSDataReceived; layout of HKMC_VehicleSetting SmartIMSService.r() for CAN DB generation > 0 (another layout for 0); bytes 7, 8 and 10 unnamed; the relax warnings 1-5 pick a popup. In emulation CAN 0x386 bits 8..9 drive SmartIMSOption, 0x2A6 bits 0..2 the passenger relax warning"
+  - name: "Seat positioning"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x4f
+    min_length: 12
+    fields:
+      - { name: "Record type", off: 0 }
+      - { name: "Driver slide forward", off: 1, bits: "7:6" }
+      - { name: "Driver slide backward", off: 1, bits: "5:4" }
+      - { name: "Driver recline forward", off: 1, bits: "3:2" }
+      - { name: "Driver recline backward", off: 1, bits: "1:0" }
+      - { name: "Driver tilt up", off: 2, bits: "7:6" }
+      - { name: "Driver tilt down", off: 2, bits: "5:4" }
+      - { name: "Driver height up", off: 2, bits: "3:2" }
+      - { name: "Driver height down", off: 2, bits: "1:0" }
+      - { name: "Driver headrest up", off: 3, bits: "7:6" }
+      - { name: "Driver headrest middle", off: 3, bits: "5:4" }
+      - { name: "Driver headrest low", off: 3, bits: "3:2" }
+      - { name: "Driver headrest default", off: 3, bits: "1:0" }
+      - { name: "Driver bolster inflate", off: 4, bits: "7:6" }
+      - { name: "Driver bolster default", off: 4, bits: "5:4" }
+      - { name: "Driver shoulder forward", off: 4, bits: "3:2" }
+      - { name: "Driver shoulder backward", off: 4, bits: "1:0" }
+      - { name: "Driver cushion extension forward", off: 5, bits: "7:6" }
+      - { name: "Driver cushion extension backward", off: 5, bits: "5:4" }
+      - { name: "Driver lumbar up", off: 5, bits: "3:2" }
+      - { name: "Driver lumbar middle", off: 5, bits: "1:0" }
+      - { name: "Driver lumbar low", off: 6, bits: "7:6" }
+      - { name: "Driver lumbar default", off: 6, bits: "5:4" }
+      - { name: "PSM lumbar option", off: 6, bits: "3:2" }
+      - { name: "DLCBU lumbar up", off: 7, bits: "7:6" }
+      - { name: "DLCBU lumbar middle", off: 7, bits: "5:4" }
+      - { name: "DLCBU lumbar low", off: 7, bits: "3:2" }
+      - { name: "DLCBU lumbar default", off: 7, bits: "1:0" }
+      - { name: "DLCBU bolster inflate", off: 8, bits: "7:6" }
+      - { name: "DLCBU bolster default", off: 8, bits: "5:4" }
+      - { name: "DLCBU cushion inflate display", off: 8, bits: "3:2" }
+      - { name: "DLCBU cushion deflate display", off: 8, bits: "1:0" }
+      - { name: "Driver leg rest up", off: 11, bits: "7:6" }
+      - { name: "Driver leg rest down", off: 11, bits: "5:4" }
+      - { name: "Driver relaxation tilt up", off: 11, bits: "3:2" }
+      - { name: "Driver relaxation tilt down", off: 11, bits: "1:0" }
+    status: code
+    ref: "stock SystemService SYS_SEAT_POSITIONING_M_RESP 0x814f -> onSeatPositioningDataReceived; layout of HKMC_VehicleSetting SmartIMSService for record type 0 and CAN DB generation > 0, names from its log strings; bytes 9 and 10 unread. In emulation CAN 0x387 bit 0 sets Driver slide forward, 0x386 bits 43..46 the byte 11 fields"
+  - name: "Mood lamp status"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x5d
+    min_length: 9
+    fields:
+      - { name: "Red", off: 0, type: u16 }
+      - { name: "Green", off: 2, type: u16 }
+      - { name: "Blue", off: 4, type: u16 }
+      - { name: "Brightness", off: 6 }
+      - { name: "Driving value", off: 7 }
+      - { name: "Drive mode light", off: 8 }
+    status: code
+    ref: "stock SystemService SYS_SML_STATUS_M_RESP 0x815d -> broadcast com.mobis.intent.action.SML_STATUS_CHANGED; layout of HKMC_VehicleSetting LightService for CAN DB generation > 0. In emulation from CAN 0x455: 10-bit colours, 5-bit brightness"
+  - name: "RVM and AVM support"
+    dir: from_micom
+    hdr: camera
+    cmd: 0x52
+    min_length: 6
+    fields:
+      - { name: "RVM support", off: 0 }
+      - { name: "RVM type", off: 1 }
+      - { name: "AVM type", off: 2 }
+      - { name: "RVM type 2", off: 3 }
+      - { name: "Button state", off: 4 }
+      - { name: "Rear view button state", off: 5 }
+    status: code
+    ref: "stock PgsService SYS_RVM_AVM_SUPPORT_M 0x8152: RVM support 1 = supported; RVM type flags 1 dynamic guideline, 2 driving rear view, 4 trailer view, 8 camera screen change; RVM type 2 1 DRVM soft key, 4 children school vehicle; Button state 1 off, 2 on; Rear view button state 1 rear top view, 2 rear view; the AVM/LVS path reads only AVM type (the SVM type). In emulation CAN 0x409 bits 0..3 drive AVM type, 0x415 the rest"
+  - name: "ADAS parking option info"
+    dir: from_micom
+    hdr: camera
+    cmd: 0x7c
+    length: 1
+    fields:
+      - { name: "Options", off: 0, invalid: 0xf }
+    status: code
+    ref: "stock PgsService SYS_ADAS_PRK_OPT_INFO_M 0x817c -> mIsADASPrkOptionInfo, 4 flags; 0x2 is PCA new spec (isSupportPcaNewSpec). In emulation from CAN 0x167 bits 48..51"
+  - name: "RSPA info"
+    dir: from_micom
+    hdr: rspa_rx
+    cmd: 0x02
+    length: 2
+    fields:
+      - { name: "Info", off: 0, enum: rspa_info, role: index, of: "Value" }
+      - { name: "Value", off: 1 }
+    status: code
+    ref: "stock PgsService RSPA_INFO_M_RESP 0x9302 -> onRspaInfoChanged(info, value); value codes per item in com.hkmc.pgs.RspaConstants. The answer to rspa-info-request. In emulation from CAN 0x16B"
+  - name: "DVRS status"
+    dir: from_micom
+    hdr: dvrs_rx
+    cmd: 0x03
+    min_length: 5
+    fields:
+      - { name: "Display request", off: 0, bits: "7:4" }
+      - { name: "Recording normal", off: 0, bits: "3:2" }
+      - { name: "Recording crash", off: 0, bits: "1:0" }
+      - { name: "Recording manual", off: 1, bits: "7:6" }
+      - { name: "Timelapse", off: 1, bits: "5:4" }
+      - { name: "Recording normal, parked", off: 1, bits: "3:2" }
+      - { name: "Recording crash, parked", off: 1, bits: "1:0" }
+      - { name: "Parking time", off: 2 }
+      - { name: "Parked crash events", off: 3 }
+      - { name: "Beep sound", off: 4, bits: "7:6" }
+      - { name: "Event sound", off: 4, bits: "5:4" }
+    status: code
+    ref: "stock DVRSService DVRS_STATUS_M_RESP 0x9203, the CAN DB generation 2 layout (generation 0 mirrors the bits); display request 5 starts a DVRS update, 8 a special mode. In emulation CAN 0x3EA byte for byte"
+  - name: "User profile phone number"
+    dir: from_micom
+    hdr: usm_rx
+    cmd: 0x19
+    length: 6
+    fields:
+      - { name: "Phone number", off: 0, type: str, size: 6, encoding: hex, endian: little }
+    status: code
+    ref: "stock USMService USM_UserProfile_Rx_NFC_1_Long_M 0x9119 -> strUserProfile_PhoneNumberOnWPC, the 48-bit little-endian number in hex. In emulation from CAN 0x430"
+  - name: tele-communication-start
+    dir: to_micom
+    hdr: tele_tx
+    cmd: 0xc0
+    length: 1
+    fields:
+      - { name: "echo", off: 0, min: 192, max: 192, default: 192 }
+    on_change: false
+    status: code
+    ref: "stock TM_HSCANPacketRunner.sendCommunicationStartFrame (com.infobank, TAppService): [c0] every 500 ms until an answer with cmd 0xc0 comes back on the hscan_mux socket, which hscand fills from SPI, not from this link"
+  - name: bcan-validity-request
+    dir: to_micom
+    hdr: tele_tx
+    cmd: 0xc7
+    length: 1
+    fields:
+      - { name: "echo", off: 0, min: 199, max: 199, default: 199 }
+    on_change: false
+    status: code
+    ref: "stock BCMService.isBcanValid: sendPacket(0x8e, 0x0b, 1, 0x0b, 0xc7, [c7]) at micom ready, then every 1 s until B-CAN validity reports byte 1 = 1 (as send: bcan-valid-request)"
+  - name: datc-clock
+    dir: to_micom
+    hdr: clock_tx
+    cmd: 0x33
+    length: 11
+    fields:
+      - { name: "time_source", off: 0, enum: datc_time_source }
+      - { name: "time_format", off: 1, enum: datc_time_format }
+      - { name: "hour", off: 2, invalid: 0xff, max: 23 }
+      - { name: "minute", off: 3, invalid: 0xff, max: 59 }
+      - { name: "second", off: 4, invalid: 0xff, max: 59 }
+      - { name: "month", off: 5, invalid: 0xf, min: 1, max: 12 }
+      - { name: "century", off: 6, enum: datc_century }
+      - { name: "year", off: 7, invalid: 0xff, max: 99 }
+      - { name: "day", off: 8, invalid: 0xff, min: 1, max: 31 }
+      - { name: "am_pm", off: 9, enum: datc_am_pm }
+      - { name: "time_source_repeat", off: 10, enum: datc_time_source }
+    on_change: false
+    status: code
+    ref: "stock DATCService.sendTimer: HU_DATC_CLOCK_C_REQ (TE_TX_IL ordinal 51), every 1 s from micom ready; getClockCanData fills the calendar only once real time is set, else 0 or the source, 3, ff ff ff 0f 3 ff ff 3 and the source again (seen in emulation as 00 03 ff ff ff 0f 03 ff ff 03 00)"
+  - name: rspa-info-request
+    dir: to_micom
+    hdr: rspa_tx
+    cmd: 0x02
+    length: 1
+    fields:
+      - { name: "info", off: 0, enum: rspa_info }
+    on_change: false
+    status: code
+    ref: "stock PgsService.requestRspaInfo: RSPA_INFO_C_REQ sendPacket(0x94, 0x1302, [info]), a binder call from HKMC_RearCamera; answered by RSPA info"
 
 # The power and backlight tables of the micom firmware.
 enums:
@@ -3605,3 +4355,10 @@ enums:
   day_night: { day: 0, night: 1 }
   # Stock VideoSetupService.sendThemeType: one value per brand GUI; this car takes white and black.
   gui_theme: { default: 0, hyundai: 1, kia: 2, white: 3, black: 4, genesis: 5 }
+  # com.hkmc.pgs.RspaConstants.Info: the item RSPA info reports and rspa-info-request asks for.
+  rspa_info: { avn_dis: 1, avnmod_dis: 2, avnmod_num_dis: 3, avnsub_view_dis: 4, avnhmi_dis: 5, avnmod_pl_dis: 6, avnmod_pr_dis: 7, avnmod_pdfl_dis: 8, avnmod_pdfr_dis: 9, avnmod_pdrl_dis: 10, avnmod_pdrr_dis: 11, avnmod_adl_dis: 12, avnmod_adr_dis: 13, pdw_swind_on_req: 14, rspa_var: 15, upper_left_type_dis: 16, lower_left_type_dis: 17, upper_right_type_dis: 18, lower_right_type_dis: 19 }
+  # DATCService.getClockCanData, HU_DATC_CLOCK_C_REQ's codes.
+  datc_time_source: { not_set: 0, manual: 1, gps_auto: 2 }
+  datc_time_format: { other: 0, h12: 1, h24: 2, not_set: 3 }
+  datc_century: { other: 0, c20: 1, c21: 2, not_set: 3 }
+  datc_am_pm: { none: 0, am: 1, pm: 2, not_set: 3 }

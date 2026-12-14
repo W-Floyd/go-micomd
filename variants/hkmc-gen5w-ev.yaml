@@ -1594,6 +1594,18 @@ messages:
     dangerous: "turns the steering wheel heater on or off"
     status: code
     ref: "stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car"
+  - name: "EV message timeout info"
+    dir: from_micom
+    hdr: hev
+    cmd: 0x67
+    length: 1
+    fields:
+      - { name: "DISPLAY_SOC timeout", off: 0, bits: "7" }
+      - { name: "VCU_DTEOFFDISPSTA timeout", off: 0, bits: "6" }
+      - { name: "TOTAL_DTE timeout", off: 0, bits: "5" }
+      - { name: "ELECTRIC_DTE timeout", off: 0, bits: "4" }
+    status: code
+    ref: "stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing"
 
 send:
   # Inferred statically, never seen sent; -hev-status-request sends it.

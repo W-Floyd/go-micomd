@@ -173,6 +173,11 @@
 43c200c3 3b 00	CF_Datc_DefLogic_USM_State	CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State=0
 43c200c3 4f 00	DATC_MltAutoBlrTxt	DATC_MltAutoBlrTxt: DATC_MltAutoBlrTxt=0
 43c200c3 50 00	DATC_AutoStep	DATC_AutoStep: DATC_AutoStep=0
+018a0181 40 00000000000000000000000000000000	Drive mode data	Drive mode data: ASD mode=0 Valid=0 Current drive mode=0 Drive mode type=0 Device on status=0 Individual mode feedback 0=0 Individual mode feedback 1=0 Individual mode feedback 2=0 Individual mode feedback 3=0 Individual mode feedback 4=0 Individual mode feedback 5=0 Individual mode feedback 6=0 Individual mode feedback 7=0 Individual mode feedback 8=0 Individual mode feedback 9=0 Individual mode feedback 10=0 Individual mode feedback 11=0 Individual mode feedback 12=0 Individual mode feedback 13=0 Individual mode feedback 14=0 Individual mode feedback 15=0 Fault status=0
+018a0181 55 00	DATC seat and wheel heat status	DATC seat and wheel heat status: Status=0
+018a0181 79 00	Rheostat step	Rheostat step: Step=0
+018a0181 81 00	Additional drive mode status	Additional drive mode status: Brake pedal mode=0
+018a0181 85 00	MKBD illumination	MKBD illumination: State=0
 0c88018c 02 570000	Status flag	Status flag: Climate power draw=0 W
 0c88018c 02 2a000000	Status flag	Range, climate: Range, climate on=0 km Range added, climate off=0 km
 0c88018c 02 25000000	Status flag	Range, climate (0x25): Range, climate on=0 km Range added, climate off=0 km
@@ -261,3 +266,4 @@
 0c88018c 02 650000000000000000	Status flag	CCM_CERT_PCID2: CCM_CERT_PCID2=0000000000000000
 0c88018c 02 6600000000000000	Status flag	CCM_CERT_PCID3: CCM_CERT_PCID3=00000000000000
 0c88018c 02 670000	Status flag	CCM_PCIDDISP_OPT: CCM_PCIDDISP_OPT=0
+0c88018c 67 00	EV message timeout info	EV message timeout info: DISPLAY_SOC timeout=0 VCU_DTEOFFDISPSTA timeout=0 TOTAL_DTE timeout=0 ELECTRIC_DTE timeout=0

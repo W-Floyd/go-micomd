@@ -7,6 +7,7 @@ Variant `hkmc-gen5w`.
 - [Headers](#headers)
 - [Enums](#enums)
 - [Messages from micom](#messages-from-micom)
+- [Messages to micom](#messages-to-micom)
 - [Send (the control socket may send)](#send-the-control-socket-may-send)
 
 ## How to read this
@@ -38,7 +39,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 1 |
-| 🟡 code | 104 |
+| 🟡 code | 111 |
 
 Not yet backed by a capture:
 
@@ -148,6 +149,13 @@ Not yet backed by a capture:
 | CF_DATC_Option3 | `43 c2 00 c3` | 0x39 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 57 (func 0xc339); the DE_22_E firmware sends it in emulation when CAN 0x135 byte 6 bits 0..7 changes; same source in TM_PE_H |
 | DATC_MltAutoBlrTxt | `43 c2 00 c3` | 0x4f | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 79 (func 0xc34f); the EV6 firmware sends it in emulation when CAN 0x42A byte 3 bits 0..2 changes; same source in NE1_E (Ioniq 5) |
 | DATC_AutoStep | `43 c2 00 c3` | 0x50 | 🟡 code | stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5) |
+| Drive mode data | `system_rx` | 0x40 | 🟡 code | stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code |
+| DATC seat and wheel heat status | `system_rx` | 0x55 | 🟡 code | stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat |
+| Rheostat step | `system_rx` | 0x79 | 🟡 code | stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP) |
+| Additional drive mode status | `system_rx` | 0x81 | 🟡 code | stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue |
+| MKBD illumination | `system_rx` | 0x85 | 🟡 code | stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE |
+| screensaver-status | `system_tx` | 0x49 | 🟡 code | stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status]) |
+| beep-volume | `audio_tx` | 0x23 | 🟡 code | stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode |
 
 ## Headers
 
@@ -2898,6 +2906,141 @@ cmd `0x50`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "DATC_AutoStep"
+```
+
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
+
+#### Drive mode data
+
+cmd `0x40`, length ≥ 16 · 🟡 code
+
+> stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code
+
+| Field | At | Type |
+| --- | --- | --- |
+| ASD mode | byte 0 |  |
+| Valid | byte 1 |  |
+| Current drive mode | byte 2 |  |
+| Drive mode type | byte 3 |  |
+| Device on status | byte 4 | u16 |
+| Individual mode feedback 0 | byte 6 bits 7:4 |  |
+| Individual mode feedback 1 | byte 6 bits 3:0 |  |
+| Individual mode feedback 2 | byte 7 bits 7:4 |  |
+| Individual mode feedback 3 | byte 7 bits 3:0 |  |
+| Individual mode feedback 4 | byte 8 bits 7:4 |  |
+| Individual mode feedback 5 | byte 8 bits 3:0 |  |
+| Individual mode feedback 6 | byte 9 bits 7:4 |  |
+| Individual mode feedback 7 | byte 9 bits 3:0 |  |
+| Individual mode feedback 8 | byte 10 bits 7:4 |  |
+| Individual mode feedback 9 | byte 10 bits 3:0 |  |
+| Individual mode feedback 10 | byte 11 bits 7:4 |  |
+| Individual mode feedback 11 | byte 11 bits 3:0 |  |
+| Individual mode feedback 12 | byte 12 bits 7:4 |  |
+| Individual mode feedback 13 | byte 12 bits 3:0 |  |
+| Individual mode feedback 14 | byte 13 bits 7:4 |  |
+| Individual mode feedback 15 | byte 13 bits 3:0 |  |
+| Fault status | byte 14 | u16 |
+
+#### DATC seat and wheel heat status
+
+cmd `0x55`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat
+
+| Field | At |
+| --- | --- |
+| Status | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Status"
+```
+
+#### Rheostat step
+
+cmd `0x79`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP)
+
+| Field | At |
+| --- | --- |
+| Step | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Step"
+```
+
+#### Additional drive mode status
+
+cmd `0x81`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue
+
+| Field | At |
+| --- | --- |
+| Brake pedal mode | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "Brake pedal mode"
+```
+
+#### MKBD illumination
+
+cmd `0x85`, length ≥ 1 · 🟡 code
+
+> stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE
+
+| Field | At |
+| --- | --- |
+| State | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "State"
+```
+
+## Messages to micom
+
+### system_tx
+
+`8a 01 01 01`: the CPU-alive reply
+
+#### screensaver-status
+
+cmd `0x49`, length 1 · 🟡 code
+
+> stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status])
+
+| Field | At |
+| --- | --- |
+| status | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "status"
+```
+
+### audio_tx
+
+`85 02 01 02`: stock micomd strace, source switch
+
+#### beep-volume
+
+cmd `0x23`, length 1 · 🟡 code
+
+> stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode
+
+| Field | At |
+| --- | --- |
+| level | byte 0 |
+
+```mermaid
+packet-beta
+0-7: "level"
 ```
 
 ## Send (the control socket may send)

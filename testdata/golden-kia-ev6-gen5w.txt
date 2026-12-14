@@ -160,6 +160,11 @@
 43c200c3 30 00	CF_DATC_Option1	CF_DATC_Option1: CF_DATC_Option1=0
 43c200c3 39 00	CF_DATC_Option3	CF_DATC_Option3: CF_DATC_Option3=0
 43c200c3 3b 00	CF_Datc_DefLogic_USM_State	CF_Datc_DefLogic_USM_State: CF_Datc_DefLogic_USM_State=0
+018a0181 40 00000000000000000000000000000000	Drive mode data	Drive mode data: ASD mode=0 Valid=0 Current drive mode=0 Drive mode type=0 Device on status=0 Individual mode feedback 0=0 Individual mode feedback 1=0 Individual mode feedback 2=0 Individual mode feedback 3=0 Individual mode feedback 4=0 Individual mode feedback 5=0 Individual mode feedback 6=0 Individual mode feedback 7=0 Individual mode feedback 8=0 Individual mode feedback 9=0 Individual mode feedback 10=0 Individual mode feedback 11=0 Individual mode feedback 12=0 Individual mode feedback 13=0 Individual mode feedback 14=0 Individual mode feedback 15=0 Fault status=0
+018a0181 55 00	DATC seat and wheel heat status	DATC seat and wheel heat status: Status=0
+018a0181 79 00	Rheostat step	Rheostat step: Step=0
+018a0181 81 00	Additional drive mode status	Additional drive mode status: Brake pedal mode=0
+018a0181 85 00	MKBD illumination	MKBD illumination: State=0
 0c88018c 02 570000	Status flag	Status flag: Climate power draw=0 W
 0c88018c 02 2a000000	Status flag	Range, climate: Range, climate on=0 km Range added, climate off=0 km
 0c88018c 02 25000000	Status flag	Range, climate (0x25): Range, climate on=0 km Range added, climate off=0 km
@@ -248,6 +253,7 @@
 0c88018c 02 650000000000000000	Status flag	CCM_CERT_PCID2: CCM_CERT_PCID2=0000000000000000
 0c88018c 02 6600000000000000	Status flag	CCM_CERT_PCID3: CCM_CERT_PCID3=00000000000000
 0c88018c 02 670000	Status flag	CCM_PCIDDISP_OPT: CCM_PCIDDISP_OPT=0
+0c88018c 67 00	EV message timeout info	EV message timeout info: DISPLAY_SOC timeout=0 VCU_DTEOFFDISPSTA timeout=0 TOTAL_DTE timeout=0 ELECTRIC_DTE timeout=0
 43c200c3 1b 00	climate-burst	Climate update ends
 43c200c3 05 00	climate-driver-set-c	Climate driver set point: off
 43c200c3 07 00	climate-driver-set	Climate driver set point: off
@@ -426,3 +432,72 @@
 50c400d0 42 00	SVM_FrViewBtn_Sta	SVM_FrViewBtn_Sta: SVM_FrViewBtn_Sta=0
 50c400d0 43 00	SVM_RrViewBtn_Sta	SVM_RrViewBtn_Sta: SVM_RrViewBtn_Sta=0
 50c400d0 44 00	SVM_DRVViewBtn_Sta	SVM_DRVViewBtn_Sta: SVM_DRVViewBtn_Sta=0
+44c100c4 13 00	Batt_SoCWarningAlertMsgReq	Batt_SoCWarningAlertMsgReq: Batt_SoCWarningAlertMsgReq=0
+44c100c4 15 00	ICUPowerAutoCutMode	ICUPowerAutoCutMode: ICUPowerAutoCutMode=0
+44c100c4 16 00	Batt_SoCWarningValue	Batt_SoCWarningValue: Batt_SoCWarningValue=0
+44c100c4 21 00	CF_Clu_SPEED_UNIT	CF_Clu_SPEED_UNIT: CF_Clu_SPEED_UNIT=0
+44c100c4 28 00	C_RLWindowActState	C_RLWindowActState: C_RLWindowActState=0
+44c100c4 29 00	C_RRWindowActState	C_RRWindowActState: C_RRWindowActState=0
+44c100c4 2a 00	C_RLWdwDetailOpenState	C_RLWdwDetailOpenState: C_RLWdwDetailOpenState=0
+44c100c4 2b 00	C_RRWdwDetailOpenState	C_RRWdwDetailOpenState: C_RRWdwDetailOpenState=0
+44c100c4 2e 00	Warn_SunRoofOpnSta	Warn_SunRoofOpnSta: Warn_SunRoofOpnSta=0
+44c100c4 3d 00	CF_Bms_BatEvtAlarm	CF_Bms_BatEvtAlarm: CF_Bms_BatEvtAlarm=0
+44c100c4 3e 00	DVRS_Prk_Crash_Prk	DVRS_Prk_Crash_Prk: DVRS_Prk_Crash_Prk=0
+44c100c4 3f 00	DVRS_Prk_Crash_Event_Count	DVRS_Prk_Crash_Event_Count: DVRS_Prk_Crash_Event_Count=0
+44c100c4 40 00	DVRS_Prk_time	DVRS_Prk_time: DVRS_Prk_time=0
+43c200c3 10 00	DATC_Text_PopupReq	DATC_Text_PopupReq: DATC_Text_PopupReq=0
+43c200c3 17 00	DATC_SmartVentDisp	DATC_SmartVentDisp: DATC_SmartVentDisp=0
+43c200c3 32 00	DATC_TempDisp_Sts	DATC_TempDisp_Sts: DATC_TempDisp_Sts=0
+55ca00d5 00 00	C_SunroofOpt	C_SunroofOpt: C_SunroofOpt=0
+55ca00d5 01 00	C_GlassPositionState	C_GlassPositionState: C_GlassPositionState=0
+55ca00d5 02 00	C_GlassErrorState	C_GlassErrorState: C_GlassErrorState=0
+55ca00d5 03 00	C_BlindPositionState	C_BlindPositionState: C_BlindPositionState=0
+55ca00d5 04 00	C_BlindErrorState	C_BlindErrorState: C_BlindErrorState=0
+55ca00d5 05 00	C_SafetyWDWOpt (seat node)	C_SafetyWDWOpt (seat node): C_SafetyWDWOpt=0
+55ca00d5 0c 00	C_RLWdwDetailOpenState (seat node)	C_RLWdwDetailOpenState (seat node): C_RLWdwDetailOpenState=0
+55ca00d5 0e 00	C_RLWindowActState (seat node)	C_RLWindowActState (seat node): C_RLWindowActState=0
+55ca00d5 0f 00	C_RRWdwDetailOpenState (seat node)	C_RRWdwDetailOpenState (seat node): C_RRWdwDetailOpenState=0
+55ca00d5 11 00	C_RRWindowActState (seat node)	C_RRWindowActState (seat node): C_RRWindowActState=0
+55ca00d5 12 00	C_IMSOption (seat node)	C_IMSOption (seat node): C_IMSOption=0
+55ca00d5 14 00	C_PTGMOpt	C_PTGMOpt: C_PTGMOpt=0
+55ca00d5 15 00	C_PTGAntiPinchSnsr	C_PTGAntiPinchSnsr: C_PTGAntiPinchSnsr=0
+55ca00d5 16 00	C_PTGCmdWarn	C_PTGCmdWarn: C_PTGCmdWarn=0
+55ca00d5 17 00	C_PTGOpnClsState	C_PTGOpnClsState: C_PTGOpnClsState=0
+50c400d0 01 00	AVM_View	AVM_View: AVM_View=0
+50c400d0 03 00	AVM_Display_Message	AVM_Display_Message: AVM_Display_Message=0
+50c400d0 09 00	AVM_HU_RearView_Option	AVM_HU_RearView_Option: AVM_HU_RearView_Option=0
+50c400d0 0a 00	AVM_HU_FrontView_Option	AVM_HU_FrontView_Option: AVM_HU_FrontView_Option=0
+50c400d0 10 00	AVM_Option2	AVM_Option2: AVM_Option2=0
+50c400d0 11 00	AVM_HU_TopView_Option	AVM_HU_TopView_Option: AVM_HU_TopView_Option=0
+50c400d0 1a 00	SVM_CamAngle_FRPitch	SVM_CamAngle_FRPitch: SVM_CamAngle_FRPitch=0
+50c400d0 1b 00	SVM_CamAngle_RRPitch	SVM_CamAngle_RRPitch: SVM_CamAngle_RRPitch=0
+50c400d0 1c 00	SVM_CamAngle_LHPitch	SVM_CamAngle_LHPitch: SVM_CamAngle_LHPitch=0
+50c400d0 1d 00	SVM_CamAngle_LHYaw	SVM_CamAngle_LHYaw: SVM_CamAngle_LHYaw=0
+50c400d0 1e 00	SVM_CamAngle_LHRoll	SVM_CamAngle_LHRoll: SVM_CamAngle_LHRoll=0
+50c400d0 1f 00	SVM_CamAngle_RHPitch	SVM_CamAngle_RHPitch: SVM_CamAngle_RHPitch=0
+50c400d0 20 00	SVM_CamAngle_RHYaw	SVM_CamAngle_RHYaw: SVM_CamAngle_RHYaw=0
+50c400d0 21 00	SVM_CamAngle_RHRoll	SVM_CamAngle_RHRoll: SVM_CamAngle_RHRoll=0
+50c400d0 22 00	SVM_TopViewInfoA	SVM_TopViewInfoA: SVM_TopViewInfoA=0
+50c400d0 23 00	SVM_TopViewInfoB	SVM_TopViewInfoB: SVM_TopViewInfoB=0
+50c400d0 24 00	SVM_TopViewInfoC	SVM_TopViewInfoC: SVM_TopViewInfoC=0
+50c400d0 25 00	SVM_TopViewInfoD	SVM_TopViewInfoD: SVM_TopViewInfoD=0
+50c400d0 41 00	SVM_Typ3	SVM_Typ3: SVM_Typ3=0
+50c400d0 0b 0000	AVM_Version	AVM_Version: AVM_Version=0
+4dc300cd 01 00	CF_CLU_WelcomeStartReq	CF_CLU_WelcomeStartReq: CF_CLU_WelcomeStartReq=0
+4bc500cb 00 00	TMU_eCall	TMU_eCall: TMU_eCall=0
+4bc500cb 02 00	TMU_eCall_Fail	TMU_eCall_Fail: TMU_eCall_Fail=0
+57cc00d7 01 00	ADP_MAKER_ID	ADP_MAKER_ID: ADP_MAKER_ID=0
+57cc00d7 02 00	ADP_SUPPORT_ACTIVE_SOUND	ADP_SUPPORT_ACTIVE_SOUND: ADP_SUPPORT_ACTIVE_SOUND=0
+57cc00d7 03 00	ADP_ASD_MASTER_VOLUME_STATE	ADP_ASD_MASTER_VOLUME_STATE: ADP_ASD_MASTER_VOLUME_STATE=0
+57cc00d7 0b 00	ADP_EV_ASD_MODE_STATE	ADP_EV_ASD_MODE_STATE: ADP_EV_ASD_MODE_STATE=0
+57cc00d7 0c 00	ADP_EV_ASD_CUSTOM_MODE_STATE	ADP_EV_ASD_CUSTOM_MODE_STATE: ADP_EV_ASD_CUSTOM_MODE_STATE=0
+57cc00d7 0d 00	ADP_EV_ASD_CUSTOM_VOLUME_STATE	ADP_EV_ASD_CUSTOM_VOLUME_STATE: ADP_EV_ASD_CUSTOM_VOLUME_STATE=0
+57cc00d7 0e 00	ADP_EV_ASD_APS_STATE	ADP_EV_ASD_APS_STATE: ADP_EV_ASD_APS_STATE=0
+018a0181 4b 0000000000000000000000000000	Smart IMS data	Smart IMS data: SmartIMSOption=0 Exit condition=0 HC IMS stage=0 Smart IMS on=0 IMS image DB=0 Height code=0 Weight code=0 Sit height=0 Memory P1 request=0 Memory P2 request=0 Playback P1 request=0 Playback P2 request=0 Memory set enable state=0 Playback stop request=0 Error warning=0 Driver auto relax warning=0 Passenger auto relax warning=0
+018a0181 4f 000000000000000000000000	Seat positioning	Seat positioning: Record type=0 Driver slide forward=0 Driver slide backward=0 Driver recline forward=0 Driver recline backward=0 Driver tilt up=0 Driver tilt down=0 Driver height up=0 Driver height down=0 Driver headrest up=0 Driver headrest middle=0 Driver headrest low=0 Driver headrest default=0 Driver bolster inflate=0 Driver bolster default=0 Driver shoulder forward=0 Driver shoulder backward=0 Driver cushion extension forward=0 Driver cushion extension backward=0 Driver lumbar up=0 Driver lumbar middle=0 Driver lumbar low=0 Driver lumbar default=0 PSM lumbar option=0 DLCBU lumbar up=0 DLCBU lumbar middle=0 DLCBU lumbar low=0 DLCBU lumbar default=0 DLCBU bolster inflate=0 DLCBU bolster default=0 DLCBU cushion inflate display=0 DLCBU cushion deflate display=0 Driver leg rest up=0 Driver leg rest down=0 Driver relaxation tilt up=0 Driver relaxation tilt down=0
+018a0181 5d 000000000000000000	Mood lamp status	Mood lamp status: Red=0 Green=0 Blue=0 Brightness=0 Driving value=0 Drive mode light=0
+01c40181 52 000000000000	RVM and AVM support	RVM and AVM support: RVM support=0 RVM type=0 AVM type=0 RVM type 2=0 Button state=0 Rear view button state=0
+01c40181 7c 00	ADAS parking option info	ADAS parking option info: Options=0
+13940193 02 0000	RSPA info	RSPA info: Info=0 Value=0
+12930192 03 0000000000	DVRS status	DVRS status: Display request=0 Recording normal=0 Recording crash=0 Recording manual=0 Timelapse=0 Recording normal, parked=0 Recording crash, parked=0 Parking time=0 Parked crash events=0 Beep sound=0 Event sound=0
+11920191 19 000000000000	User profile phone number	User profile phone number: Phone number=000000000000

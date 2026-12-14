@@ -1942,6 +1942,92 @@ messages:
       - { name: "DATC_AutoStep", off: 0 }
     status: code
     ref: "stock UNIDatcProtocol TE_RX_IL ordinal 80 (func 0xc350); the EV6 firmware sends it in emulation when CAN 0x384 byte 7 bits 0..3 changes; same source in NE1_E (Ioniq 5)"
+  - name: "Drive mode data"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x40
+    min_length: 16
+    fields:
+      - { name: "ASD mode", off: 0 }
+      - { name: "Valid", off: 1 }
+      - { name: "Current drive mode", off: 2 }
+      - { name: "Drive mode type", off: 3 }
+      - { name: "Device on status", off: 4, type: u16 }
+      - { name: "Individual mode feedback 0", off: 6, bits: "7:4" }
+      - { name: "Individual mode feedback 1", off: 6, bits: "3:0" }
+      - { name: "Individual mode feedback 2", off: 7, bits: "7:4" }
+      - { name: "Individual mode feedback 3", off: 7, bits: "3:0" }
+      - { name: "Individual mode feedback 4", off: 8, bits: "7:4" }
+      - { name: "Individual mode feedback 5", off: 8, bits: "3:0" }
+      - { name: "Individual mode feedback 6", off: 9, bits: "7:4" }
+      - { name: "Individual mode feedback 7", off: 9, bits: "3:0" }
+      - { name: "Individual mode feedback 8", off: 10, bits: "7:4" }
+      - { name: "Individual mode feedback 9", off: 10, bits: "3:0" }
+      - { name: "Individual mode feedback 10", off: 11, bits: "7:4" }
+      - { name: "Individual mode feedback 11", off: 11, bits: "3:0" }
+      - { name: "Individual mode feedback 12", off: 12, bits: "7:4" }
+      - { name: "Individual mode feedback 13", off: 12, bits: "3:0" }
+      - { name: "Individual mode feedback 14", off: 13, bits: "7:4" }
+      - { name: "Individual mode feedback 15", off: 13, bits: "3:0" }
+      - { name: "Fault status", off: 14, type: u16 }
+    status: code
+    ref: "stock SystemService SYS_DRIVE_MODE_DATA_M_RESP 0x8140 -> NModeHandler.updateDriveModeData: Device on status and Fault status are 16 flags each, the first in the top bit; feedback 0-15 one nibble each, high nibble first; byte 16 RevIndication and 17 DriveMode2Type when sent. No value names in the stock code"
+  - name: "DATC seat and wheel heat status"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x55
+    min_length: 1
+    fields:
+      - { name: "Status", off: 0 }
+    status: code
+    ref: "stock SystemService SYS_DATC_SEAT_WHEEL_TEMP_STATUS_M_RESP 0x8155 -> onDATCSeatWheelTempStatusChanged; VehicleSetting keeps it as persist.sys.seatWheelHeat"
+  - name: "Rheostat step"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x79
+    min_length: 1
+    fields:
+      - { name: "Step", off: 0 }
+    status: code
+    ref: "stock SystemService SYS_RHEOSTAT_STEP_INFO_M 0x8179 -> broadcast RHEOSTAT_STEP_CHANGED (extra RHEOSTAT_STEP)"
+  - name: "Additional drive mode status"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x81
+    min_length: 1
+    fields:
+      - { name: "Brake pedal mode", off: 0 }
+    status: code
+    ref: "stock SystemService SYS_ADD_DRIVE_MODE_STATUS_M_RESP 0x8181 -> broadcast ADDITIONAL_DRIVEMODE_STATUS; VehicleSetting reads byte 0 only, as BrakePedalModeValue"
+  - name: "MKBD illumination"
+    dir: from_micom
+    hdr: system_rx
+    cmd: 0x85
+    min_length: 1
+    fields:
+      - { name: "State", off: 0 }
+    status: code
+    ref: "stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE"
+  - name: screensaver-status
+    dir: to_micom
+    hdr: system_tx
+    cmd: 0x49
+    length: 1
+    fields:
+      - { name: "status", off: 0 }
+    on_change: false
+    status: code
+    ref: "stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status])"
+  - name: beep-volume
+    dir: to_micom
+    hdr: audio_tx
+    cmd: 0x23
+    length: 1
+    fields:
+      - { name: "level", off: 0 }
+    on_change: false
+    status: code
+    ref: "stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode"
 # SystemService requests that reset, rewrite or reconfigure the micom. They are
 # on the system header (sendPacket(0x8a, 1, func)); the `dangerous` string marks
 # each so it is documented here yet refused on every path unless -allow-dangerous
