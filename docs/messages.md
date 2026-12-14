@@ -42,7 +42,7 @@ messages:                    # a named list: merged by name, remove: true delete
     dir: to_micom
     hdr: cluster_tx          # a to_micom header the variant declares
     cmd: 0x04
-    length: 8                # payload length, exact; every bit covered once at most
+    length: 8                # payload length, exact; every bit covered once at most; 0: no fields, on_change: false
     fill: 0x00               # bytes no field covers (default 0x00)
     transport: single        # default; see Transports
     fields:                  # names [a-z][a-z0-9_]*: the input's keys

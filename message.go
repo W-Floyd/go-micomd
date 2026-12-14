@@ -532,9 +532,19 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 	m := &msgSpec{name: r.Name, status: r.Status, cmd: r.cmd(), byName: map[string]*field{},
 		onChange: r.OnChange == nil || *r.OnChange, merge: r.Merge == nil || *r.Merge, every: r.Every, timeout: r.Timeout, owns: r.Owns,
 		minInterval: r.MinInterval, persistent: r.Persistent, dangerous: r.Dangerous, rawRequires: r.Requires}
-	if r.Length == nil || *r.Length < 1 || *r.Length > MaxPayload {
-		c.errf(where, "length is required, 1 to %d", MaxPayload)
+	if r.Length == nil || *r.Length < 0 || *r.Length > MaxPayload {
+		c.errf(where, "length is required, 0 to %d", MaxPayload)
 		return
+	}
+	// A request the micom answers carries nothing: no payload, no input but
+	// the msg, and so each input sends it.
+	if *r.Length == 0 {
+		if len(r.Fields) > 0 {
+			c.errf(where, "length 0 has no fields")
+		}
+		if m.onChange {
+			c.errf(where, "length 0: on_change: false (the frame never changes)")
+		}
 	}
 	m.length = *r.Length
 	switch {
@@ -567,7 +577,7 @@ func compileToMicom(c *checker, v *Variant, where string, r rawMessage, enums ma
 	case !m.onChange:
 		c.errf(where, "persistent_when: on_change only (each persistent frame writes the micom's EEPROM)")
 	}
-	if len(r.Fields) == 0 {
+	if len(r.Fields) == 0 && m.length > 0 {
 		c.errf(where, "fields are required")
 	}
 	used := make([]byte, m.length)

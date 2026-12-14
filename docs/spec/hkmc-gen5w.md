@@ -39,7 +39,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 1 |
-| 🟡 code | 111 |
+| 🟡 code | 113 |
 
 Not yet backed by a capture:
 
@@ -156,6 +156,8 @@ Not yet backed by a capture:
 | MKBD illumination | `system_rx` | 0x85 | 🟡 code | stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE |
 | screensaver-status | `system_tx` | 0x49 | 🟡 code | stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status]) |
 | beep-volume | `audio_tx` | 0x23 | 🟡 code | stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode |
+| fsoc-check-request | `system_tx` | 0x59 | 🟡 code | stock SystemService.requestFSOCCheck: sendPacket(0x8a, 1, 0x0159), a binder call from TAppService's provisioning; answered by FSOC check result (0x8159) |
+| beep | `audio_tx` | 0x0c | 🟡 code | stock MicomAudioService.beep: AUDIO_SET_BEEP_C 0x020c on each UI or key beep (type 5 sends 0x0235 instead); no answer |
 
 ## Headers
 
@@ -3042,6 +3044,26 @@ cmd `0x23`, length 1 · 🟡 code
 packet-beta
 0-7: "level"
 ```
+
+### system_tx
+
+`8a 01 01 01`: the CPU-alive reply
+
+#### fsoc-check-request
+
+cmd `0x59`, length 0 · 🟡 code
+
+> stock SystemService.requestFSOCCheck: sendPacket(0x8a, 1, 0x0159), a binder call from TAppService's provisioning; answered by FSOC check result (0x8159)
+
+### audio_tx
+
+`85 02 01 02`: stock micomd strace, source switch
+
+#### beep
+
+cmd `0x0c`, length 0 · 🟡 code
+
+> stock MicomAudioService.beep: AUDIO_SET_BEEP_C 0x020c on each UI or key beep (type 5 sends 0x0235 instead); no answer
 
 ## Send (the control socket may send)
 

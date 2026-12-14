@@ -43,7 +43,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 82 |
-| 🟡 code | 404 |
+| 🟡 code | 408 |
 | 🟠 inferred | 8 |
 
 Not yet backed by a capture:
@@ -148,6 +148,8 @@ Not yet backed by a capture:
 | MKBD illumination | `system_rx` | 0x85 | 🟡 code | stock SystemService SYS_MKBD_ILLUMISTATE 0x8185 -> broadcast com.mobis.action.MKBD_ILLUMISTATE |
 | screensaver-status | `system_tx` | 0x49 | 🟡 code | stock SystemService.sendScreenSaverStatus: sendPacket(0x8a, 1, 0x0149, [status]) |
 | beep-volume | `audio_tx` | 0x23 | 🟡 code | stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode |
+| fsoc-check-request | `system_tx` | 0x59 | 🟡 code | stock SystemService.requestFSOCCheck: sendPacket(0x8a, 1, 0x0159), a binder call from TAppService's provisioning; answered by FSOC check result (0x8159) |
+| beep | `audio_tx` | 0x0c | 🟡 code | stock MicomAudioService.beep: AUDIO_SET_BEEP_C 0x020c on each UI or key beep (type 5 sends 0x0235 instead); no answer |
 | Status flag | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService status-flag setter; seen live as 57 00 NN |
 | Charge time estimate, DC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x0e QC_REM_TIME: a DC fast charge's time to full, while not charging; 10-41 seen |
 | Charge time estimate, AC | `0c 88 ?? 8c` | 0x02 | 🟡 code | HEVService item 0x13 SC_REM_TIME_EVSE_PHEV, an EV's NOT_CHAR_EVSE_REM_TIME (CAN DB generation > 0): a wallbox's time to full, while not charging; 20-220 seen, rising as the charge fell |
@@ -268,6 +270,7 @@ Not yet backed by a capture:
 | body-precrank | `body_tx` | 0x07 | 🟡 code | stock BCMService.lockDoor (BODY\$Bcan\$TE_TX_IL ordinal 7, value 1); not seen from a car |
 | vr-wheel-heat | `vr_tx` | 0x07 | 🟡 code | stock VRService.set_StrgWhlHeated_Cmd_AVN (UNIVRProtocol TE_TX_IL C_StrgWhlHeatedCmdAVN, ordinal 7; its name table assumed to be the ordinals); stock apps send 1 and 0; not seen from a car |
 | EV message timeout info | `hev` | 0x67 | 🟡 code | stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing |
+| frequent-signal-request | `hev_tx` | 0x5c | 🟡 code | stock HEVService.requestFrequentlyChangedSignal: sendPacket(0x88, 0x0c, 0x0c5c), every 1 s from startPeriodicProcess while mIsEV and CAN DB generation > 0; answered by EV power block (0x8c5c) |
 | tbt-turn | `cluster_tx` | 0x04 | 🟡 code | stock ClusterService\$NaviCluster TBTInfo packer (byte 0 straight from the caller); GPM GpmNaviTBTManager.releaseGuidance; nemesis-report worked example "turn right, 0.3 km" |
 | tbt-points | `cluster_tx` | 0x02 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo2C packer |
 | cluster-sub-info | `cluster_tx` | 0x03 | 🟡 code | stock ClusterService\$NaviCluster TBTSubInfo packer; the captured ack frame |
@@ -462,6 +465,7 @@ Not yet backed by a capture:
 | bcan-validity-request | `tele_tx` | 0xc7 | 🟡 code | stock BCMService.isBcanValid: sendPacket(0x8e, 0x0b, 1, 0x0b, 0xc7, [c7]) at micom ready, then every 1 s until B-CAN validity reports byte 1 = 1 (as send: bcan-valid-request) |
 | datc-clock | `clock_tx` | 0x33 | 🟡 code | stock DATCService.sendTimer: HU_DATC_CLOCK_C_REQ (TE_TX_IL ordinal 51), every 1 s from micom ready; getClockCanData fills the calendar only once real time is set, else 0 or the source, 3, ff ff ff 0f 3 ff ff 3 and the source again (seen in emulation as 00 03 ff ff ff 0f 03 ff ff 03 00) |
 | rspa-info-request | `rspa_tx` | 0x02 | 🟡 code | stock PgsService.requestRspaInfo: RSPA_INFO_C_REQ sendPacket(0x94, 0x1302, [info]), a binder call from HKMC_RearCamera; answered by RSPA info |
+| rspa-control | `rspa_tx` | 0x01 | 🟡 code | stock PgsService.requestRspaControl: RSPA_CTRL_C_REQ sendPacket(0x94, 0x1301, [control, value]); cameraHandover, requestHandover and the remote engine status send disp_rdy 1 (display possible); disp_rdy values 0 impossible, 1 possible, 3 invalid |
 
 ## Match
 
@@ -573,6 +577,7 @@ Not yet backed by a capture:
 | press | **1** press | climate-auto-press: press |
 | radio_region | **0** khz_9_100<br>**1** khz_10_200<br>**2** khz_9_50<br>**3** khz_10_100<br>**4** khz_9_200<br>**5** khz_9_100_am_522<br>**6** khz_10_100_fm_76 | Variant code: Radio region |
 | reset_reason | 20 values, below | Boot record (full): Reset reason; Boot record: Reset reason |
+| rspa_control | **0** cancel_input<br>**1** mode_set_stat<br>**2** disp_rdy<br>**3** mode_select | rspa-control: control |
 | rspa_info | 19 values, below | RSPA info: Info; rspa-info-request: info |
 | sched_charge_mode | **0** off<br>**2** prioritize_off_peak<br>**3** off_peak_only | Schedule settings: Scheduled charging mode; ev-off-peak: mode |
 | seat_easy_access | **1** off<br>**2** normal<br>**3** extended | USM_Convenience_SET_ETC_M_RESP: SEATEASYACCESS |
@@ -8214,6 +8219,26 @@ packet-beta
 0-7: "level"
 ```
 
+### system_tx
+
+`8a 01 01 01`: the CPU-alive reply
+
+#### fsoc-check-request
+
+cmd `0x59`, length 0 · 🟡 code
+
+> stock SystemService.requestFSOCCheck: sendPacket(0x8a, 1, 0x0159), a binder call from TAppService's provisioning; answered by FSOC check result (0x8159)
+
+### audio_tx
+
+`85 02 01 02`: stock micomd strace, source switch
+
+#### beep
+
+cmd `0x0c`, length 0 · 🟡 code
+
+> stock MicomAudioService.beep: AUDIO_SET_BEEP_C 0x020c on each UI or key beep (type 5 sends 0x0235 instead); no answer
+
 ### tmu_tx
 
 `c7 40 00 40`: stock TM_HSCANPacketRunner.sendPacket (fncode TMU1 0x40: cmd = TMU1_CF_TMU_* index, payload = the rest)
@@ -9081,6 +9106,16 @@ cmd `0x07`, length 1 · 🟡 code
 packet-beta
 0-7: "value"
 ```
+
+### hev_tx
+
+`88 0c 01 0c`: the poll frame's; HEVService sendPacket(0x88, 0x0c, func)
+
+#### frequent-signal-request
+
+cmd `0x5c`, length 0 · 🟡 code
+
+> stock HEVService.requestFrequentlyChangedSignal: sendPacket(0x88, 0x0c, 0x0c5c), every 1 s from startPeriodicProcess while mIsEV and CAN DB generation > 0; answered by EV power block (0x8c5c)
 
 ### cluster_tx
 
@@ -10150,6 +10185,23 @@ cmd `0x02`, length 1 · 🟡 code
 ```mermaid
 packet-beta
 0-7: "info"
+```
+
+#### rspa-control
+
+cmd `0x01`, length 2 · 🟡 code
+
+> stock PgsService.requestRspaControl: RSPA_CTRL_C_REQ sendPacket(0x94, 0x1301, [control, value]); cameraHandover, requestHandover and the remote engine status send disp_rdy 1 (display possible); disp_rdy values 0 impossible, 1 possible, 3 invalid
+
+| Field | At | Enum |
+| --- | --- | --- |
+| control | byte 0 | rspa_control |
+| value | byte 1 |  |
+
+```mermaid
+packet-beta
+0-7: "control"
+8-15: "value"
 ```
 
 ## Signals

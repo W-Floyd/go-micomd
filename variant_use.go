@@ -183,6 +183,9 @@ func (v *Variant) DescribeSent(f Frame) string {
 	if m == nil || len(f.Payload) != m.length {
 		return ""
 	}
+	if len(m.fields) == 0 {
+		return m.name
+	}
 	parts := make([]string, len(m.fields))
 	for i, fl := range m.fields {
 		parts[i] = fl.read(f.Payload).String()
