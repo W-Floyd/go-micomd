@@ -89,6 +89,42 @@ func (v *Variant) FieldRole(msg, field string) (role, of string) {
 	return "", ""
 }
 
+// FieldInfo describes a from_micom field for an editor: its kind ("bool"
+// for one bit, "enum", "int" or "str"), its width in bits (bytes for str),
+// and an enum's names in code order with their codes.
+type FieldInfo struct {
+	Kind  string   `json:"kind"`
+	Bits  int      `json:"bits"`
+	Names []string `json:"names,omitempty"`
+	Codes []int64  `json:"codes,omitempty"`
+}
+
+// FieldInfo is msg's field, false for one not in the variant.
+func (v *Variant) FieldInfo(msg, field string) (FieldInfo, bool) {
+	d := v.decoderNamed(msg)
+	if d == nil {
+		return FieldInfo{}, false
+	}
+	f := d.field(field)
+	if f == nil {
+		return FieldInfo{}, false
+	}
+	switch {
+	case f.typ == "str":
+		return FieldInfo{Kind: "str", Bits: f.width}, true
+	case f.names != nil:
+		info := FieldInfo{Kind: "enum", Bits: int(f.nbits())}
+		for _, c := range slices.Sorted(maps.Keys(f.names)) {
+			info.Names = append(info.Names, f.names[c])
+			info.Codes = append(info.Codes, c)
+		}
+		return info, true
+	case f.nbits() == 1 || f.typ == "bool":
+		return FieldInfo{Kind: "bool", Bits: 1}, true
+	}
+	return FieldInfo{Kind: "int", Bits: int(f.nbits())}, true
+}
+
 // RawFields reads a frame from the micom as its message's name and the raw
 // code of each field of every message that matches it (two messages may
 // read one frame's bytes apart): the state an emulator keeps, by field

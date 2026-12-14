@@ -410,6 +410,34 @@ func TestMergeVariant(t *testing.T) {
 	}
 }
 
+// A field's kind, width and enum names, as an editor shows it.
+func TestFieldInfo(t *testing.T) {
+	v, err := LoadVariant("kia-ev6-gen5w")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		msg, field, kind string
+		bits             int
+		name             string // one of an enum's names
+		ok               bool
+	}{
+		{"Variant code", "RHD", "bool", 1, "", true},
+		{"Variant code", "Country", "enum", 8, "canada", true},
+		{"Variant code", "Radio region", "enum", 3, "", true},
+		{"Variant code", "Language", "str", 2, "", true},
+		{"Variant code", "CPU variant 9", "int", 8, "", true},
+		{"Variant code", "Nope", "", 0, "", false},
+		{"Nope", "RHD", "", 0, "", false},
+	} {
+		info, ok := v.FieldInfo(tc.msg, tc.field)
+		if ok != tc.ok || info.Kind != tc.kind || info.Bits != tc.bits ||
+			tc.name != "" && !slices.Contains(info.Names, tc.name) || len(info.Names) != len(info.Codes) {
+			t.Errorf("%s.%s: %+v %v, want %s of %d bits with %q", tc.msg, tc.field, info, ok, tc.kind, tc.bits, tc.name)
+		}
+	}
+}
+
 // A field's role as the variant gives it, and none for a plain value or a
 // field it does not have.
 func TestFieldRole(t *testing.T) {
