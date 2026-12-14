@@ -39,7 +39,7 @@
 018a0181 9c 0a17010132000071dd000083204020202020202006207fba		
 02850182 0b 01		
 02850182 0b 02		
-02850182 1a 0206		
+02850182 1a 0206	Audio error log, FRAM	Audio error log, internal amp: Error=dc_offset
 0b8e018b c7 c70000		
 0b8e018b c7 c70001		
 0c88018c 01 01ff03ff07ff030000000000000000ffff1fffffff0000ffffffffffff0000ffff00000003ff00ffffffffffffffffffffffffffff00ffffffffffffffffffff000000ffffffffffffffffffffffffffffffffff00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff		
@@ -77,6 +77,12 @@
 018a0181 2a 000000	Distance to empty	Distance to empty: Unit=0 Distance=0
 018a0181 2b 00	Ambient temperature (C)	Ambient temperature (C): Temperature=0
 018a0181 2c 00	Ambient temperature (F)	Ambient temperature (F): Temperature=0
+02850182 1a 0000	Audio error log, FRAM	Audio error log, FRAM: Error=none
+02850182 1a 0100	Audio error log, FRAM	Audio error log, CAN: Error=none
+02850182 1a 0200	Audio error log, FRAM	Audio error log, internal amp: Error=none
+02850182 1a 0300	Audio error log, FRAM	Audio error log, external amp: Error=none
+02850182 1a 0400	Audio error log, FRAM	Audio error log, DSP: Error=none
+02850182 1a 6400	Audio error log, FRAM	Audio error log, voice DSP: Error=none
 018a0181 34 0000	Vehicle warning	Vehicle warning: Warning 0=0 Warning 1=0
 018a0181 35 00	IGN3 status	IGN3 status: On=0
 018a0181 38 00	DCT warning	DCT warning: Warning=normal_display

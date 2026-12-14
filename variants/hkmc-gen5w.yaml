@@ -65,6 +65,13 @@ identify:
 # The cluster's turn-by-turn tables, from the stock ClusterService$NaviCluster
 # packers and the GPM/DiPO maneuver setters (status code: never captured).
 enums:
+  # MicomAudioManagerConstant.SoundErrorCode: AUDIO_ERROR_LOG's code, by its type.
+  audio_fram_error: { none: 0, open: 1, write: 2, read: 3, initialization: 4, write_variant: 5, read_variant: 6, write_dimm_pram: 7, read_dimm_pram: 8 }
+  audio_can_error: { none: 0, bus_off: 1, ccl_fatal: 2, overrun: 3, full_can: 4, single_line: 5, single_limp_home: 6 }
+  audio_internal_amp_error: { none: 0, open: 1, initialization: 2, mute: 3, only_init: 4, enable: 5, dc_offset: 6 }
+  audio_external_amp_error: { none: 0, mute: 1, delay: 2, spdif: 3, reset_init: 4, not_connected: 5, no_maker_id: 6, hu_delay: 7 }
+  audio_dsp_error: { none: 0, dirana_watchdog: 1, i2c_pend: 2, i2c_reset: 3 }
+  audio_voice_dsp_error: { none: 0, error: 1, undefined: 2 }
   # Two-choice USM settings (headlight delay, high beam assist, enable on driver approach): micom-tap on an EV6, 2026-12-08.
   setting_off_on: { "off": 1, "on": 2 }
   # The menu's Driver Seat Easy Access.
@@ -688,6 +695,70 @@ messages:
       - { name: "Temperature", off: 0 }
     status: code
     ref: "SYS_AMBIENT_TEMP_F_STATUS_M 0x812c -> onAmbientFahrenheitTempChanged; scaling not read"
+  # The audio module's error log, a frame per error, [type, code]: the code is the type's.
+  - name: "Audio error log, FRAM"
+    dir: from_micom
+    hdr: "02 85 ?? 82"
+    cmd: 0x1a
+    length: 2
+    when: [ { off: 0, eq: 0x00 } ]
+    fields:
+      - { name: "Error", off: 1, enum: audio_fram_error }
+    status: code
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 0 TYPE_FRAM; codes MicomAudioManagerConstant.SoundErrorCode"
+  - name: "Audio error log, CAN"
+    dir: from_micom
+    hdr: "02 85 ?? 82"
+    cmd: 0x1a
+    length: 2
+    when: [ { off: 0, eq: 0x01 } ]
+    fields:
+      - { name: "Error", off: 1, enum: audio_can_error }
+    status: code
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode; via emulation: overrun and full_can alternate every 50 ms for 15-90 s after the micom is reloaded, as the rest of the bus comes back"
+    examples:
+      - { payload: "01 03", expect: { "Error": "overrun" } }
+      - { payload: "01 04", expect: { "Error": "full_can" } }
+  - name: "Audio error log, internal amp"
+    dir: from_micom
+    hdr: "02 85 ?? 82"
+    cmd: 0x1a
+    length: 2
+    when: [ { off: 0, eq: 0x02 } ]
+    fields:
+      - { name: "Error", off: 1, enum: audio_internal_amp_error }
+    status: code
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 2 TYPE_INTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode"
+  - name: "Audio error log, external amp"
+    dir: from_micom
+    hdr: "02 85 ?? 82"
+    cmd: 0x1a
+    length: 2
+    when: [ { off: 0, eq: 0x03 } ]
+    fields:
+      - { name: "Error", off: 1, enum: audio_external_amp_error }
+    status: code
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 3 TYPE_EXTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode"
+  - name: "Audio error log, DSP"
+    dir: from_micom
+    hdr: "02 85 ?? 82"
+    cmd: 0x1a
+    length: 2
+    when: [ { off: 0, eq: 0x04 } ]
+    fields:
+      - { name: "Error", off: 1, enum: audio_dsp_error }
+    status: code
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 4 TYPE_DSP; codes MicomAudioManagerConstant.SoundErrorCode"
+  - name: "Audio error log, voice DSP"
+    dir: from_micom
+    hdr: "02 85 ?? 82"
+    cmd: 0x1a
+    length: 2
+    when: [ { off: 0, eq: 0x64 } ]
+    fields:
+      - { name: "Error", off: 1, enum: audio_voice_dsp_error }
+    status: code
+    ref: "stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 100 TYPE_VOICE_DSP; codes MicomAudioManagerConstant.SoundErrorCode"
   - name: "Vehicle warning"
     dir: from_micom
     hdr: system_rx

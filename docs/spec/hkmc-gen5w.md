@@ -38,7 +38,7 @@ A message is a header plus a cmd. Find the header, then the cmd under it; its fi
 | Status | Messages |
 | --- | --- |
 | 🟢 captured | 1 |
-| 🟡 code | 98 |
+| 🟡 code | 104 |
 
 Not yet backed by a capture:
 
@@ -53,6 +53,12 @@ Not yet backed by a capture:
 | Distance to empty | `system_rx` | 0x2a | 🟡 code | SYS_DISTANCE_TO_EMPTY_STATUS_M 0x812a -> onDTEInfoChanged(unit, bytesToInt(data, 1, 2)) |
 | Ambient temperature (C) | `system_rx` | 0x2b | 🟡 code | SYS_AMBIENT_TEMP_C_STATUS_M 0x812b -> onAmbientCelciusTempChanged; scaling not read |
 | Ambient temperature (F) | `system_rx` | 0x2c | 🟡 code | SYS_AMBIENT_TEMP_F_STATUS_M 0x812c -> onAmbientFahrenheitTempChanged; scaling not read |
+| Audio error log, FRAM | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 0 TYPE_FRAM; codes MicomAudioManagerConstant.SoundErrorCode |
+| Audio error log, CAN | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode; via emulation: overrun and full_can alternate every 50 ms for 15-90 s after the micom is reloaded, as the rest of the bus comes back |
+| Audio error log, internal amp | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 2 TYPE_INTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode |
+| Audio error log, external amp | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 3 TYPE_EXTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode |
+| Audio error log, DSP | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 4 TYPE_DSP; codes MicomAudioManagerConstant.SoundErrorCode |
+| Audio error log, voice DSP | `02 85 ?? 82` | 0x1a | 🟡 code | stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 100 TYPE_VOICE_DSP; codes MicomAudioManagerConstant.SoundErrorCode |
 | Vehicle warning | `system_rx` | 0x34 | 🟡 code | SYS_VEHICLE_WARNING_M 0x8134 -> onVehicleWarningStatus(b0, b1); meaning not read |
 | IGN3 status | `system_rx` | 0x35 | 🟡 code | SYS_IGN3_STATUS_M 0x8135: 1 is on -> onIGNStatus |
 | DCT warning | `system_rx` | 0x38 | 🟡 code | SYS_DCT_WARNING_M 0x8138 -> onDctWarning |
@@ -158,6 +164,12 @@ Not yet backed by a capture:
 | --- | --- | --- |
 | adm | **0** off<br>**1** on | Variant code: ADM |
 | amp_maker | **0** initial<br>**1** mobis<br>**2** beats_by_dre<br>**3** harman_becker<br>**4** bose<br>**5** bang_olufsen<br>**6** meridian | Module versions: Amp maker |
+| audio_can_error | **0** none<br>**1** bus_off<br>**2** ccl_fatal<br>**3** overrun<br>**4** full_can<br>**5** single_line<br>**6** single_limp_home | Audio error log, CAN: Error |
+| audio_dsp_error | **0** none<br>**1** dirana_watchdog<br>**2** i2c_pend<br>**3** i2c_reset | Audio error log, DSP: Error |
+| audio_external_amp_error | **0** none<br>**1** mute<br>**2** delay<br>**3** spdif<br>**4** reset_init<br>**5** not_connected<br>**6** no_maker_id<br>**7** hu_delay | Audio error log, external amp: Error |
+| audio_fram_error | 9 values, below | Audio error log, FRAM: Error |
+| audio_internal_amp_error | **0** none<br>**1** open<br>**2** initialization<br>**3** mute<br>**4** only_init<br>**5** enable<br>**6** dc_offset | Audio error log, internal amp: Error |
+| audio_voice_dsp_error | **0** none<br>**1** error<br>**2** undefined | Audio error log, voice DSP: Error |
 | auto_lock_mode | **2** enable_on_speed<br>**3** enable_on_shift | USM_DrTk_SET_M_RESP: AUTOLOCKIBU |
 | auto_unlock_mode | **1** off<br>**2** enable_at_vehicle_off<br>**3** enable_on_shift_to_p | USM_DrTk_SET_M_RESP: AUTOUNLOCKIBU |
 | boot_mode | 19 values, below |  |
@@ -183,6 +195,20 @@ Not yet backed by a capture:
 | setting_off_on_unavailable | **1** off<br>**2** on<br>**3** unavailable | USM_Convenience_SET_ETC_M_RESP: ENABLEONDRIVERAPPROACH |
 | trip_unit | **1** km<br>**2** mile | Distance to empty: Unit |
 | vehicle | 128 values, below | Variant code: Vehicle; Version info: Micom vehicle |
+
+### audio_fram_error
+
+| Value | Name |
+| --- | --- |
+| 0 | none |
+| 1 | open |
+| 2 | write |
+| 3 | read |
+| 4 | initialization |
+| 5 | write_variant |
+| 6 | read_variant |
+| 7 | write_dimm_pram |
+| 8 | read_dimm_pram |
 
 ### boot_mode
 
@@ -689,6 +715,110 @@ cmd `0x2c`, length ≥ 1 · 🟡 code
 packet-beta
 0-7: "Temperature"
 ```
+
+### 02 85 ?? 82
+
+
+
+#### Audio error log, FRAM
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 0 TYPE_FRAM; codes MicomAudioManagerConstant.SoundErrorCode
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Error | byte 1 | audio_fram_error |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Error"
+```
+
+#### Audio error log, CAN
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 1 TYPE_CAN; codes MicomAudioManagerConstant.SoundErrorCode; via emulation: overrun and full_can alternate every 50 ms for 15-90 s after the micom is reloaded, as the rest of the bus comes back
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Error | byte 1 | audio_can_error |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Error"
+```
+
+#### Audio error log, internal amp
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 2 TYPE_INTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Error | byte 1 | audio_internal_amp_error |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Error"
+```
+
+#### Audio error log, external amp
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 3 TYPE_EXTERNAL_AMP; codes MicomAudioManagerConstant.SoundErrorCode
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Error | byte 1 | audio_external_amp_error |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Error"
+```
+
+#### Audio error log, DSP
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 4 TYPE_DSP; codes MicomAudioManagerConstant.SoundErrorCode
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Error | byte 1 | audio_dsp_error |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Error"
+```
+
+#### Audio error log, voice DSP
+
+cmd `0x1a`, length 2 · 🟡 code
+
+> stock MicomAudioService AUDIO_ERROR_LOG 0x821A -> handleErrorLog -> onSoundError(type, code), type 100 TYPE_VOICE_DSP; codes MicomAudioManagerConstant.SoundErrorCode
+
+| Field | At | Enum |
+| --- | --- | --- |
+| Error | byte 1 | audio_voice_dsp_error |
+
+```mermaid
+packet-beta
+0-7: "?"
+8-15: "Error"
+```
+
+### system_rx
+
+`01 8a 01 81`: the CPU-alive request
 
 #### Vehicle warning
 
