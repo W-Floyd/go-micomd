@@ -96,6 +96,10 @@ type rawMsgField struct {
 	Size      int      `yaml:"size,omitempty"`
 	Encoding  string   `yaml:"encoding,omitempty"`
 	PadRight  *uint8   `yaml:"pad_right,omitempty"`
+	// Role (from_micom only): what the field is besides a value of its own
+	// (fieldRoles); Of, for an index, the field whose item it names.
+	Role string `yaml:"role,omitempty"`
+	Of   string `yaml:"of,omitempty"`
 	// Reflects (to_micom only): the from_micom field the micom reports this
 	// one's value back in once it has taken it (emulate.go).
 	Reflects *rawReflect `yaml:"reflects,omitempty"`
@@ -487,6 +491,11 @@ func compileFromMicom(c *checker, v *Variant, where string, r rawMessage, enums 
 			d.fields = append(d.fields, f)
 		}
 	}
+	for _, f := range d.fields {
+		if f.of != "" && !seen[f.of] {
+			c.errf(where+"."+f.name, "of %q: no such field", f.of)
+		}
+	}
 	// A decoder may leave header bytes open ("0c 88 ?? 8c"): it only reads.
 	if hdr, mask, err := parseHdrMask(r.Hdr); err == nil {
 		d.hdr, d.mask = hdr, mask
@@ -847,6 +856,21 @@ func compileField(c *checker, where string, r rawMsgField, enums map[string]map[
 	if len(r.Remap) > 0 && !toMicom {
 		c.errf(w, "remap is for to_micom fields")
 	}
+	switch {
+	case r.Role == "":
+		if r.Of != "" {
+			c.errf(w, "of is for a field with role index")
+		}
+	case toMicom:
+		c.errf(w, "role is for from_micom fields")
+	case !slices.Contains(fieldRoles, r.Role):
+		c.errf(w, "role is one of %s, not %q", strings.Join(fieldRoles, ", "), r.Role)
+	case r.Of != "" && r.Role != "index":
+		c.errf(w, "of is for a field with role index")
+	case r.Of == r.Name:
+		c.errf(w, "an index is not of itself")
+	}
+	f.role, f.of = r.Role, r.Of
 	if r.Reflects != nil {
 		if !toMicom {
 			c.errf(w, "reflects is for to_micom fields")

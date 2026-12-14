@@ -41,7 +41,16 @@ type field struct {
 	hasPad     bool
 	reflect    *reflectSpec // to_micom: where the micom reports it back
 	src        *fieldSource // to_micom: computed, not an input
+	role, of   string       // from_micom: fieldRoles, and an index's field
 }
+
+// fieldRoles are what a from_micom field may be besides a value of its own:
+//
+//	index    which item another field (of; none: every other) is about, as a
+//	         USM reply's Item
+//	counter  steps on each event and keeps its count, whatever set it off
+//	summary  the latest of events reported elsewhere, whichever it was
+var fieldRoles = []string{"index", "counter", "summary"}
 
 var typeWidths = map[string]int{"u8": 1, "i8": 1, "bool": 1, "u16": 2, "i16": 2, "u24": 3, "i24": 3, "u32": 4, "i32": 4}
 

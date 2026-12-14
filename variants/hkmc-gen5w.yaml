@@ -926,7 +926,7 @@ messages:
     cmd: 0x02
     min_length: 4
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "HEIGHT", off: 1, invalid: 0xfa }
       - { name: "ROTATION", off: 2, invalid: 0xfa }
       - { name: "BRIGHTNESS", off: 3, invalid: 0xfa }
@@ -938,7 +938,7 @@ messages:
     cmd: 0x03
     min_length: 8
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "TURNBYTURN", off: 1, invalid: 0xfa }
       - { name: "TRAFFICINFO", off: 2, invalid: 0xfa }
       - { name: "DRIVINGASSISTINFO", off: 3, invalid: 0xfa }
@@ -953,7 +953,7 @@ messages:
     cmd: 0x04
     min_length: 3
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "SPEEDNUMBERSIZE", off: 1, invalid: 0xfa }
       - { name: "SPEEDCOLOR", off: 2, invalid: 0xfa }
     status: code
@@ -964,7 +964,7 @@ messages:
     cmd: 0x06
     min_length: 15
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "LEADINGVEHICLEDEPARTURENOTICE", off: 1, invalid: 0xfa }
       - { name: "LANEFOLLOWING", off: 2, invalid: 0xfa }
       - { name: "HIGHWAYDRIVING", off: 3, invalid: 0xfa }
@@ -987,7 +987,7 @@ messages:
     cmd: 0x07
     min_length: 15
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "DRIVERATTENTIONWARNING", off: 1, invalid: 0xfa }
       - { name: "WARNINGTIMING", off: 2, invalid: 0xfa }
       - { name: "WARNINGVOLUME", off: 3, invalid: 0xfa }
@@ -1010,7 +1010,7 @@ messages:
     cmd: 0x08
     min_length: 35
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "FORWARDSAFETYWARNING", off: 1, invalid: 0xfa }
       - { name: "LANESAFETY", off: 2, invalid: 0xfa }
       - { name: "BLINDSPOTSAFETYVIEW", off: 3, invalid: 0xfa }
@@ -1053,7 +1053,7 @@ messages:
     cmd: 0x09
     min_length: 22
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "AUTOLOCK", off: 1, invalid: 0xfa }
       - { name: "AUTOUNLOCK", off: 2, invalid: 0xfa }
       - { name: "POWERTRUNK", off: 3, invalid: 0xfa }
@@ -1083,7 +1083,7 @@ messages:
     cmd: 0x0a
     min_length: 12
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "SERVICEREMINDERMODE", off: 1, invalid: 0xfa }
       - { name: "ENABLESERVICEINTERNAL", off: 2, invalid: 0xfa, enum: setting_off_on }
       - { name: "DISTANCETYPE", off: 4, invalid: 0xfa }
@@ -1099,7 +1099,7 @@ messages:
     cmd: 0x0c
     min_length: 12
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "GEARPOSITIONPOPUP", off: 1, invalid: 0xfa }
       - { name: "WIPERLIGHTSDISPLAY", off: 2, invalid: 0xfa }
       - { name: "TRAFFICINFO", off: 3, invalid: 0xfa }
@@ -1119,7 +1119,7 @@ messages:
     cmd: 0x0d
     min_length: 15
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "ONETOUCHTURNSIGNAL", off: 1, invalid: 0xfa, enum: one_touch_turn_signal }
       - { name: "SEQUENTIALTURNLAMP", off: 2, invalid: 0xfa }
       - { name: "HEADLIGHTDELAY", off: 3, invalid: 0xfa, enum: setting_off_on }
@@ -1142,7 +1142,7 @@ messages:
     cmd: 0x0f
     min_length: 18
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "STEERINGEASYACCESS", off: 1, invalid: 0xfa }
       - { name: "SEATEASYACCESS", off: 2, invalid: 0xfa, enum: seat_easy_access }
       - { name: "REAROCCUPANTALERT", off: 3, invalid: 0xfa }
@@ -1168,7 +1168,7 @@ messages:
     cmd: 0x1a
     min_length: 23
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "LH_FOLDING_POSITION", off: 5, invalid: 0xfa }
       - { name: "LH_FOLDING_STATE_POPUP", off: 6, invalid: 0xfa }
       - { name: "RH_FOLDING_POSITION", off: 7, invalid: 0xfa }
@@ -1191,7 +1191,7 @@ messages:
     cmd: 0x1b
     min_length: 20
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "COASTINGGUIDE", off: 1, invalid: 0xfa }
       - { name: "COASTINGGUIDESOUND", off: 2, invalid: 0xfa }
       - { name: "STARTCOASTING", off: 3, invalid: 0xfa }
@@ -1219,7 +1219,7 @@ messages:
     cmd: 0x1c
     min_length: 7
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "REARSEATHEATLEFTOPTION", off: 3, invalid: 0xfa }
       - { name: "REARSEATHEATRIGHTOPTION", off: 4, invalid: 0xfa }
       - { name: "REARSEATHEATLEFTSTATE", off: 5, invalid: 0xfa }
@@ -1232,7 +1232,7 @@ messages:
     cmd: 0x20
     min_length: 4
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "HEALTHCARE_SET_STATE", off: 1, invalid: 0xfa }
       - { name: "HEALTHCARE_SOS_STATE", off: 2, invalid: 0xfa }
       - { name: "HEALTHCARE_SOS_REQUEST", off: 3, invalid: 0xfa }
@@ -1244,7 +1244,7 @@ messages:
     cmd: 0x21
     min_length: 7
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "SMARTIMS20_ONOFF", off: 1, invalid: 0xfa }
       - { name: "SMARTIMS20_STATUS", off: 2, invalid: 0xfa }
       - { name: "SMARTIMS20_1H", off: 3, invalid: 0xfa }
@@ -1259,7 +1259,7 @@ messages:
     cmd: 0x22
     min_length: 3
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "LATERAL_SEAT_SUPPORT", off: 1, invalid: 0xfa }
       - { name: "CLIMATE_CONTROL_ECO_MODE", off: 2, invalid: 0xfa, enum: off_on_bit }
     status: code
@@ -1270,7 +1270,7 @@ messages:
     cmd: 0x23
     min_length: 7
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "INSPORTMODE", off: 1, invalid: 0xfa }
       - { name: "SPEED", off: 2, invalid: 0xfa }
       - { name: "ARLEFTRIGHT", off: 3, invalid: 0xfa }
@@ -1285,7 +1285,7 @@ messages:
     cmd: 0x24
     min_length: 6
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "CLUSTER_3D_STATUS", off: 1, invalid: 0xfa }
       - { name: "THEMESTATUSNEW", off: 2, invalid: 0xfa, enum: cluster_theme }
       - { name: "CLUSTER_DISPLAY_TYPE", off: 3, invalid: 0xfa }
@@ -1299,7 +1299,7 @@ messages:
     cmd: 0x25
     min_length: 3
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "ALLPOWERDOOROPEN", off: 1, invalid: 0xfa }
       - { name: "REMOTEWINDOW", off: 2, invalid: 0xfa, enum: setting_off_on }
     status: code
@@ -1310,7 +1310,7 @@ messages:
     cmd: 0x27
     min_length: 5
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "STEERINGWHEELHEATINGOPT", off: 1, invalid: 0xfa }
       - { name: "STEERINGWHEELHEATINGSWINF", off: 2, invalid: 0xfa }
       - { name: "STEERINGWHEELHEATINDSTEP1", off: 3, invalid: 0xfa }
@@ -1323,7 +1323,7 @@ messages:
     cmd: 0x28
     min_length: 5
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "FRONTSEATHEATDRVOPTION", off: 1, invalid: 0xfa }
       - { name: "FRONTSEATHEATASTOPTION", off: 2, invalid: 0xfa }
       - { name: "FRONTSEATHEATDRVSTATE", off: 3, invalid: 0xfa }
@@ -1336,7 +1336,7 @@ messages:
     cmd: 0x29
     min_length: 14
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "ALLSEATMOVING_PSMOPTION", off: 1, invalid: 0xfa }
       - { name: "ALLSEATMOVING_SEATPOSITIONMEMORY", off: 2, invalid: 0xfa }
       - { name: "ALLSEATMOVING_PSMWARNING", off: 3, invalid: 0xfa }
@@ -1358,7 +1358,7 @@ messages:
     cmd: 0x2a
     min_length: 8
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "AUTOREVERSE", off: 1, invalid: 0xfa }
       - { name: "VISIONMIRRORLANECHANGEASSISTANT", off: 2, invalid: 0xfa }
       - { name: "USERHEOSTATLEVEL", off: 3, invalid: 0xfa }
@@ -1374,7 +1374,7 @@ messages:
     cmd: 0x2b
     min_length: 5
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "REAROCCUPANTALERTNEW", off: 1, invalid: 0xfa, enum: setting_off_on }
       - { name: "REAROCCUPANTALERTNEWSENSOR", off: 2, invalid: 0xfa }
       - { name: "CABINVENTILATIONALERT", off: 3, invalid: 0xfa }
@@ -1387,7 +1387,7 @@ messages:
     cmd: 0x2c
     min_length: 14
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "COMFORT", off: 1, invalid: 0xfa }
       - { name: "NORMAL", off: 2, invalid: 0xfa }
       - { name: "ECO", off: 3, invalid: 0xfa }
@@ -1409,7 +1409,7 @@ messages:
     cmd: 0x2d
     min_length: 2
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "BodyTypeOption", off: 1, invalid: 0xfa }
     status: code
     ref: "stock USM$ table BodyType; the EV6 firmware answers its request (0x112d) in emulation with 2 bytes"
@@ -1419,7 +1419,7 @@ messages:
     cmd: 0x2e
     min_length: 9
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "COMFORTABLESTRETCH", off: 1, invalid: 0xfa }
       - { name: "COMFORTABLESTRETCHTIME", off: 2, invalid: 0xfa }
       - { name: "ALERTNESSASSIST", off: 3, invalid: 0xfa }
@@ -1436,7 +1436,7 @@ messages:
     cmd: 0x2f
     min_length: 10
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "RLSLIDPOS", off: 1, invalid: 0xfa }
       - { name: "RLRCLPOS", off: 2, invalid: 0xfa }
       - { name: "RLTILTPOS", off: 3, invalid: 0xfa }
@@ -1454,7 +1454,7 @@ messages:
     cmd: 0x30
     min_length: 10
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "RLSLIDPOS", off: 1, invalid: 0xfa }
       - { name: "RLRCLPOS", off: 2, invalid: 0xfa }
       - { name: "RLTILTPOS", off: 3, invalid: 0xfa }
@@ -1472,7 +1472,7 @@ messages:
     cmd: 0x31
     min_length: 3
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "DECELERATION", off: 1, invalid: 0xfa }
       - { name: "LINKTONAVIGATIONROUTE", off: 2, invalid: 0xfa }
     status: code
@@ -1483,7 +1483,7 @@ messages:
     cmd: 0x33
     min_length: 2
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "TOWWEIGHT", off: 1, invalid: 0xfa }
     status: code
     ref: "stock USM$ table TOWMODE; the EV6 firmware answers its request (0x1133) in emulation with 2 bytes"
@@ -1494,7 +1494,7 @@ messages:
     cmd: 0x0e
     min_length: 10
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "SEATWARMER", off: 2, invalid: 0xfa }
       - { name: "DRIVERSTEERINGWHEEL", off: 3, invalid: 0xfa }
     status: code
@@ -1505,7 +1505,7 @@ messages:
     cmd: 0x26
     min_length: 18
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "SMARTCRUISECONTROL", off: 1, invalid: 0xfa }
       - { name: "SMARTCRUISECONTROL_ACCELERATION", off: 2, invalid: 0xfa }
       - { name: "SMARTCRUISECONTROL_DISTANCE", off: 3, invalid: 0xfa }
@@ -1530,7 +1530,7 @@ messages:
     cmd: 0x26
     min_length: 17
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "SMARTCRUISECONTROL", off: 1, invalid: 0xfa }
       - { name: "SMARTCRUISECONTROL_ACCELERATION", off: 2, invalid: 0xfa }
       - { name: "SMARTCRUISECONTROL_DISTANCE", off: 3, invalid: 0xfa }
@@ -1554,7 +1554,7 @@ messages:
     cmd: 0x34
     min_length: 10
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "DIGITALKEYINFO2OPT", off: 1, invalid: 0xfa }
       - { name: "SHAREDPHNREGSTAT", off: 2, invalid: 0xfa }
       - { name: "DIGITALKEYPROFILERVAL", off: 3, invalid: 0xfa }
@@ -1592,7 +1592,7 @@ messages:
     cmd: 0x05
     min_length: 1
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
     status: code
     ref: "no stock table; the EV6 firmware answers its request (0x1105) in emulation with 1 bytes; 0xfa when unset"
   - name: "USM_Cluster_SET_ENG_Reset_M_RESP"
@@ -1652,7 +1652,7 @@ messages:
     cmd: 0x1e
     min_length: 14
     fields:
-      - { name: "Item", off: 0 }
+      - { name: "Item", off: 0, role: index }
       - { name: "Manufacturer", off: 1 }
       - { name: "VendorCode", off: 2, type: str, size: 3, encoding: hex }
       - { name: "Serial", off: 5, type: str, size: 4, encoding: hex }

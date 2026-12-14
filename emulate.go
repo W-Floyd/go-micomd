@@ -76,6 +76,19 @@ func (v *Variant) FieldNames(msg string) []string {
 	return out
 }
 
+// FieldRole is a from_micom field's role and, for an index, the field whose
+// item it names; "" for a plain value, or a field not in the variant.
+func (v *Variant) FieldRole(msg, field string) (role, of string) {
+	if d := v.decoderNamed(msg); d != nil {
+		for _, f := range d.fields {
+			if f.name == field {
+				return f.role, f.of
+			}
+		}
+	}
+	return "", ""
+}
+
 // RawFields reads a frame from the micom as its message's name and the raw
 // code of each field of every message that matches it (two messages may
 // read one frame's bytes apart): the state an emulator keeps, by field

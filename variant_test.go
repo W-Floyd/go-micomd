@@ -166,6 +166,12 @@ func TestLoadVariantRefuses(t *testing.T) {
 		{"reflects on from_micom", rx("{name: a, off: 0, reflects: {msg: M, field: a}}", ", min_length: 2}"), "reflects is for to_micom"},
 		{"reflects an unknown message", tx("{name: a, off: 0, reflects: {msg: Nope, field: a}}", "}"), `reflects "Nope": no from_micom message`},
 		{"reflects an unknown field", tx("{name: a, off: 0, reflects: {msg: \"Variant code\", field: Nope}}", "}"), `has no field "Nope"`},
+		{"role on to_micom", tx("{name: a, off: 0, role: index}", "}"), "role is for from_micom"},
+		{"role unknown", rx("{name: a, off: 0, role: selector}", ", min_length: 2}"), `role is one of index, counter, summary, not "selector"`},
+		{"of without index", rx("{name: a, off: 0, role: counter, of: b}, {name: b, off: 1}", ", min_length: 2}"), "of is for a field with role index"},
+		{"of nothing", rx("{name: a, off: 0, of: b}, {name: b, off: 1}", ", min_length: 2}"), "of is for a field with role index"},
+		{"of itself", rx("{name: a, off: 0, role: index, of: a}", ", min_length: 2}"), "an index is not of itself"},
+		{"of an unknown field", rx("{name: a, off: 0, role: index, of: b}", ", min_length: 2}"), `of "b": no such field`},
 		{"from on from_micom", rx("{name: a, off: 0, from: {clock: hour}}", ", min_length: 2}"), "from is for to_micom"},
 		{"from neither", tx("{name: a, off: 0, from: {}}", "}"), "from is {clock: NAME} or {field: NAME}"},
 		{"from both", tx("{name: a, off: 0, from: {clock: hour, field: Vehicle}}", "}"), "from is {clock: NAME} or {field: NAME}"},
@@ -398,5 +404,24 @@ func TestMergeVariant(t *testing.T) {
 	}
 	if want := []string{"x=1b", "z=3", "w=4"}; !reflect.DeepEqual(sends, want) {
 		t.Errorf("sends %v, want %v", sends, want)
+	}
+}
+
+// A field's role as the variant gives it, and none for a plain value or a
+// field it does not have.
+func TestFieldRole(t *testing.T) {
+	v, err := LoadVariant("kia-ev6-gen5w")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ msg, field, role, of string }{
+		{"USM_Driver_Assi_SET_Safety_M_RESP", "Item", "index", ""},
+		{"USM_Driver_Assi_SET_Safety_M_RESP", "LANESAFETY", "", ""},
+		{"USM_Driver_Assi_SET_Safety_M_RESP", "Nope", "", ""},
+		{"Nope", "Item", "", ""},
+	} {
+		if role, of := v.FieldRole(tc.msg, tc.field); role != tc.role || of != tc.of {
+			t.Errorf("%s.%s: role %q of %q, want %q of %q", tc.msg, tc.field, role, of, tc.role, tc.of)
+		}
 	}
 }
