@@ -1606,6 +1606,14 @@ messages:
       - { name: "ELECTRIC_DTE timeout", off: 0, bits: "4" }
     status: code
     ref: "stock HEVService EV_MSG_TIMEOUT_INFO_M 0x8c67: 1 = HEVTimeOutStatus TIMEOUT_ON for items 0x19 (always), 0x40 (EV), 0xb and 0x9 (PHEV); via emulation: f0 while the source frames are missing"
+  - name: frequent-signal-request
+    dir: to_micom
+    hdr: hev_tx
+    cmd: 0x5c
+    length: 0
+    on_change: false
+    status: code
+    ref: "stock HEVService.requestFrequentlyChangedSignal: sendPacket(0x88, 0x0c, 0x0c5c), every 1 s from startPeriodicProcess while mIsEV and CAN DB generation > 0; answered by EV power block (0x8c5c)"
 
 send:
   # Inferred statically, never seen sent; -hev-status-request sends it.

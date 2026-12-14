@@ -4305,6 +4305,18 @@ messages:
     status: code
     ref: "stock PgsService.requestRspaInfo: RSPA_INFO_C_REQ sendPacket(0x94, 0x1302, [info]), a binder call from HKMC_RearCamera; answered by RSPA info"
 
+  - name: rspa-control
+    dir: to_micom
+    hdr: rspa_tx
+    cmd: 0x01
+    length: 2
+    fields:
+      - { name: control, off: 0, enum: rspa_control }
+      - { name: value, off: 1 }
+    on_change: false
+    dangerous: "asks the car's remote smart parking assist to change mode or cancel"
+    status: code
+    ref: "stock PgsService.requestRspaControl: RSPA_CTRL_C_REQ sendPacket(0x94, 0x1301, [control, value]); cameraHandover, requestHandover and the remote engine status send disp_rdy 1 (display possible); disp_rdy values 0 impossible, 1 possible, 3 invalid"
 # The power and backlight tables of the micom firmware.
 enums:
   auto_adjust: { auto: 1, manual: 2 }
@@ -4362,3 +4374,5 @@ enums:
   datc_time_format: { other: 0, h12: 1, h24: 2, not_set: 3 }
   datc_century: { other: 0, c20: 1, c21: 2, not_set: 3 }
   datc_am_pm: { none: 0, am: 1, pm: 2, not_set: 3 }
+  # com.hkmc.pgs RspaConstants: RSPA_CTRL_C_REQ's control.
+  rspa_control: { cancel_input: 0, mode_set_stat: 1, disp_rdy: 2, mode_select: 3 }

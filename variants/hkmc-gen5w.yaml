@@ -2028,6 +2028,22 @@ messages:
     on_change: false
     status: code
     ref: "stock MicomAudioService AUDIO_SET_BEEP_VOLUME_C 0x0223 [level], from sendVolumeCommandToMicom, startAudioImplDSP and setRearSleepMode"
+  - name: fsoc-check-request
+    dir: to_micom
+    hdr: system_tx
+    cmd: 0x59
+    length: 0
+    on_change: false
+    status: code
+    ref: "stock SystemService.requestFSOCCheck: sendPacket(0x8a, 1, 0x0159), a binder call from TAppService's provisioning; answered by FSOC check result (0x8159)"
+  - name: beep
+    dir: to_micom
+    hdr: audio_tx
+    cmd: 0x0c
+    length: 0
+    on_change: false
+    status: code
+    ref: "stock MicomAudioService.beep: AUDIO_SET_BEEP_C 0x020c on each UI or key beep (type 5 sends 0x0235 instead); no answer"
 # SystemService requests that reset, rewrite or reconfigure the micom. They are
 # on the system header (sendPacket(0x8a, 1, func)); the `dangerous` string marks
 # each so it is documented here yet refused on every path unless -allow-dangerous
