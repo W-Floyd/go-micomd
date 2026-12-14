@@ -2,6 +2,7 @@ package micom
 
 import (
 	"encoding/hex"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -18,6 +19,25 @@ func capture(t *testing.T, hdr string, cmd byte, payload string) Frame {
 		t.Fatalf("payload %q", payload)
 	}
 	return Frame{Hdr: [4]byte(h), Cmd: cmd, Payload: p}
+}
+
+// keyLine is the line Describe gives for a key frame KeyField read as k,
+// a knob's turn or a push key's press.
+func keyLine(k Field, knob bool) string {
+	switch {
+	case knob && k.Value > 0:
+		return strings.TrimSuffix(k.Name, " turn") + " up" + times(k.Value)
+	case knob:
+		return strings.TrimSuffix(k.Name, " turn") + " down" + times(-k.Value)
+	}
+	return k.Name + " " + [...]string{"release", "press", "long press"}[k.Value]
+}
+
+func times(n int) string {
+	if n > 1 {
+		return " ×" + strconv.Itoa(n)
+	}
+	return ""
 }
 
 func TestCarDescribe(t *testing.T) {
@@ -120,6 +140,11 @@ func TestCarDescribe(t *testing.T) {
 		f := capture(t, tc.hdr, tc.cmd, tc.payload)
 		if got := carDescribe(f); got != tc.want {
 			t.Errorf("%s/%02x %s: %q, want %q", tc.hdr, tc.cmd, tc.payload, got, tc.want)
+		}
+		// KeyField reads a key frame, and only one, as its key's field: the
+		// line's label, valued by its press or detents.
+		if k, ok := defaultVariant().KeyField(f); ok != (tc.hdr == "07840187") || ok && keyLine(k, f.Payload[0] >= 8) != tc.want {
+			t.Errorf("%s/%02x %s: KeyField %+v %v, line %q", tc.hdr, tc.cmd, tc.payload, k, ok, tc.want)
 		}
 		// Signal reads the value the line shows, and nothing a line lacks.
 		if r, ok := Signal(f); ok && (tc.want == "" || !strings.Contains(tc.want, ": "+r.Text)) || !ok && tc.want != "" && tc.hdr != "07840187" && !strings.HasPrefix(tc.want, "Climate update") {

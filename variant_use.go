@@ -77,6 +77,34 @@ func (v *Variant) describeKey(p []byte) string {
 	return label + " " + press
 }
 
+// KeyField reads a key frame as a field named for its key, as the variant
+// labels it ("Wheel voice"; "Key 2.9" for one it does not): a push key's
+// value is its press (PressRelease, PressShort, PressLong). A knob's field
+// is its label and " turn" (a knob is also pushed: "Volume knob"), valued
+// by the detents turned, negative down. Decode leaves these frames out.
+func (v *Variant) KeyField(f Frame) (Field, bool) {
+	if !v.hasKeys || (hdrCmd{f.Hdr, f.Cmd}) != v.keyFrame || len(f.Payload) < 2 {
+		return Field{}, false
+	}
+	typ, code, hi := f.Payload[0], f.Payload[1]&0xf, f.Payload[1]>>4
+	if name, ok := v.knobLabels[typ]; ok {
+		n := int(code)
+		switch hi {
+		case 0:
+			n = -n
+		case 1:
+		default:
+			return Field{}, false
+		}
+		return Field{Name: name + " turn", Value: n, Valid: true}, true
+	}
+	label, ok := v.pushLabels[[2]byte{typ, code}]
+	if !ok || label == "" {
+		label = fmt.Sprintf("Key %d.%d", typ, code)
+	}
+	return Field{Name: label, Value: int(hi), Valid: true}, true
+}
+
 // FrameName names the frames the variant knows by layout, "" for the rest.
 // Signal frames (e.g. door-driver-lock) describe fine via Describe
 // but were missing here: Describe tries v.describe (signals, then keys)
